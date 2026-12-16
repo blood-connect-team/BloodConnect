@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createServer } from 'vite';
-import { matchRoutes } from 'react-router-dom';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 
 let server;
 let routes;
+let AuthContext;
 
 before(async () => {
   // Load the same JSX route tree as the app without creating a browser or mounting Auth.
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   ({ routes } = await server.ssrLoadModule('/src/app/router/routes.jsx'));
+  ({ AuthContext } = await server.ssrLoadModule('/src/app/providers/auth-context.js'));
 });
 
 after(async () => {
@@ -17,8 +21,8 @@ after(async () => {
 });
 
 for (const path of ['/notifications', '/confirmation', '/admin']) {
-  test(`retired sample page ${path} is not routable`, () => {
-    assert.equal(matchRoutes(routes, path), null);
+  test(`retired sample page ${path} resolves to the friendly 404`, () => {
+    assert.equal(matchRoutes(routes, path).at(-1).route.element.type.name, 'NotFound');
   });
 }
 
@@ -37,3 +41,62 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(request.at(-2).route.element.type.name, 'ProtectedRoute');
   assert.equal(dashboard[0].route.element.type.name, 'ProtectedRoute');
 });
+
+function renderRouter(router, auth = { user: null, profile: null, donor: null, loading: false }) {
+  return renderToStaticMarkup(
+    createElement(AuthContext.Provider, { value: auth }, createElement(RouterProvider, { router })),
+  );
+}
+
+test('an unknown URL renders branded recovery links inside the normal layout', () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/does-not-exist'] });
+  try {
+    const html = renderRouter(router);
+    assert.match(html, /404/);
+    assert.match(html, /We could not find this page/);
+    assert.match(html, /Blood Connect/);
+    assert.match(html, /href="\/"/);
+    assert.match(html, /href="\/register"/);
+    assert.match(html, /href="\/request"/);
+    assert.equal((html.match(/<main\b/g) || []).length, 1);
+    assert.doesNotMatch(html, /Hey developer|Unexpected Application Error/);
+  } finally {
+    router.dispose();
+  }
+});
+
+test('unknown dashboard paths stay behind the profile guard', () => {
+  const path = '/dashboard/does-not-exist';
+  const matched = matchRoutes(routes, path);
+  assert.equal(matched[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matched.at(-1).route.element.type.name, 'NotFound');
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  try {
+    assert.doesNotMatch(renderRouter(router), /We could not find this page/);
+    const html = renderRouter(router, { user: { id: 'synthetic-user' }, profile: { full_name: 'Test User' }, donor: null, loading: false });
+    assert.match(html, /We could not find this page/);
+    assert.match(html, /Dashboard/);
+    assert.equal((html.match(/<main\b/g) || []).length, 1);
+  } finally {
+    router.dispose();
+  }
+});
+
+for (const path of ['/login', '/dashboard']) {
+  test(`route failure at ${path} renders safe recovery without Auth or error details`, async () => {
+    const detail = 'SYNTHETIC_INTERNAL_DETAIL_DO_NOT_RENDER';
+    const failingRoutes = routes.map((route) => ({ ...route, loader: () => { throw new Error(detail); } }));
+    const router = createMemoryRouter(failingRoutes, { initialEntries: [path] });
+    try {
+      await router.navigate(path);
+      const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
+      assert.match(html, /Something went wrong/);
+      assert.match(html, /Reload page/);
+      assert.match(html, /Blood Connect/);
+      assert.match(html, /Go home/);
+      assert.doesNotMatch(html, new RegExp(`${detail}|Hey developer|Unexpected Application Error|<pre`));
+    } finally {
+      router.dispose();
+    }
+  });
+}
