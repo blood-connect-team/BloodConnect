@@ -165,7 +165,7 @@ export default function Register() {
             </label>
           </div>
 
-          <button type="submit" disabled={submitting} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
+          <button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
             <Heart size={18} fill="currentColor" aria-hidden="true" />
             {submitting ? 'Saving…' : profile ? 'Save changes' : 'Complete registration'}
           </button>

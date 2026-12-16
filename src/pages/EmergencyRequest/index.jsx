@@ -191,7 +191,7 @@ export default function EmergencyRequest() {
             <textarea id="req-notes" rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Ward, visiting hours, who to ask for…" className={`${box(errors.notes)} h-auto py-3`} {...aria('notes')} />
           </Field>
 
-          <button type="submit" disabled={submitting} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
+          <button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
             {submitting ? 'Creating request…' : 'Create request'}
           </button>
         </form>

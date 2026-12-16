@@ -57,4 +57,3 @@ test('shared city service explicitly filters active records before returning opt
     supabase.from = originalFrom;
   }
 });
-
