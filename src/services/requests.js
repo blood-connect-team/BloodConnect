@@ -1,12 +1,8 @@
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
+import { isRequestId } from '../utils/requestForm';
 
-export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-export const URGENCY_LEVELS = [
-  { id: 'critical', label: 'Critical', hint: 'Needed within hours' },
-  { id: 'high', label: 'High', hint: 'Needed today' },
-  { id: 'medium', label: 'Medium', hint: 'Needed in 1–2 days' },
-];
+export { BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
 export async function listCities() {
   return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
@@ -21,10 +17,20 @@ export async function getMyRequests(userId) {
   return unwrap(
     await supabase
       .from('blood_requests')
-      .select('id, blood_group, units_needed, hospital_name, urgency, status, expires_at, created_at, cities(name)')
+      .select('id, blood_group, units_needed, hospital_name, urgency, status, needed_by, expires_at, created_at, cities(name)')
       .eq('requester_id', userId)
       .order('created_at', { ascending: false }),
     'Could not load your requests.',
+  );
+}
+
+export async function getMyRequest(userId, requestId) {
+  if (!isRequestId(requestId)) return null;
+  return unwrap(
+    await supabase.from('blood_requests')
+      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, created_at, notes, patient_reference, contact_phone, cities(name)')
+      .eq('requester_id', userId).eq('id', requestId).maybeSingle(),
+    'Could not load your request.',
   );
 }
 
@@ -42,9 +48,14 @@ export async function createRequest(userId, form, idempotencyKey) {
         units_needed: Number(form.units),
         contact_phone: form.contactPhone,
         notes: form.notes?.trim() || null,
+        hospital_address: form.address?.trim() || null,
+        needed_by: form.neededBy ? new Date(form.neededBy).toISOString() : null,
+        hospital_latitude: form.latitude?.trim() ? Number(form.latitude) : null,
+        hospital_longitude: form.longitude?.trim() ? Number(form.longitude) : null,
+        hospital_pin_confirmed: Boolean(form.pinConfirmed),
         idempotency_key: idempotencyKey,
       })
-      .select('id')
+      .select('id, expires_at')
       .single(),
     'Could not create the request.',
   );

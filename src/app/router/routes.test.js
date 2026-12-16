@@ -26,7 +26,7 @@ for (const path of ['/notifications', '/confirmation', '/admin']) {
   });
 }
 
-for (const path of ['/', '/login', '/register', '/request', '/dashboard']) {
+for (const path of ['/', '/login', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
   test(`working route ${path} still resolves`, () => {
     assert.ok(matchRoutes(routes, path)?.at(-1).route.element);
   });
@@ -40,6 +40,8 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(registration.at(-2).route.element.props.requireProfile, false);
   assert.equal(request.at(-2).route.element.type.name, 'ProtectedRoute');
   assert.equal(dashboard[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matchRoutes(routes, '/dashboard/requests')[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
 });
 
 function renderRouter(router, auth = { user: null, profile: null, donor: null, loading: false }) {
@@ -47,6 +49,29 @@ function renderRouter(router, auth = { user: null, profile: null, donor: null, l
     createElement(AuthContext.Provider, { value: auth }, createElement(RouterProvider, { router })),
   );
 }
+
+test('requester without a donor profile reaches the request form with no urgency preselected', () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/request'] });
+  try {
+    const html = renderRouter(router, { user: { id: 'test-requester', email: 'requester@example.test' }, profile: { full_name: 'Test Requester', phone: '+923000000000' }, donor: null, loading: false });
+    const radios = html.match(/<input[^>]+type="radio"[^>]*>/g) || [];
+    assert.equal(radios.length, 3);
+    assert.ok(radios.every((radio) => !radio.includes('checked')));
+    assert.match(html, /value="normal"/);
+    assert.doesNotMatch(html, /value="medium"/);
+    assert.match(html, /No patient medical details or contact numbers/);
+    assert.match(html, /req-neededBy/);
+  } finally { router.dispose(); }
+});
+
+test('requester without a donor profile reaches My Requests', () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/dashboard/requests'] });
+  try {
+    const html = renderRouter(router, { user: { id: 'test-requester' }, profile: { full_name: 'Test Requester' }, donor: null, loading: false });
+    assert.match(html, /My requests/);
+    assert.match(html, /Loading your requests/);
+  } finally { router.dispose(); }
+});
 
 test('an unknown URL renders branded recovery links inside the normal layout', () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/does-not-exist'] });

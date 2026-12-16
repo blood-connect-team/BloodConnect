@@ -1,22 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Building2, Clock, Droplet, MapPin, MessageCircle, Phone, Plus, RefreshCw, UserPlus } from 'lucide-react';
+import { Building2, Clock, Droplet, MapPin, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { setAvailability } from '../../services/profile';
 import {
-  cancelRequest,
   getMatchingRequests,
-  getMyRequests,
-  getRequestContacts,
   setMyResponse,
 } from '../../services/requests';
-import { whatsAppLink } from '../../utils/phone';
+import { RequestContacts } from './RequestContacts';
+import MyRequests from '../MyRequests';
 
 const URGENCY_STYLE = {
   critical: 'bg-red-100 text-red-700',
   high: 'bg-orange-100 text-orange-700',
-  medium: 'bg-yellow-100 text-yellow-800',
+  normal: 'bg-yellow-100 text-yellow-800',
 };
 
 const formatDate = (iso) =>
@@ -38,63 +36,20 @@ function Empty({ children }) {
   return <p className="text-sm text-gray-500 py-6 text-center">{children}</p>;
 }
 
-/** Contact list returned by get_request_contacts: the database decides who sees what. */
-function Contacts({ requestId, intro }) {
-  const [contacts, setContacts] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    getRequestContacts(requestId).then(setContacts).catch((e) => setError(e.message));
-  }, [requestId]);
-
-  if (error) return <p className="text-xs text-red-600">{error}</p>;
-  if (!contacts) return <p className="text-xs text-gray-500">Loading contacts…</p>;
-  if (!contacts.length) return <p className="text-xs text-gray-500">No donors have accepted yet.</p>;
-
-  return (
-    <div className="mt-3 space-y-2">
-      <p className="text-xs text-gray-500">{intro}</p>
-      {contacts.map((c, i) => {
-        const wa = whatsAppLink(c.phone, 'Hi, this is about the Blood Connect request.');
-        return (
-          <div key={`${c.phone}-${i}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2">
-            <span className="text-sm font-semibold text-gray-800">
-              {c.full_name}
-              {c.hospital_name && <span className="font-normal text-gray-500"> · {c.hospital_name}</span>}
-            </span>
-            <span className="flex gap-2">
-              <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-bold text-gray-700">
-                <Phone size={12} aria-hidden="true" /> {c.phone}
-              </a>
-              {wa && (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-bold text-white">
-                  <MessageCircle size={12} aria-hidden="true" /> WhatsApp
-                </a>
-              )}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const { user, profile, donor, refreshProfile } = useAuth();
   const [matching, setMatching] = useState(null);
-  const [mine, setMine] = useState(null);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const hasDonor = Boolean(donor);
   const fetchAll = useCallback(
-    () => Promise.all([hasDonor ? getMatchingRequests() : Promise.resolve([]), getMyRequests(user.id)]),
-    [hasDonor, user.id],
+    () => hasDonor ? getMatchingRequests() : Promise.resolve([]),
+    [hasDonor],
   );
 
-  const apply = ([m, r]) => {
+  const apply = (m) => {
     setMatching(m);
-    setMine(r);
     setError(null);
   };
 
@@ -114,27 +69,13 @@ export default function Dashboard() {
     return () => {
       active = false;
     };
-  }, [fetchAll]);
+  }, [fetchAll, user.id]);
 
   const respond = async (req, status) => {
     setBusyId(req.id);
     try {
       await setMyResponse(user.id, req.id, status, Boolean(req.my_response));
       toast.success(status === 'accepted' ? 'Thank you! The requester can now see your contact.' : 'You have withdrawn.');
-      await load();
-    } catch (e) {
-      toast.error(e.message);
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const cancel = async (req) => {
-    if (!window.confirm('Cancel this request? Donors will stop seeing it.')) return;
-    setBusyId(req.id);
-    try {
-      await cancelRequest(req.id);
-      toast.success('Request cancelled.');
       await load();
     } catch (e) {
       toast.error(e.message);
@@ -225,7 +166,7 @@ export default function Dashboard() {
                         </button>
                       )}
                     </div>
-                    {accepted && <Contacts requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    {accepted && <RequestContacts key={req.id} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
                   </li>
                 );
               })}
@@ -234,36 +175,7 @@ export default function Dashboard() {
         </Section>
       )}
 
-      <Section title="My requests">
-        {mine === null ? (
-          <Empty>Loading…</Empty>
-        ) : mine.length === 0 ? (
-          <Empty>You have not created any requests.</Empty>
-        ) : (
-          <ul className="space-y-3">
-            {mine.map((req) => (
-              <li key={req.id} className="rounded-2xl border border-gray-100 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg font-extrabold text-red-600">{req.blood_group}</span>
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-bold capitalize text-gray-700">{req.status}</span>
-                    </div>
-                    <p className="text-sm text-gray-700">{req.hospital_name} · {req.cities?.name}</p>
-                    <p className="text-xs text-gray-500">Created {formatDate(req.created_at)}</p>
-                  </div>
-                  {req.status === 'active' && (
-                    <button type="button" disabled={busyId === req.id} onClick={() => cancel(req)} className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-bold text-gray-700">
-                      Cancel
-                    </button>
-                  )}
-                </div>
-                {req.status === 'active' && <Contacts requestId={req.id} intro="Donors who accepted:" />}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      <MyRequests embedded />
     </div>
   );
 }

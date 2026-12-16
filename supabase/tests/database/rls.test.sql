@@ -15,6 +15,9 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-a000-00000000000c', 'donor.c@example.com',   'authenticated', 'authenticated'),
   ('00000000-0000-4000-a000-00000000000d', 'admin@example.com',     'authenticated', 'authenticated');
 
+-- These fixtures model email-verified accounts for authenticated request creation.
+update auth.users set email_confirmed_at = now() where id::text like '00000000-0000-4000-a000-%';
+
 insert into public.profiles (id, full_name, phone, role) values
   ('00000000-0000-4000-a000-00000000000a', 'Test Requester', '+923000000001', 'user'),
   ('00000000-0000-4000-a000-00000000000b', 'Test Donor B',   '+923000000002', 'user'),
@@ -45,8 +48,8 @@ select is_empty($$ select * from public.get_request_contacts('00000000-0000-4000
   'B gets no contact details before accepting');
 select throws_ok($$ update public.profiles set role = 'admin' where id = '00000000-0000-4000-a000-00000000000b' $$,
   '42501', null, 'B cannot make themselves admin');
-select throws_ok($$ insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone)
-                   values ('00000000-0000-4000-a000-00000000000a', 'O+', (select id from public.cities where name = 'Karachi'), 'Fake', '+923000000009') $$,
+select throws_ok($$ insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency)
+                   values ('00000000-0000-4000-a000-00000000000a', 'O+', (select id from public.cities where name = 'Karachi'), 'Fake', '+923000000009', 'high') $$,
   '42501', null, 'B cannot create a request in someone else''s name');
 select lives_ok($$ insert into public.request_responses (request_id, donor_id)
                   values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-00000000000b') $$,
