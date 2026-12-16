@@ -9,7 +9,7 @@ export const URGENCY_LEVELS = [
 ];
 
 export async function listCities() {
-  return unwrap(await supabase.from('cities').select('id, name, province').order('name'), 'Could not load cities.');
+  return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
 }
 
 /** Requests that match the logged-in donor (privacy-preserving database function). */

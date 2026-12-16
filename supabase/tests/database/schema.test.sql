@@ -29,7 +29,7 @@ select ok(has_table_privilege('anon', 'public.cities', 'select'), 'anon may read
 
 -- Reference data: the city list is public and seeded
 set local role anon;
-select ok((select count(*) from public.cities) >= 10, 'anon can read the seeded city list');
+select is((select array_agg(name::text order by name) from public.cities), array['Karachi'], 'anon sees only Karachi as a supported city');
 reset role;
 
 -- Constraints

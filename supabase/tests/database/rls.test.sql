@@ -6,6 +6,9 @@ create extension if not exists pgtap with schema extensions;
 select plan(20);
 
 -- ---------- fixtures (as the table owner, RLS does not apply) ----------
+-- Temporarily support the second fixture city for this matching-isolation test only.
+-- The transaction rollback restores the Karachi-only launch configuration.
+update public.cities set is_active = true where name = 'Lahore';
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-a000-00000000000a', 'requester@example.com', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-a000-00000000000b', 'donor.b@example.com',   'authenticated', 'authenticated'),
@@ -43,7 +46,7 @@ select is_empty($$ select * from public.get_request_contacts('00000000-0000-4000
 select throws_ok($$ update public.profiles set role = 'admin' where id = '00000000-0000-4000-a000-00000000000b' $$,
   '42501', null, 'B cannot make themselves admin');
 select throws_ok($$ insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone)
-                   values ('00000000-0000-4000-a000-00000000000a', 'O+', 1, 'Fake', '+923000000009') $$,
+                   values ('00000000-0000-4000-a000-00000000000a', 'O+', (select id from public.cities where name = 'Karachi'), 'Fake', '+923000000009') $$,
   '42501', null, 'B cannot create a request in someone else''s name');
 select lives_ok($$ insert into public.request_responses (request_id, donor_id)
                   values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-00000000000b') $$,

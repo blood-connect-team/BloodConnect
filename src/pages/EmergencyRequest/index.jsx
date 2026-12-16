@@ -4,18 +4,20 @@ import toast from 'react-hot-toast';
 import { AlertCircle, Building2, CheckCircle2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
+import { isSupportedCity } from '../../utils/cities';
+import { CitySelect } from '../../components/forms/CitySelect';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
 
-function validate(f) {
+function validate(f, cities) {
   const e = {};
   const hospital = f.hospital.trim();
   if (hospital.length < 2) e.hospital = 'Hospital name is required.';
   else if (hospital.length > 120) e.hospital = 'Hospital name is too long.';
   if (f.patientReference.length > 60) e.patientReference = 'Keep this under 60 characters.';
   if (!f.bloodGroup) e.bloodGroup = 'Choose the blood group needed.';
-  if (!f.cityId) e.cityId = 'City is required.';
+  if (!isSupportedCity(f.cityId, cities)) e.cityId = 'Choose a supported city.';
   const units = Number(f.units);
   if (!Number.isInteger(units) || units < 1 || units > 10) e.units = 'Units must be between 1 and 10.';
   const phone = normalizePhone(f.contactPhone);
@@ -52,6 +54,8 @@ export default function EmergencyRequest() {
   });
 
   const [cities, setCities] = useState([]);
+  const [citiesError, setCitiesError] = useState(null);
+  const [citiesLoading, setCitiesLoading] = useState(true);
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -60,14 +64,20 @@ export default function EmergencyRequest() {
   const [result, setResult] = useState(null);
 
   useEffect(() => {
-    listCities().then(setCities).catch((error) => toast.error(error.message));
+    listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
   }, []);
+
+  const retryCities = () => {
+    setCitiesLoading(true);
+    setCitiesError(null);
+    listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
+  };
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   const submit = async (e) => {
     e.preventDefault();
-    const errs = validate(f);
+    const errs = validate(f, cities);
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(`req-${Object.keys(errs)[0]}`)?.focus();
@@ -151,10 +161,7 @@ export default function EmergencyRequest() {
               </select>
             </Field>
             <Field id="req-cityId" label="City" icon={MapPin} error={errors.cityId}>
-              <select id="req-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} className={box(errors.cityId)} {...aria('cityId')}>
-                <option value="" disabled>{cities.length ? 'Select city' : 'Loading…'}</option>
-                {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <CitySelect id="req-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} {...aria('cityId')} />
             </Field>
           </div>
 
@@ -184,7 +191,7 @@ export default function EmergencyRequest() {
             <textarea id="req-notes" rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Ward, visiting hours, who to ask for…" className={`${box(errors.notes)} h-auto py-3`} {...aria('notes')} />
           </Field>
 
-          <button type="submit" disabled={submitting} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
+          <button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
             {submitting ? 'Creating request…' : 'Create request'}
           </button>
         </form>

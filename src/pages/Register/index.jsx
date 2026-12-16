@@ -3,14 +3,16 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { AlertCircle, Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
+import { CitySelect } from '../../components/forms/CitySelect';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
+import { isSupportedCity } from '../../utils/cities';
 import { saveDonor, saveProfile } from '../../services/profile';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
 
 const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
 
-function validate(f) {
+function validate(f, cities) {
   const e = {};
   if (!f.name.trim()) e.name = 'Full name is required.';
   else if (f.name.trim().length > 100) e.name = 'Name is too long.';
@@ -18,7 +20,7 @@ function validate(f) {
   if ('error' in phone) e.phone = phone.error;
   if (f.donate) {
     if (!f.blood) e.blood = 'Blood group is required.';
-    if (!f.cityId) e.cityId = 'City is required.';
+    if (!isSupportedCity(f.cityId, cities)) e.cityId = 'Choose a supported city.';
     if (f.area.length > 100) e.area = 'Area is too long.';
   }
   if (!f.consent) e.consent = 'Please confirm to continue.';
@@ -30,7 +32,7 @@ function Field({ id, label, icon: Icon, error, hint, children }) {
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
       <div className="relative">
-        {Icon && <Icon size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" aria-hidden="true" />}
+        {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
         {children}
       </div>
       {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
@@ -47,6 +49,7 @@ export default function Register() {
 
   const [cities, setCities] = useState([]);
   const [citiesError, setCitiesError] = useState(null);
+  const [citiesLoading, setCitiesLoading] = useState(true);
   const [f, setF] = useState({
     name: profile?.full_name ?? '',
     phone: profile?.phone ?? '',
@@ -61,14 +64,20 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    listCities().then(setCities).catch((error) => setCitiesError(error.message));
+    listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
   }, []);
+
+  const retryCities = () => {
+    setCitiesLoading(true);
+    setCitiesError(null);
+    listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
+  };
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   const submit = async (e) => {
     e.preventDefault();
-    const errs = validate(f);
+    const errs = validate(f, cities);
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(`reg-${Object.keys(errs)[0]}`)?.focus();
@@ -128,14 +137,11 @@ export default function Register() {
                     {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </Field>
-                <Field id="reg-cityId" label="City" icon={MapPin} error={errors.cityId || citiesError}>
-                  <select id="reg-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} className={box(errors.cityId)} aria-invalid={Boolean(errors.cityId)}>
-                    <option value="" disabled>{cities.length ? 'Select city' : 'Loading…'}</option>
-                    {cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
+                <Field id="reg-cityId" label="City" icon={MapPin} error={errors.cityId}>
+                  <CitySelect id="reg-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} aria-invalid={Boolean(errors.cityId)} aria-describedby={errors.cityId ? 'reg-cityId-error' : undefined} />
                 </Field>
               </div>
-              <Field id="reg-area" label="Area (optional)" icon={MapPin} error={errors.area} hint="Helps requesters judge distance. Not used for matching.">
+              <Field id="reg-area" label="Area (optional)" icon={MapPin} error={errors.area} hint="Optional area or nearby landmark. Matching uses your city, not this text.">
                 <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} />
               </Field>
               <label className="flex items-center justify-between rounded-2xl border border-gray-100 p-4 cursor-pointer">
@@ -159,7 +165,7 @@ export default function Register() {
             </label>
           </div>
 
-          <button type="submit" disabled={submitting} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
+          <button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
             <Heart size={18} fill="currentColor" aria-hidden="true" />
             {submitting ? 'Saving…' : profile ? 'Save changes' : 'Complete registration'}
           </button>
