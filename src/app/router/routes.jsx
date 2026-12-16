@@ -10,11 +10,14 @@ import Register from '../../pages/Register';
 import Login from '../../pages/Login';
 import Dashboard from '../../pages/Dashboard';
 import EmergencyRequest from '../../pages/EmergencyRequest';
+import NotFound from '../../pages/NotFound';
+import ErrorPage from '../../pages/ErrorPage';
 
 export const routes = [
   {
     path: '/',
     element: <MainLayout />,
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Landing /> },
       { path: 'login', element: <Login /> },
@@ -28,15 +31,20 @@ export const routes = [
         element: <ProtectedRoute />,
         children: [{ path: 'request', element: <EmergencyRequest /> }],
       },
+      { path: '*', element: <NotFound /> },
     ],
   },
   {
     path: '/dashboard',
     element: <ProtectedRoute />,
+    errorElement: <ErrorPage />,
     children: [
       {
         element: <DashboardLayout />,
-        children: [{ index: true, element: <Dashboard /> }],
+        children: [
+          { index: true, element: <Dashboard /> },
+          { path: '*', element: <NotFound /> },
+        ],
       },
     ],
   },
