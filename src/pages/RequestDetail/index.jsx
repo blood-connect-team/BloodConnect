@@ -48,7 +48,8 @@ export default function RequestDetail() {
   if (state.error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{state.error} <button type="button" onClick={refresh} className="font-bold underline">Retry</button></div>;
   if (!state.request) return <NotFound />;
   const request = state.request;
-  const active = request.status === 'active' && new Date(request.expires_at).getTime() > now;
+  const active = request.status === 'active' && new Date(request.expires_at).getTime() > now
+    && (!request.needed_by || new Date(request.needed_by).getTime() > now);
   const mapLink = request.hospital_pin_confirmed ? hospitalMapLink(request.hospital_latitude, request.hospital_longitude) : null;
   const rows = [
     ['City', request.cities?.name || 'City unavailable'], ['Blood group', request.blood_group],

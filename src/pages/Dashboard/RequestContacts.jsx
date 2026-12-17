@@ -7,14 +7,21 @@ import { whatsAppLink } from '../../utils/phone';
 export function RequestContacts({ requestId, intro }) {
   const [contacts, setContacts] = useState(null);
   const [error, setError] = useState(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    getRequestContacts(requestId).then(setContacts).catch((e) => setError(e.message));
-  }, [requestId]);
+    let active = true;
+    const refresh = () => getRequestContacts(requestId)
+      .then((data) => { if (active) { setContacts(data); setError(null); } })
+      .catch((e) => { if (active) { setContacts([]); setError(e.message); } });
+    refresh();
+    const timer = setInterval(refresh, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [requestId, retry]);
 
-  if (error) return <p className="text-xs text-red-600">{error}</p>;
+  if (error) return <p role="alert" className="text-xs text-red-600">{error} <button type="button" onClick={() => setRetry((value) => value + 1)} className="font-bold underline">Retry contacts</button></p>;
   if (!contacts) return <p className="text-xs text-gray-500">Loading contacts…</p>;
-  if (!contacts.length) return <p className="text-xs text-gray-500">No donors have accepted yet.</p>;
+  if (!contacts.length) return <p className="text-xs text-gray-500">No shared contacts. No donor has accepted, or access has ended.</p>;
 
   return (
     <div className="mt-3 space-y-2">

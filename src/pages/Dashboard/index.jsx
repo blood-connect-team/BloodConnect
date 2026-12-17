@@ -41,6 +41,8 @@ export default function Dashboard() {
   const [matching, setMatching] = useState(null);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [contactVersion, setContactVersion] = useState(0);
 
   const hasDonor = Boolean(donor);
   const fetchAll = useCallback(
@@ -57,24 +59,35 @@ export default function Dashboard() {
     try {
       apply(await fetchAll());
     } catch (e) {
+      setMatching(null);
       setError(e.message);
     }
   };
 
   useEffect(() => {
     let active = true;
-    fetchAll()
+    const refresh = () => fetchAll()
       .then((data) => active && apply(data))
-      .catch((e) => active && setError(e.message));
+      .catch((e) => { if (active) { setMatching(null); setError(e.message); } });
+    refresh();
+    const poll = setInterval(refresh, 10000);
+    const clock = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       active = false;
+      clearInterval(poll);
+      clearInterval(clock);
     };
   }, [fetchAll, user.id]);
 
   const respond = async (req, status) => {
+    const message = status === 'accepted'
+      ? 'Confirm you can help with this request? Your name and phone will be shared with the requester, and you can see their contact. Withdrawal or request closure removes future app access, but cannot erase numbers already saved. The hospital decides donation suitability.'
+      : 'Withdraw from this request? Future contact access will stop for both sides. Numbers already saved cannot be erased.';
+    if (!window.confirm(message)) return;
     setBusyId(req.id);
     try {
       await setMyResponse(user.id, req.id, status, Boolean(req.my_response));
+      setContactVersion((version) => version + 1);
       toast.success(status === 'accepted' ? 'Thank you! The requester can now see your contact.' : 'You have withdrawn.');
       await load();
     } catch (e) {
@@ -88,11 +101,14 @@ export default function Dashboard() {
     try {
       await setAvailability(user.id, !donor.available);
       await refreshProfile();
+      await load();
       toast.success(donor.available ? 'You will not see new requests.' : 'You are available again.');
     } catch (e) {
       toast.error(e.message);
     }
   };
+
+  const visibleRequests = matching?.filter((req) => new Date(req.expires_at).getTime() > now) ?? [];
 
   return (
     <div className="space-y-6">
@@ -125,7 +141,7 @@ export default function Dashboard() {
             <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
             <span className="block text-xs text-gray-500">When off, you are not matched to new requests.</span>
           </span>
-          <input type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
+          <input id="donor-available" type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
         </label>
       ) : (
         <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">
@@ -136,13 +152,14 @@ export default function Dashboard() {
 
       {donor && (
         <Section title="Requests that match you">
-          {matching === null ? (
+          <p className="mb-4 text-xs text-gray-500">Updates every 10 seconds. These are matching requests, not email or WhatsApp alerts. Accepted requests stay here when you turn availability off.</p>
+          {error ? <button type="button" onClick={load} className="text-sm font-bold text-red-700 underline">Retry matching requests</button> : matching === null ? (
             <Empty>Loading…</Empty>
-          ) : matching.length === 0 ? (
+          ) : visibleRequests.length === 0 ? (
             <Empty>No open requests for {donor.blood_group} in {donor.cities?.name} right now.</Empty>
           ) : (
             <ul className="space-y-3">
-              {matching.map((req) => {
+              {visibleRequests.map((req) => {
                 const accepted = req.my_response === 'accepted' || req.my_response === 'donated';
                 return (
                   <li key={req.id} className="rounded-2xl border border-gray-100 p-4">
@@ -166,7 +183,8 @@ export default function Dashboard() {
                         </button>
                       )}
                     </div>
-                    {accepted && <RequestContacts key={req.id} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
+                    {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
                   </li>
                 );
               })}
