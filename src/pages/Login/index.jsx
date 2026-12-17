@@ -46,7 +46,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, profileError, loading: authLoading } = useAuth();
 
   const [step, setStep] = useState('email'); // 'email' | 'code'
   const [email, setEmail] = useState('');
@@ -55,9 +55,9 @@ export default function Login() {
 
   // Already logged in (or just came back from the email link): continue.
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading || profileError || !user) return;
     navigate(profile ? next : `/register?next=${encodeURIComponent(next)}`, { replace: true });
-  }, [authLoading, user, profile, next, navigate]);
+  }, [authLoading, profileError, user, profile, next, navigate]);
 
   const requestCode = async (e) => {
     e.preventDefault();
