@@ -12,6 +12,8 @@ import Dashboard from '../../pages/Dashboard';
 import EmergencyRequest from '../../pages/EmergencyRequest';
 import NotFound from '../../pages/NotFound';
 import ErrorPage from '../../pages/ErrorPage';
+import MyRequests from '../../pages/MyRequests';
+import RequestDetail from '../../pages/RequestDetail';
 
 export const routes = [
   {
@@ -43,6 +45,8 @@ export const routes = [
         element: <DashboardLayout />,
         children: [
           { index: true, element: <Dashboard /> },
+          { path: 'requests', element: <MyRequests /> },
+          { path: 'requests/:requestId', element: <RequestDetail /> },
           { path: '*', element: <NotFound /> },
         ],
       },

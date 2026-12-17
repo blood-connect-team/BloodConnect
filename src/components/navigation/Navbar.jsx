@@ -31,6 +31,7 @@ export function Navbar() {
         <>
           {!donor && <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>Become a Donor</Link>}
           <Link to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</Link>
+          <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Requests</Link>
           <button type="button" onClick={logout} className={pillClass}>Log out</button>
         </>
       ) : (
@@ -47,15 +48,15 @@ export function Navbar() {
             <Logo variant="compact" />
           </Link>
 
-          <div className="hidden md:flex items-center space-x-4">{links}</div>
+          <div className="hidden lg:flex items-center space-x-4">{links}</div>
 
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <Button variant="ghost" size="icon" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
           </div>
         </div>
-        {open && <div className="md:hidden flex flex-col items-start gap-2 pb-4">{links}</div>}
+        {open && <div className="lg:hidden flex flex-col items-start gap-2 pb-4">{links}</div>}
       </div>
     </nav>
   );

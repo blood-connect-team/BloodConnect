@@ -4,27 +4,11 @@ import toast from 'react-hot-toast';
 import { AlertCircle, Building2, CheckCircle2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
-import { isSupportedCity } from '../../utils/cities';
+import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
-
-function validate(f, cities) {
-  const e = {};
-  const hospital = f.hospital.trim();
-  if (hospital.length < 2) e.hospital = 'Hospital name is required.';
-  else if (hospital.length > 120) e.hospital = 'Hospital name is too long.';
-  if (f.patientReference.length > 60) e.patientReference = 'Keep this under 60 characters.';
-  if (!f.bloodGroup) e.bloodGroup = 'Choose the blood group needed.';
-  if (!isSupportedCity(f.cityId, cities)) e.cityId = 'Choose a supported city.';
-  const units = Number(f.units);
-  if (!Number.isInteger(units) || units < 1 || units > 10) e.units = 'Units must be between 1 and 10.';
-  const phone = normalizePhone(f.contactPhone);
-  if ('error' in phone) e.contactPhone = phone.error;
-  if (f.notes.length > 500) e.notes = 'Notes must be 500 characters or less.';
-  return e;
-}
 
 function Field({ id, label, icon: Icon, error, hint, children }) {
   return (
@@ -46,11 +30,16 @@ export default function EmergencyRequest() {
     hospital: '',
     patientReference: '',
     bloodGroup: '',
-    urgency: 'high',
+    urgency: '',
     cityId: donor?.city_id ? String(donor.city_id) : '',
     units: '1',
     contactPhone: profile?.phone ?? '',
     notes: '',
+    address: '',
+    neededBy: '',
+    latitude: '',
+    longitude: '',
+    pinConfirmed: false,
   });
 
   const [cities, setCities] = useState([]);
@@ -77,7 +66,7 @@ export default function EmergencyRequest() {
 
   const submit = async (e) => {
     e.preventDefault();
-    const errs = validate(f, cities);
+    const errs = validateRequest(f, cities);
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(`req-${Object.keys(errs)[0]}`)?.focus();
@@ -93,7 +82,7 @@ export default function EmergencyRequest() {
       } catch {
         // The request exists; the count is only informative.
       }
-      setResult({ id: created.id, matches, bloodGroup: f.bloodGroup, city: cities.find((c) => String(c.id) === f.cityId)?.name });
+      setResult({ id: created.id, expiresAt: created.expires_at, matches, bloodGroup: f.bloodGroup, city: cities.find((c) => String(c.id) === f.cityId)?.name });
       toast.success('Request created.');
     } catch (error) {
       toast.error(error.message);
@@ -119,12 +108,13 @@ export default function EmergencyRequest() {
             {result.matches === null
               ? 'Matching donors can now see it.'
               : result.matches === 0
-                ? `No available ${result.bloodGroup} donors are registered in ${result.city} yet. Your request stays open for 48 hours; share it with family and friends too.`
+                ? `No available ${result.bloodGroup} donors are registered in ${result.city} yet. Your request stays open until ${new Date(result.expiresAt).toLocaleString()}.`
                 : `${result.matches} available ${result.bloodGroup} donor${result.matches > 1 ? 's' : ''} in ${result.city} can see your request.`}
           </p>
           <p className="text-sm text-gray-500">When a donor accepts, their name and phone appear on your dashboard. We never show you a list of donors.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link to="/dashboard" className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700">Go to dashboard</Link>
+            <Link to={`/dashboard/requests/${result.id}`} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700">View your request</Link>
+            <Link to="/dashboard/requests" className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700">My requests</Link>
             <button type="button" onClick={startOver} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700">New request</button>
           </div>
         </div>
@@ -149,7 +139,7 @@ export default function EmergencyRequest() {
             <input id="req-hospital" value={f.hospital} onChange={(e) => set('hospital', e.target.value)} placeholder="e.g. Jinnah Hospital" className={box(errors.hospital)} {...aria('hospital')} />
           </Field>
 
-          <Field id="req-patientReference" label="Patient reference (optional)" icon={User} error={errors.patientReference} hint="A first name or bed number is enough. Avoid full names or diagnoses.">
+          <Field id="req-patientReference" label="Private reference (optional)" icon={User} error={errors.patientReference} hint="Only you can see this label, such as Family request 1. Do not enter patient names or medical details.">
             <input id="req-patientReference" value={f.patientReference} onChange={(e) => set('patientReference', e.target.value)} className={box(errors.patientReference)} {...aria('patientReference')} />
           </Field>
 
@@ -165,7 +155,7 @@ export default function EmergencyRequest() {
             </Field>
           </div>
 
-          <fieldset>
+          <fieldset id="req-urgency" tabIndex={-1} aria-describedby={errors.urgency ? 'req-urgency-error' : undefined}>
             <legend className="text-sm font-bold text-gray-700 mb-2">Urgency</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {URGENCY_LEVELS.map((u) => (
@@ -176,6 +166,32 @@ export default function EmergencyRequest() {
                 </label>
               ))}
             </div>
+            {errors.urgency && <p id="req-urgency-error" role="alert" className="mt-2 text-xs font-medium text-red-600">{errors.urgency}</p>}
+          </fieldset>
+
+          <Field id="req-address" label="Hospital address / directions (optional)" icon={MapPin} error={errors.address}>
+            <input id="req-address" value={f.address} onChange={(e) => set('address', e.target.value)} className={box(errors.address)} {...aria('address')} />
+          </Field>
+          <Field id="req-neededBy" label="Needed by (optional, your local time)" error={errors.neededBy} hint="Choose a future time. An earlier deadline shortens the request’s 48-hour lifetime.">
+            <input id="req-neededBy" type="datetime-local" value={f.neededBy} onChange={(e) => set('neededBy', e.target.value)} className={box(errors.neededBy)} {...aria('neededBy')} />
+          </Field>
+          <fieldset className="space-y-3 rounded-2xl border border-gray-200 p-4">
+            <legend className="px-1 text-sm font-bold text-gray-700">Hospital map pin (optional)</legend>
+            <p className="text-xs leading-relaxed text-gray-600">Copy the hospital or meeting-point coordinates from your map. Use the hospital location, not a donor’s home or live location.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="req-latitude" label="Latitude" error={errors.latitude}>
+                <input id="req-latitude" inputMode="decimal" value={f.latitude} onChange={(e) => setF((p) => ({ ...p, latitude: e.target.value, pinConfirmed: false }))} className={box(errors.latitude)} {...aria('latitude')} />
+              </Field>
+              <Field id="req-longitude" label="Longitude" error={errors.longitude}>
+                <input id="req-longitude" inputMode="decimal" value={f.longitude} onChange={(e) => setF((p) => ({ ...p, longitude: e.target.value, pinConfirmed: false }))} className={box(errors.longitude)} {...aria('longitude')} />
+              </Field>
+            </div>
+            {hospitalMapLink(f.latitude, f.longitude) && <a href={hospitalMapLink(f.latitude, f.longitude)} target="_blank" rel="noopener noreferrer" className="block text-sm font-bold text-red-700 underline">Check hospital pin in Google Maps</a>}
+            <label htmlFor="req-pinConfirmed" className="flex items-start gap-2 text-sm text-gray-700">
+              <input id="req-pinConfirmed" type="checkbox" checked={f.pinConfirmed} onChange={(e) => set('pinConfirmed', e.target.checked)} aria-describedby={errors.pinConfirmed ? 'req-pinConfirmed-error' : undefined} className="mt-1 accent-red-600" />
+              I checked that these coordinates point to the correct hospital / meeting point.
+            </label>
+            {errors.pinConfirmed && <p id="req-pinConfirmed-error" role="alert" className="text-xs text-red-600">{errors.pinConfirmed}</p>}
           </fieldset>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -187,7 +203,7 @@ export default function EmergencyRequest() {
             </Field>
           </div>
 
-          <Field id="req-notes" label="Notes (optional)" icon={FileText} error={errors.notes} hint={`${f.notes.length}/500`}>
+          <Field id="req-notes" label="Notes for donors (optional)" icon={FileText} error={errors.notes} hint={`${f.notes.length}/500. No patient medical details or contact numbers.`}>
             <textarea id="req-notes" rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Ward, visiting hours, who to ask for…" className={`${box(errors.notes)} h-auto py-3`} {...aria('notes')} />
           </Field>
 

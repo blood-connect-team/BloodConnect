@@ -8,6 +8,7 @@ select set_config('test.lahore', (select id::text from public.cities where name 
 insert into auth.users (id, email, aud, role) values
  ('00000000-0000-4000-c022-000000000001', 'city-history@example.test', 'authenticated', 'authenticated'),
  ('00000000-0000-4000-c022-000000000002', 'city-new@example.test', 'authenticated', 'authenticated');
+update auth.users set email_confirmed_at = now() where id::text like '00000000-0000-4000-c022-%';
 insert into public.profiles (id, full_name) values
  ('00000000-0000-4000-c022-000000000001', 'Test Historical Owner'),
  ('00000000-0000-4000-c022-000000000002', 'Test New Owner');
@@ -16,8 +17,8 @@ insert into public.profiles (id, full_name) values
 update public.cities set is_active = true where name = 'Lahore';
 insert into public.donors (profile_id, blood_group, city_id) values
  ('00000000-0000-4000-c022-000000000001', 'O+', current_setting('test.lahore')::smallint);
-insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, contact_phone) values
- ('00000000-0000-4000-c022-000000000003', '00000000-0000-4000-c022-000000000001', 'O+', current_setting('test.lahore')::smallint, 'Test Hospital', '+923000000000');
+insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values
+ ('00000000-0000-4000-c022-000000000003', '00000000-0000-4000-c022-000000000001', 'O+', current_setting('test.lahore')::smallint, 'Test Hospital', '+923000000000', 'high');
 update public.cities set is_active = false where name = 'Lahore';
 
 set local role anon;
@@ -45,16 +46,16 @@ select throws_ok($$insert into public.donors (profile_id, blood_group, city_id) 
 select throws_ok($$insert into public.donors (profile_id, blood_group, city_id) values (auth.uid(), 'O+', 'Other')$$, '22P02', null, 'free-text Other cannot bypass the city ID');
 select lives_ok($$insert into public.donors (profile_id, blood_group, city_id) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint)$$, 'direct donor insert accepts Karachi');
 select throws_ok($$update public.donors set city_id = current_setting('test.lahore')::smallint where profile_id = auth.uid()$$, '23514', 'Choose an active supported city.', 'direct donor update rejects inactive city');
-select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone) values (auth.uid(), 'O+', current_setting('test.lahore')::smallint, 'Test Hospital', '+923000000000')$$, '23514', 'Choose an active supported city.', 'direct request insert rejects inactive city');
-select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone) values (auth.uid(), 'O+', 32000, 'Test Hospital', '+923000000000')$$, '23514', 'Choose an active supported city.', 'direct request insert rejects unknown city ID');
-select lives_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000')$$, 'direct request insert accepts Karachi');
+select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', current_setting('test.lahore')::smallint, 'Test Hospital', '+923000000000', 'high')$$, '23514', 'Choose an active supported city.', 'direct request insert rejects inactive city');
+select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', 32000, 'Test Hospital', '+923000000000', 'high')$$, '23514', 'Choose an active supported city.', 'direct request insert rejects unknown city ID');
+select lives_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000', 'high')$$, 'direct request insert accepts Karachi');
 select throws_ok($$update public.cities set is_active = true$$, '42501', null, 'authenticated user cannot enable cities');
 reset role;
 
 update public.cities set is_active = false where name = 'Karachi';
 set local role authenticated;
 select throws_ok($$update public.donors set city_id = current_setting('test.karachi')::smallint where profile_id = auth.uid()$$, '23514', 'Choose an active supported city.', 'new city assignments fail if support is later disabled');
-select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000')$$, '23514', 'Choose an active supported city.', 'request creation checks current support at write time');
+select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000', 'high')$$, '23514', 'Choose an active supported city.', 'request creation checks current support at write time');
 reset role;
 
 select * from finish();
