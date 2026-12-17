@@ -16,7 +16,7 @@ async function queryCalls(action, data = []) {
   const calls = [];
   const original = supabase.from;
   const query = {};
-  for (const method of ['select', 'eq', 'insert']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
+  for (const method of ['select', 'eq', 'insert', 'update']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
   for (const method of ['order', 'single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
   supabase.from = (table) => { calls.push(['from', table]); return query; };
   try { return { calls, result: await action() }; }
@@ -25,6 +25,16 @@ async function queryCalls(action, data = []) {
 
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
+
+test('withdraw and re-accept update the existing donor/request row', async () => {
+  for (const status of ['withdrawn', 'accepted']) {
+    const { calls } = await queryCalls(() => services.setMyResponse(owner, requestId, status, true));
+    assert.deepEqual(calls.find((call) => call[0] === 'update'), ['update', { status }]);
+    assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'request_id' && call[2] === requestId));
+    assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'donor_id' && call[2] === owner));
+    assert.equal(calls.filter((call) => call[0] === 'insert').length, 0);
+  }
+});
 
 test('My Requests query is owner-scoped and excludes private detail fields', async () => {
   const { calls } = await queryCalls(() => services.getMyRequests(owner));
