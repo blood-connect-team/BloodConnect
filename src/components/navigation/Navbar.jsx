@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Menu, X } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -11,11 +11,26 @@ const linkClass = 'text-gray-600 hover:text-brand-red px-3 py-2 text-sm font-med
 const pillClass = 'rounded-full border border-brand-red px-4 py-2 text-sm font-semibold text-brand-red transition-colors hover:bg-brand-red hover:text-white';
 
 export function Navbar() {
+  const location = useLocation();
+  return <NavbarContent key={location.key} />;
+}
+
+function NavbarContent() {
   const { user, donor } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef(null);
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      setOpen(false);
+      toggleRef.current?.focus();
+    }
+  };
 
   const logout = async () => {
+    setOpen(false);
     try {
       await signOut();
       navigate('/', { replace: true });
@@ -41,7 +56,7 @@ export function Navbar() {
   );
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
+    <nav aria-label="Main navigation" onKeyDown={handleKeyDown} className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
@@ -51,12 +66,12 @@ export function Navbar() {
           <div className="hidden lg:flex items-center space-x-4">{links}</div>
 
           <div className="lg:hidden">
-            <Button variant="ghost" size="icon" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <Button ref={toggleRef} type="button" variant="ghost" size="icon" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen((v) => !v)}>
               {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
           </div>
         </div>
-        {open && <div className="lg:hidden flex flex-col items-start gap-2 pb-4">{links}</div>}
+        <div id="mobile-navigation" className={open ? 'flex flex-col items-start gap-2 pb-4 lg:hidden' : 'hidden'}>{links}</div>
       </div>
     </nav>
   );
