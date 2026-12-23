@@ -27,7 +27,7 @@ for (const path of ['/notifications', '/confirmation', '/admin']) {
   });
 }
 
-for (const path of ['/', '/login', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
+for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
   test(`working route ${path} still resolves`, () => {
     assert.ok(matchRoutes(routes, path)?.at(-1).route.element);
   });
