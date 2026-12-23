@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertCircle, Building2, CheckCircle2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
+import { AlertCircle, Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
-import { notificationSummary } from '../../utils/notificationResult';
+import { RequestResult } from './RequestResult';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
 
@@ -100,21 +99,7 @@ export default function EmergencyRequest() {
   };
 
   if (result) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] bg-[#FFFBFB] px-4 py-10">
-        <div className="mx-auto max-w-xl bg-white rounded-3xl border border-gray-100 shadow-sm p-8 text-center space-y-4">
-          <CheckCircle2 size={48} className="mx-auto text-green-600" aria-hidden="true" />
-          <h1 className="text-2xl font-extrabold text-gray-900">Your request is live</h1>
-          {notificationSummary(result).map((message) => <p key={message} className="text-gray-600">{message}</p>)}
-          <p className="text-sm text-gray-500">When a donor accepts, their name and phone appear on your dashboard. We never show you a list of donors.</p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link to={`/dashboard/requests/${result.id}`} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700">View your request</Link>
-            <Link to="/dashboard/requests" className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700">My requests</Link>
-            <button type="button" onClick={startOver} className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700">New request</button>
-          </div>
-        </div>
-      </div>
-    );
+    return <RequestResult result={result} onNewRequest={startOver} />;
   }
 
   const box = (err) => `min-w-0 w-full h-12 pl-11 pr-4 rounded-xl border ${err ? 'border-red-300 bg-red-50' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-500 text-sm text-gray-800 bg-white`;
