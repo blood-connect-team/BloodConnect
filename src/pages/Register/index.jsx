@@ -23,6 +23,9 @@ function validate(f, cities) {
     if (!f.blood) e.blood = 'Blood group is required.';
     if (!isSupportedCity(f.cityId, cities)) e.cityId = 'Choose a supported city.';
     if (f.area.length > 100) e.area = 'Area is too long.';
+    if (f.history === 'dated' && (!f.lastDonation || f.lastDonation > new Date().toISOString().slice(0, 10))) {
+      e.lastDonation = 'Choose a past donation date.';
+    }
   }
   if (!f.consent) e.consent = 'Please confirm to continue.';
   return e;
@@ -59,6 +62,8 @@ export default function Register() {
     cityId: donor?.city_id ? String(donor.city_id) : '',
     area: donor?.area ?? '',
     available: donor?.available ?? true,
+    history: donor?.never_donated ? 'never' : donor?.last_donation_date ? 'dated' : 'unknown',
+    lastDonation: donor?.last_donation_date ?? '',
     consent: Boolean(profile),
   });
   const [errors, setErrors] = useState({});
@@ -89,7 +94,9 @@ export default function Register() {
       const phone = normalizePhone(f.phone).e164;
       await saveProfile(user.id, { fullName: f.name, phone }, Boolean(profile));
       if (f.donate) {
-        await saveDonor(user.id, { bloodGroup: f.blood, cityId: f.cityId, area: f.area, available: f.available });
+        await saveDonor(user.id, { bloodGroup: f.blood, cityId: f.cityId, area: f.area, available: f.available,
+          neverDonated: f.history === 'never' ? true : f.history === 'dated' ? false : null,
+          lastDonation: f.history === 'dated' ? f.lastDonation : null });
       }
       await refreshProfile();
       toast.success(profile ? 'Profile updated.' : 'Welcome to Blood Connect!');
@@ -145,6 +152,17 @@ export default function Register() {
               <Field id="reg-area" label="Area (optional)" icon={MapPin} error={errors.area} hint="Optional area or nearby landmark. Matching uses your city, not this text.">
                 <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
               </Field>
+              <Field id="reg-history" label="Donation history" hint="Self-reported information is used only to order alerts. A blood bank decides eligibility.">
+                <select id="reg-history" value={f.history} onChange={(e) => set('history', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3">
+                  <option value="unknown">Unknown / prefer not to say</option>
+                  <option value="never">Never donated</option>
+                  <option value="dated">Donated before, date known</option>
+                </select>
+              </Field>
+              {f.history === 'dated' && <Field id="reg-lastDonation" label="Last donation date" error={errors.lastDonation}>
+                <input id="reg-lastDonation" type="date" value={f.lastDonation} max={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => set('lastDonation', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3" />
+              </Field>}
               <label className="flex items-center justify-between rounded-2xl border border-gray-100 p-4 cursor-pointer">
                 <span>
                   <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>

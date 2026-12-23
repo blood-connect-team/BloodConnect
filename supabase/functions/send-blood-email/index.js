@@ -6,10 +6,17 @@ import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue } from '../
 
 Deno.serve(async (request) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const workerToken = Deno.env.get('BLOOD_WORKER_TOKEN');
   const serviceAuthorized = await authorizedServiceRequest(request.headers.get('authorization'), serviceKey);
-  const schedulerAuthorized = await authorizedWakeup(request.headers.get('x-blood-worker-time'),
-    request.headers.get('x-blood-worker-signature'), workerToken);
+  const timestamp = request.headers.get('x-blood-worker-time');
+  const signature = request.headers.get('x-blood-worker-signature');
+  let schedulerAuthorized = false;
+  if (!serviceAuthorized && request.method === 'POST' && /^\d{10,12}$/.test(timestamp ?? '')
+    && /^[a-f0-9]{64}$/.test(signature ?? '')) {
+    const verifier = createClient(Deno.env.get('SUPABASE_URL'), serviceKey,
+      { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: token } = await verifier.rpc('get_blood_worker_token');
+    schedulerAuthorized = await authorizedWakeup(timestamp, signature, token);
+  }
   if (request.method !== 'POST' || (!serviceAuthorized && !schedulerAuthorized)) {
     return new Response('Unauthorized', { status: 401 });
   }

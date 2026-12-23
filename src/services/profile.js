@@ -12,7 +12,7 @@ export async function getMyDonor(userId) {
   return unwrap(
     await supabase
       .from('donors')
-      .select('profile_id, blood_group, city_id, area, available, available_from, cities(name)')
+      .select('profile_id, blood_group, city_id, area, available, available_from, never_donated, last_donation_date, cities(name)')
       .eq('profile_id', userId)
       .maybeSingle(),
     'Could not load your donor details.',
@@ -32,12 +32,13 @@ export async function saveProfile(userId, { fullName, phone }, exists) {
   return unwrap(await query.select('id, full_name, phone, role').single(), 'Could not save your profile.');
 }
 
-export async function saveDonor(userId, { bloodGroup, cityId, area, available }) {
+export async function saveDonor(userId, { bloodGroup, cityId, area, available, neverDonated, lastDonation }) {
   return unwrap(
     await supabase
       .from('donors')
       .upsert(
-        { profile_id: userId, blood_group: bloodGroup, city_id: Number(cityId), area: area?.trim() || null, available },
+        { profile_id: userId, blood_group: bloodGroup, city_id: Number(cityId), area: area?.trim() || null, available,
+          never_donated: neverDonated ?? null, last_donation_date: lastDonation || null },
         { onConflict: 'profile_id' },
       )
       .select('profile_id, blood_group, city_id, area, available')
