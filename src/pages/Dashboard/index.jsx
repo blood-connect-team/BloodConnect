@@ -10,6 +10,7 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { HospitalDirections } from './HospitalDirections';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import MyRequests from '../MyRequests';
@@ -166,6 +167,7 @@ export default function Dashboard() {
                       )}
                     </div>
                     {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
+                    {req.my_response === 'accepted' && <HospitalDirections request={req} />}
                     {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
                   </li>
                 );

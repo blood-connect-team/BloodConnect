@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hospitalMapLink, isRequestId, validateRequest } from './requestForm.js';
+import { hospitalDirectionsLink, hospitalMapLink, isRequestId, validateRequest } from './requestForm.js';
 
 const now = Date.parse('2026-12-17T10:00:00Z');
 const cities = [{ id: 1, name: 'Karachi' }];
@@ -49,6 +49,16 @@ test('map links encode coordinates and reject missing or invalid destinations', 
   assert.ok(hospitalMapLink(0, 0));
   for (const latitude of ['', ' ', null, undefined, 'NaN', 'Infinity', '91', 'invalid']) assert.equal(hospitalMapLink(latitude, '67'), null);
   assert.equal(hospitalMapLink('24', '-181'), null);
+});
+
+test('directions prefer a confirmed pin and fall back to a clearly identifiable hospital', () => {
+  const destination = { confirmed: true, latitude: 24, longitude: 67, hospital: 'Test Hospital', city: 'Karachi' };
+  assert.equal(hospitalDirectionsLink(destination), 'https://www.google.com/maps/dir/?api=1&destination=24%2C67');
+  assert.equal(hospitalDirectionsLink({ ...destination, latitude: 91 }),
+    'https://www.google.com/maps/dir/?api=1&destination=Test%20Hospital%2C%20Karachi');
+  assert.equal(hospitalDirectionsLink({ ...destination, confirmed: false, address: 'Main Road' }),
+    'https://www.google.com/maps/dir/?api=1&destination=Test%20Hospital%2C%20Main%20Road%2C%20Karachi');
+  assert.equal(hospitalDirectionsLink({ hospital: '', city: 'Karachi' }), null);
 });
 
 test('malformed detail URLs are rejected before a database query', () => {

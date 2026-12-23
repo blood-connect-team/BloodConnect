@@ -36,6 +36,15 @@ export function hospitalMapLink(latitude, longitude) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
 }
 
+export function hospitalDirectionsLink({ confirmed, latitude, longitude, address, hospital, city }) {
+  if (confirmed && hospitalMapLink(latitude, longitude)) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${Number(latitude)},${Number(longitude)}`)}`;
+  }
+  const destination = [hospital, address, city].map((part) => part?.trim()).filter(Boolean);
+  if (!hospital?.trim() || !city?.trim()) return null;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination.join(', '))}`;
+}
+
 export function isRequestId(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value));
 }
