@@ -5,6 +5,10 @@
 # working directory name when running `supabase init`.
 project_id = "blood-connect"
 
+[functions.send-blood-email]
+entrypoint = "./functions/send-blood-email/index.js"
+verify_jwt = true
+
 [api]
 enabled = true
 # Port to use for the API URL.
