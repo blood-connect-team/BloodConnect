@@ -10,6 +10,7 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { PushSettings } from './PushSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import MyRequests from '../MyRequests';
@@ -114,6 +115,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <PushSettings />
       {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
       {donor ? (

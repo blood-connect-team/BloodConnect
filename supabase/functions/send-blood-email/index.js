@@ -3,8 +3,18 @@ import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import nodemailer from 'npm:nodemailer@10.6.8';
 import { createEmailStore } from '../_shared/email-delivery.js';
 import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue } from '../_shared/email-worker.js';
+import { drainPushQueue } from '../_shared/push-delivery.js';
 
 Deno.serve(async (request) => {
+  if (request.method === 'GET') {
+    const publicKey = Deno.env.get('BLOOD_VAPID_PUBLIC_KEY');
+    return Response.json({ publicKey: publicKey || null }, { status: publicKey ? 200 : 503,
+      headers: { 'Access-Control-Allow-Origin': '*' } });
+  }
+  if (request.method === 'OPTIONS') return new Response(null, { headers: {
+    'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  } });
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const serviceAuthorized = await authorizedServiceRequest(request.headers.get('authorization'), serviceKey);
   const timestamp = request.headers.get('x-blood-worker-time');
@@ -30,7 +40,22 @@ Deno.serve(async (request) => {
   }
   const user = Deno.env.get('BLOOD_GMAIL_USER');
   const password = Deno.env.get('BLOOD_GMAIL_APP_PASSWORD');
-  if (!url || !user || !password) return new Response('Email sender not configured', { status: 503 });
+  const vapidPublic = Deno.env.get('BLOOD_VAPID_PUBLIC_KEY');
+  const vapidPrivate = Deno.env.get('BLOOD_VAPID_PRIVATE_KEY');
+  let push = null;
+  if (url && vapidPublic && vapidPrivate) {
+    try {
+      const client = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { default: webpush } = await import('npm:web-push@3.6.7');
+      push = await drainPushQueue(client, (subscription, payload) => webpush.sendNotification(subscription, payload, {
+        vapidDetails: { subject: 'https://blood-connect-65z.pages.dev/', publicKey: vapidPublic, privateKey: vapidPrivate },
+        TTL: 300, timeout: 15000,
+      }));
+    } catch {
+      return new Response('Push worker failed', { status: 500 });
+    }
+  }
+  if (!url || !user || !password) return Response.json({ push }, { status: push ? 200 : 503 });
 
   const transport = nodemailer.createTransport({
     host: 'smtp.gmail.com', port: 465, secure: true,
@@ -53,7 +78,7 @@ Deno.serve(async (request) => {
         return null;
       }
     });
-    return Response.json(counts);
+    return Response.json({ ...counts, push });
   } catch {
     return new Response('Email worker failed', { status: 500 });
   } finally {
