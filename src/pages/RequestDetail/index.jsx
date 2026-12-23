@@ -5,6 +5,7 @@ import { useAuth } from '../../app/providers/auth-context';
 import { cancelRequest, getMyRequest } from '../../services/requests';
 import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
+import { SafetyNotice } from '../../components/common/SafetyNotice';
 import NotFound from '../NotFound';
 
 const date = (value) => value ? new Date(value).toLocaleString() : 'Not specified';
@@ -65,6 +66,7 @@ export default function RequestDetail() {
       <Link to="/dashboard/requests" className="text-sm font-bold text-red-700 underline">Back to My requests</Link>
       <h1 className="mt-5 break-words text-2xl font-extrabold text-gray-900">{request.hospital_name}</h1>
       <p className="mt-2 text-sm text-gray-600">This is your request. Your private reference is visible only to you.</p>
+      <div className="mt-4"><SafetyNotice /></div>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         {rows.map(([label, value]) => (
           <div key={label} className="min-w-0">

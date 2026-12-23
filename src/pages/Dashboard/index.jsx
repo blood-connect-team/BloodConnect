@@ -10,6 +10,7 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { SafetyNotice } from '../../components/common/SafetyNotice';
 import MyRequests from '../MyRequests';
 
 const URGENCY_STYLE = {
@@ -131,6 +132,7 @@ export default function Dashboard() {
 
       {donor && (
         <Section title="Requests that match you">
+          <div className="mb-4"><SafetyNotice /></div>
           <p className="mb-4 text-xs text-gray-500">Updates every 10 seconds. These are matching requests, not email or WhatsApp alerts. Accepted requests stay here when you turn availability off.</p>
           {error ? <button type="button" onClick={load} className="text-sm font-bold text-red-700 underline">Retry matching requests</button> : matching === null ? (
             <Empty>Loading…</Empty>
