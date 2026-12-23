@@ -4,7 +4,8 @@ export function friendlyError(error, fallback = 'Something went wrong. Please tr
   const code = error.code || error.status;
   const msg = String(error.message || '');
   if (/Failed to fetch|NetworkError|fetch failed/i.test(msg)) return 'Network problem. Check your connection and try again.';
-  if (code === '23505') return 'This already exists (for example, the phone number is used by another account).';
+  if (code === '23505' && msg.includes('profiles_phone_unique')) return 'This phone number is already linked to another profile. Check the number and try again.';
+  if (code === '23505') return 'This information is already in use. Check it and try again.';
   if (code === '42501' || /row-level security/i.test(msg)) return 'You are not allowed to do that.';
   if (code === '23514' || code === '23502' || code === '22P02') return 'Some of the information is not valid. Please check the form.';
   if (/rate limit|too many/i.test(msg) || code === 429) return 'Too many attempts. Please wait a minute and try again.';

@@ -1,7 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
-
-export const normalizeEmail = (email) => String(email ?? '').trim().toLowerCase();
+import { normalizeEmail } from '../utils/email';
 
 /**
  * Sends a sign-in email with a 6-digit code (and a link). Creates the account on first use.
