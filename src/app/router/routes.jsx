@@ -3,17 +3,12 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail } from './lazyPages';
 
 // Pages
 import Landing from '../../pages/Landing';
-import Register from '../../pages/Register';
-import Login from '../../pages/Login';
-import Dashboard from '../../pages/Dashboard';
-import EmergencyRequest from '../../pages/EmergencyRequest';
 import NotFound from '../../pages/NotFound';
 import ErrorPage from '../../pages/ErrorPage';
-import MyRequests from '../../pages/MyRequests';
-import RequestDetail from '../../pages/RequestDetail';
 
 export const routes = [
   {
@@ -22,16 +17,16 @@ export const routes = [
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Landing /> },
-      { path: 'login', element: <Login /> },
+      { path: 'login', element: <Page><Login /></Page> },
       {
         // Logged in, profile not required yet: this is where the profile is completed.
         element: <ProtectedRoute requireProfile={false} />,
-        children: [{ path: 'register', element: <Register /> }],
+        children: [{ path: 'register', element: <Page><Register /></Page> }],
       },
       {
         // Creating a request needs an account and a profile (#25).
         element: <ProtectedRoute />,
-        children: [{ path: 'request', element: <EmergencyRequest /> }],
+        children: [{ path: 'request', element: <Page><EmergencyRequest /></Page> }],
       },
       { path: '*', element: <NotFound /> },
     ],
@@ -44,9 +39,9 @@ export const routes = [
       {
         element: <DashboardLayout />,
         children: [
-          { index: true, element: <Dashboard /> },
-          { path: 'requests', element: <MyRequests /> },
-          { path: 'requests/:requestId', element: <RequestDetail /> },
+          { index: true, element: <Page><Dashboard /></Page> },
+          { path: 'requests', element: <Page><MyRequests /></Page> },
+          { path: 'requests/:requestId', element: <Page><RequestDetail /></Page> },
           { path: '*', element: <NotFound /> },
         ],
       },
