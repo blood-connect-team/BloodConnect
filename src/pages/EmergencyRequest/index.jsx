@@ -12,7 +12,7 @@ const newKey = () => crypto.randomUUID();
 
 function Field({ id, label, icon: Icon, error, hint, children }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
       <div className="relative">
         {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
@@ -122,12 +122,12 @@ export default function EmergencyRequest() {
     );
   }
 
-  const box = (err) => `w-full h-12 pl-11 pr-4 rounded-xl border ${err ? 'border-red-300 bg-red-50' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-500 text-sm text-gray-800 bg-white`;
+  const box = (err) => `min-w-0 w-full h-12 pl-11 pr-4 rounded-xl border ${err ? 'border-red-300 bg-red-50' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-500 text-sm text-gray-800 bg-white`;
   const aria = (k) => ({ 'aria-invalid': Boolean(errors[k]), 'aria-describedby': errors[k] ? `req-${k}-error` : undefined });
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#FFFBFB] px-4 py-10">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto min-w-0 max-w-2xl [overflow-wrap:anywhere]">
         <div className="text-center mb-8">
           <Siren size={40} className="mx-auto text-red-600" aria-hidden="true" />
           <h1 className="mt-3 text-3xl font-extrabold text-gray-900">Request blood</h1>
