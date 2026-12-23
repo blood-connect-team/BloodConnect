@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMyRequests } from '../../services/requests';
+import { Card } from '../../components/common/Card';
 
 export default function MyRequests({ embedded = false }) {
   const { user } = useAuth();
@@ -11,7 +12,7 @@ export default function MyRequests({ embedded = false }) {
   const Heading = embedded ? 'h2' : 'h1';
 
   return (
-    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+    <Card as="section" className="rounded-3xl border-gray-100 p-5 sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Heading className="text-xl font-extrabold text-gray-900">My requests</Heading>
         <div className="flex flex-wrap gap-3 text-sm font-bold">
@@ -41,6 +42,6 @@ export default function MyRequests({ embedded = false }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }

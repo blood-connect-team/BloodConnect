@@ -55,7 +55,7 @@ File: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) · **Required st
 
 ## 2. Tests
 
-- **Now:** Node's built-in test runner (no extra dependency). `npm test` runs `node --test "src/**/*.test.js"`. It exits non-zero on failure and never uses watch mode. First suite: [`src/utils/bloodGroupNormalizer.test.js`](../src/utils/bloodGroupNormalizer.test.js).
+- **Now:** Node's built-in test runner (no extra dependency). `npm test` runs `node --test "src/**/*.test.js"`. It exits non-zero on failure and never uses watch mode. Example suite: [`src/utils/phone.test.js`](../src/utils/phone.test.js).
 - The explicit glob matters: Node's default discovery would also pick up `src/services/test.js`, an old manual script that cannot run (audit BUG-019).
 - **Gap:** there are no component (React) tests yet. **ISSUE-21** adds Vitest + React Testing Library. When it lands, switch the `test` script to Vitest. CI needs no change, because it always runs `npm test`.
 
