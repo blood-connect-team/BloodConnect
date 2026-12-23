@@ -15,20 +15,22 @@ $$;
 revoke all on function public.get_blood_worker_token() from public, anon, authenticated;
 grant execute on function public.get_blood_worker_token() to service_role;
 
--- The gateway JWT check is replaced by a short-lived HMAC checked in the Edge worker.
+-- The public staging anon JWT passes the gateway. The worker also checks a short-lived HMAC.
 create or replace function blood_mail_private.wake_email_worker()
 returns boolean language plpgsql security definer set search_path = '' as $$
-declare worker_token text; signed_at text;
+declare worker_token text; signed_at text; gateway_jwt text;
 begin
   if not exists (select 1 from blood_mail_private.alerts where status = 'queued'
     or (status = 'failed' and retryable and attempts < 2)
     or (status = 'leased' and lease_until <= now())) then return false; end if;
   select token into worker_token from blood_mail_private.worker_key where singleton;
-  if worker_token is null then return false; end if;
+  select decrypted_secret into gateway_jwt from vault.decrypted_secrets where name = 'blood_email_gateway_jwt';
+  if worker_token is null or nullif(gateway_jwt, '') is null then return false; end if;
   signed_at := floor(extract(epoch from now()))::bigint::text;
   perform net.http_post(
     url := 'https://rxofiaejsqchywueziwr.supabase.co/functions/v1/send-blood-email',
     headers := jsonb_build_object('Content-Type', 'application/json',
+      'Authorization', 'Bearer ' || gateway_jwt,
       'x-blood-worker-time', signed_at,
       'x-blood-worker-signature', blood_mail_private.sign_email_wakeup(worker_token, signed_at)),
     body := '{}'::jsonb, timeout_milliseconds := 5000);

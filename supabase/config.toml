@@ -7,7 +7,7 @@ project_id = "blood-connect"
 
 [functions.send-blood-email]
 entrypoint = "./functions/send-blood-email/index.js"
-verify_jwt = false
+verify_jwt = true
 
 [api]
 enabled = true
