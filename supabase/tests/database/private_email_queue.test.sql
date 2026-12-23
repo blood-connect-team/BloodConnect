@@ -1,3 +1,4 @@
+begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 select set_config('test.city', (select id::text from public.cities where name = 'Karachi'), true);
@@ -60,4 +61,5 @@ reset role;
 select is((select count(*) from blood_mail_private.alerts where kind = 'accepted'
  and recipient_id = '00000000-0000-4000-a031-000000000002'), 1::bigint, 'response queues owner update');
 select * from finish();
+rollback;
 rollback;
