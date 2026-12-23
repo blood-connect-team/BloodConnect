@@ -20,7 +20,7 @@ function Field({ id, label, icon: Icon, error, hint, children }) {
         {children}
       </div>
       {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-xs text-red-600 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
     </div>
   );
 }
@@ -141,7 +141,7 @@ export default function EmergencyRequest() {
             <legend className="text-sm font-bold text-gray-700 mb-2">Urgency</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {URGENCY_LEVELS.map((u) => (
-                <label key={u.id} className={`cursor-pointer rounded-2xl border p-3 ${f.urgency === u.id ? 'border-red-500 bg-red-50' : 'border-gray-200'}`}>
+                <label key={u.id} className={`cursor-pointer rounded-2xl border p-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-red-700 ${f.urgency === u.id ? 'border-red-500 bg-red-50' : 'border-gray-200'}`}>
                   <input type="radio" name="urgency" value={u.id} checked={f.urgency === u.id} onChange={() => set('urgency', u.id)} className="sr-only" />
                   <span className="block text-sm font-bold text-gray-900">{u.label}</span>
                   <span className="block text-xs text-gray-500">{u.hint}</span>

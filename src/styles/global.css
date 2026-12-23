@@ -10,4 +10,10 @@
   body {
     @apply bg-gray-50 text-brand-dark antialiased;
   }
+
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: 2px;
 }

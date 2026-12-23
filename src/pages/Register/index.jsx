@@ -36,7 +36,7 @@ function Field({ id, label, icon: Icon, error, hint, children }) {
         {children}
       </div>
       {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-xs text-red-600 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
     </div>
   );
 }
@@ -132,7 +132,7 @@ export default function Register() {
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <Field id="reg-blood" label="Blood group" icon={Droplet} error={errors.blood}>
-                  <select id="reg-blood" value={f.blood} onChange={(e) => set('blood', e.target.value)} className={box(errors.blood)} aria-invalid={Boolean(errors.blood)}>
+                  <select id="reg-blood" value={f.blood} onChange={(e) => set('blood', e.target.value)} className={box(errors.blood)} aria-invalid={Boolean(errors.blood)} aria-describedby={errors.blood ? 'reg-blood-error' : undefined}>
                     <option value="" disabled>Select group</option>
                     {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
@@ -142,7 +142,7 @@ export default function Register() {
                 </Field>
               </div>
               <Field id="reg-area" label="Area (optional)" icon={MapPin} error={errors.area} hint="Optional area or nearby landmark. Matching uses your city, not this text.">
-                <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} />
+                <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
               </Field>
               <label className="flex items-center justify-between rounded-2xl border border-gray-100 p-4 cursor-pointer">
                 <span>
@@ -157,10 +157,10 @@ export default function Register() {
           <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 flex gap-3">
             <Shield size={20} className="text-blue-600 shrink-0" aria-hidden="true" />
             <label className="text-xs text-blue-900 leading-relaxed flex gap-2 cursor-pointer">
-              <input id="reg-consent" type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} className="mt-0.5 h-4 w-4 accent-red-600 shrink-0" />
+              <input id="reg-consent" type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'reg-consent-error' : undefined} className="mt-0.5 h-4 w-4 accent-red-600 shrink-0" />
               <span>
                 I agree that my name and phone number are shown <strong>only</strong> to people whose blood request I accept (and to them only for that request). Nobody can browse donors.
-                {errors.consent && <span className="block mt-1 text-red-600 font-medium">{errors.consent}</span>}
+                {errors.consent && <span id="reg-consent-error" role="alert" className="block mt-1 text-red-700 font-medium">{errors.consent}</span>}
               </span>
             </label>
           </div>
