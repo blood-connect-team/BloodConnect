@@ -21,6 +21,13 @@ Deno.serve(async (request) => {
     return new Response('Unauthorized', { status: 401 });
   }
   const url = Deno.env.get('SUPABASE_URL');
+  if (serviceAuthorized && request.headers.get('x-blood-configure-gateway') === '1') {
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    if (!url || !anonKey) return new Response('Gateway not configured', { status: 503 });
+    const client = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { error } = await client.rpc('configure_blood_email_gateway', { p_jwt: anonKey });
+    return new Response(error ? 'Gateway setup failed' : 'Gateway configured', { status: error ? 500 : 200 });
+  }
   const user = Deno.env.get('BLOOD_GMAIL_USER');
   const password = Deno.env.get('BLOOD_GMAIL_APP_PASSWORD');
   if (!url || !user || !password) return new Response('Email sender not configured', { status: 503 });
