@@ -1,29 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/auth-context';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMyRequests } from '../../services/requests';
 
 export default function MyRequests({ embedded = false }) {
   const { user } = useAuth();
-  const [state, setState] = useState({ key: null, rows: null, error: null });
-  const [retry, setRetry] = useState(0);
-  const current = state.key === user.id;
-  const rows = current ? state.rows : null;
-  const error = current ? state.error : null;
+  const fetchRequests = useCallback(() => getMyRequests(user.id), [user.id]);
+  const { data: rows, error, refresh } = useAsyncResource(user.id, fetchRequests);
   const Heading = embedded ? 'h2' : 'h1';
-
-  useEffect(() => {
-    let active = true;
-    getMyRequests(user.id)
-      .then((data) => active && setState({ key: user.id, rows: data, error: null }))
-      .catch((e) => active && setState({ key: user.id, rows: null, error: e.message }));
-    return () => { active = false; };
-  }, [user.id, retry]);
-
-  const refresh = () => {
-    setState({ key: null, rows: null, error: null });
-    setRetry((value) => value + 1);
-  };
 
   return (
     <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">

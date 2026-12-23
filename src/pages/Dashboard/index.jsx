@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Building2, Clock, Droplet, MapPin, Plus, RefreshCw, UserPlus } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { setAvailability } from '../../services/profile';
 import {
   getMatchingRequests,
@@ -38,8 +39,6 @@ function Empty({ children }) {
 
 export default function Dashboard() {
   const { user, profile, donor, refreshProfile } = useAuth();
-  const [matching, setMatching] = useState(null);
-  const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const [contactVersion, setContactVersion] = useState(0);
@@ -50,34 +49,14 @@ export default function Dashboard() {
     [hasDonor],
   );
 
-  const apply = (m) => {
-    setMatching(m);
-    setError(null);
-  };
-
-  const load = async () => {
-    try {
-      apply(await fetchAll());
-    } catch (e) {
-      setMatching(null);
-      setError(e.message);
-    }
-  };
+  const { data: matching, status, error, refresh: load } = useAsyncResource(
+    `${user.id}/${hasDonor}`, fetchAll, 10000,
+  );
 
   useEffect(() => {
-    let active = true;
-    const refresh = () => fetchAll()
-      .then((data) => active && apply(data))
-      .catch((e) => { if (active) { setMatching(null); setError(e.message); } });
-    refresh();
-    const poll = setInterval(refresh, 10000);
     const clock = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      active = false;
-      clearInterval(poll);
-      clearInterval(clock);
-    };
-  }, [fetchAll, user.id]);
+    return () => clearInterval(clock);
+  }, []);
 
   const respond = async (req, status) => {
     const message = status === 'accepted'
@@ -89,7 +68,7 @@ export default function Dashboard() {
       await setMyResponse(user.id, req.id, status, Boolean(req.my_response));
       setContactVersion((version) => version + 1);
       toast.success(status === 'accepted' ? 'Thank you! The requester can now see your contact.' : 'You have withdrawn.');
-      await load();
+      load();
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -101,7 +80,7 @@ export default function Dashboard() {
     try {
       await setAvailability(user.id, !donor.available);
       await refreshProfile();
-      await load();
+      load();
       toast.success(donor.available ? 'You will not see new requests.' : 'You are available again.');
     } catch (e) {
       toast.error(e.message);
@@ -124,7 +103,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={load} className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700">
+          <button type="button" onClick={load} disabled={status === 'loading'} className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700 disabled:text-gray-400">
             <RefreshCw size={14} aria-hidden="true" /> Refresh
           </button>
           <Link to="/request" className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3 py-2 text-sm font-bold text-white hover:bg-red-700">
