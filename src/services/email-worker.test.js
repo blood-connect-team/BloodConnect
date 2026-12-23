@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { authorizedServiceRequest, drainEmailQueue } from '../../supabase/functions/_shared/email-worker.js';
+import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue } from '../../supabase/functions/_shared/email-worker.js';
 import { createEmailStore } from '../../supabase/functions/_shared/email-delivery.js';
 
 test('only the exact server bearer key can invoke the worker', async () => {
@@ -8,6 +8,15 @@ test('only the exact server bearer key can invoke the worker', async () => {
   assert.equal(await authorizedServiceRequest('Bearer user-key', 'server-key'), false);
   assert.equal(await authorizedServiceRequest(null, 'server-key'), false);
   assert.equal(await authorizedServiceRequest('Bearer ', ''), false);
+});
+
+test('scheduled wakeups require a fresh, valid signature', async () => {
+  const token = '11'.repeat(32);
+  const signature = '8e62190c4be5b93699b713eeb8c604d359b28c21f9966e602d9c95038c772c93';
+  assert.equal(await authorizedWakeup('1700000000', signature, token, 1700000000000), true);
+  assert.equal(await authorizedWakeup('1700000000', signature, token, 1700000061000), false);
+  assert.equal(await authorizedWakeup('1700000000', '00'.repeat(32), token, 1700000000000), false);
+  assert.equal(await authorizedWakeup('1700000000', signature, '', 1700000000000), false);
 });
 
 test('queue adapter uses private RPCs and records the provider outcome', async () => {

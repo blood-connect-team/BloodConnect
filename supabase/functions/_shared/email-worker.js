@@ -22,3 +22,11 @@ export async function authorizedServiceRequest(header, serviceKey) {
   for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
   return difference === 0;
 }
+
+export async function authorizedWakeup(timestamp, signature, token, now = Date.now()) {
+  if (!/^[0-9]{10,12}$/.test(timestamp ?? '') || !/^[a-f0-9]{64}$/.test(signature ?? '')
+    || !/^[a-f0-9]{64}$/.test(token ?? '') || Math.abs(now / 1000 - Number(timestamp)) > 60) return false;
+  const bytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+  const key = await crypto.subtle.importKey('raw', bytes(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  return crypto.subtle.verify('HMAC', key, bytes(signature), new TextEncoder().encode(`blood-email-v1:${timestamp}`));
+}

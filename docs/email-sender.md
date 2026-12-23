@@ -10,10 +10,9 @@ Edge Function and private queue. Configuring one does not configure the other.
    sender address and `BLOOD_GMAIL_APP_PASSWORD` with its Google App Password.
    Enter these directly in the dashboard. Never put them in the repository or chat.
 3. Deploy `send-blood-email` to the intended Supabase project. It requires
-   the server service-role bearer key and refuses requests without it.
-4. Connect the trusted staged dispatcher to `queue_new_request_email` and invoke
-   the worker from a trusted scheduler. Request/response status changes already
-   write queue entries. No scheduler is enabled by this change.
+   a server service-role bearer key or a fresh signed scheduler wakeup.
+4. Connect the trusted staged dispatcher to `queue_new_request_email`.
+   Request/response status changes already write queue entries.
 5. Test with consenting test accounts, then check queue outcomes. Provider
    acceptance does not guarantee inbox delivery.
 
@@ -22,7 +21,22 @@ block outgoing connections to port 587. Gmail may block unusual server
 sign-ins and has sending limits. Use a dedicated transactional sender and
 verified domain before a public launch.
 
+## Automatic wakeups
+
+Queue inserts wake the worker through `pg_net`. Supabase Cron checks once per
+minute for missed wakeups and eligible retries. Both remain inactive until
+the following Vault values are configured after the staged dispatcher and
+quiet hours are integrated.
+
+- `blood_email_project_ref` is the intended Supabase project reference.
+- `blood_email_gateway_jwt` is that project's public legacy anon JWT.
+- `blood_email_worker_token` is a random 32-byte hex token. Set the identical
+  value in Edge Function Secrets as `BLOOD_WORKER_TOKEN`.
+- `blood_email_enabled` must be `true` to enable wakeups. Set it last.
+
+Enter secret values through the respective secure dashboards. The dedicated
+token may be briefly visible to database administrators in the `pg_net` queue.
+The migration removes public queue access. Rotate the token if exposed.
+
 The queue rechecks matching, expiry, email preference and the rolling
-three-new-alert cap. Quiet-hour preferences and staged dispatch integration
-must be connected before enabling automated new-request emails. An ambiguous
-SMTP outcome is never retried automatically.
+three-new-alert cap. An ambiguous SMTP outcome is never retried automatically.

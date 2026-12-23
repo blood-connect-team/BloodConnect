@@ -2,11 +2,15 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import nodemailer from 'npm:nodemailer@10.6.8';
 import { createEmailStore } from '../_shared/email-delivery.js';
-import { authorizedServiceRequest, drainEmailQueue } from '../_shared/email-worker.js';
+import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue } from '../_shared/email-worker.js';
 
 Deno.serve(async (request) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (request.method !== 'POST' || !await authorizedServiceRequest(request.headers.get('authorization'), serviceKey)) {
+  const workerToken = Deno.env.get('BLOOD_WORKER_TOKEN');
+  const serviceAuthorized = await authorizedServiceRequest(request.headers.get('authorization'), serviceKey);
+  const schedulerAuthorized = await authorizedWakeup(request.headers.get('x-blood-worker-time'),
+    request.headers.get('x-blood-worker-signature'), workerToken);
+  if (request.method !== 'POST' || (!serviceAuthorized && !schedulerAuthorized)) {
     return new Response('Unauthorized', { status: 401 });
   }
   const url = Deno.env.get('SUPABASE_URL');
