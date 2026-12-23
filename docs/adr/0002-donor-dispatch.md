@@ -30,4 +30,4 @@ New tables must deny browser access by default with RLS and explicit grants. Add
 
 ## Consequences
 
-The engine can be tested with synthetic candidates before a provider exists. Private storage and owner-only approximate pin capture are implemented in the initial slice. Worker execution, candidate loading, quota checks and real delivery still require reviewed integration. A lease alone does not authorize delivery. Existing dashboard visibility remains independent of dispatch priority.
+The engine and bounded worker step can be tested with synthetic candidates before a provider exists. Private storage, server-only candidate loading and owner-only approximate pin capture are implemented in this slice. The worker requires an injected delivery adapter. Scheduler deployment, explicit never-donated history, atomic quota checks and real delivery still require reviewed integration. A lease alone does not authorize delivery. Existing dashboard visibility remains independent of dispatch priority.

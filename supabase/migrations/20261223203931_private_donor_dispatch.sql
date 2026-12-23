@@ -121,6 +121,10 @@ begin
       and (d.available_from is null or d.available_from <= current_date) and c.is_active and c.name = 'Karachi') then
     return null;
   end if;
+  -- A crashed worker must not leave an exhausted lease blocking the queue forever.
+  update blood_private.dispatch_jobs set status = 'failed', lease_token = null, lease_until = null
+  where request_id = p_request and donor_id = p_donor and channel = 'email'
+    and status = 'leased' and lease_until <= now() and attempts >= 3;
   insert into blood_private.dispatch_jobs as j
     (request_id, donor_id, channel, status, attempts, lease_token, lease_until)
   values (p_request, p_donor, 'email', 'leased', 1, token, now() + interval '2 minutes')
@@ -171,3 +175,44 @@ revoke all on function public.claim_dispatch_job(uuid, uuid), public.finish_disp
   public.read_dispatch_progress(uuid), public.save_dispatch_progress(uuid, bigint, jsonb) from public, anon, authenticated;
 grant execute on function public.claim_dispatch_job(uuid, uuid), public.finish_dispatch_job(uuid, uuid, uuid, text),
   public.read_dispatch_progress(uuid), public.save_dispatch_progress(uuid, bigint, jsonb) to service_role;
+
+-- Minimal server-only snapshots. No donor email, phone or patient fields are returned.
+create function public.dispatch_request_snapshot(p_request uuid)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'id', r.id, 'ownerId', r.requester_id, 'cityId', r.city_id, 'bloodGroup', r.blood_group,
+    'status', r.status, 'units', r.units_needed, 'supportedCity', c.is_active and c.name = 'Karachi',
+    'locationConfirmed', r.hospital_pin_confirmed and r.hospital_latitude is not null and r.hospital_longitude is not null,
+    'latitude', r.hospital_latitude, 'longitude', r.hospital_longitude,
+    'expiresAt', extract(epoch from r.expires_at) * 1000,
+    'neededBy', extract(epoch from r.needed_by) * 1000,
+    'activeAcceptances', (select count(*) from public.request_responses x where x.request_id = r.id and x.status = 'accepted'))
+  from public.blood_requests r join public.cities c on c.id = r.city_id where r.id = p_request;
+$$;
+
+create function public.dispatch_candidate_page(p_request uuid, p_after uuid, p_limit integer)
+returns table (donor_id uuid, city_id smallint, blood_group public.blood_group, last_donation_date date,
+  latitude double precision, longitude double precision)
+language sql stable security definer set search_path = '' as $$
+  select d.profile_id, d.city_id, d.blood_group, d.last_donation_date, p.latitude, p.longitude
+  from public.blood_requests r join public.cities c on c.id = r.city_id and c.is_active and c.name = 'Karachi'
+  join public.donors d on d.city_id = r.city_id and d.blood_group = r.blood_group
+  left join blood_private.donor_area_pins p on p.donor_id = d.profile_id and p.city_id = d.city_id
+  where r.id = p_request and r.status = 'active' and r.expires_at > now()
+    and (r.needed_by is null or r.needed_by > now()) and d.profile_id <> r.requester_id
+    and d.available and d.notify_email and (d.available_from is null or d.available_from <= current_date)
+    and (p_after is null or d.profile_id > p_after)
+    and not exists (select 1 from public.request_responses x where x.request_id = r.id and x.donor_id = d.profile_id and x.status = 'accepted')
+  order by d.profile_id limit greatest(1, least(coalesce(p_limit, 200), 200));
+$$;
+
+create function public.read_dispatch_job(p_request uuid, p_donor uuid)
+returns table (status text, accepted_at timestamptz) language sql stable security definer set search_path = '' as $$
+  select j.status, j.provider_accepted_at from blood_private.dispatch_jobs j
+  where j.request_id = p_request and j.donor_id = p_donor and j.channel = 'email';
+$$;
+
+revoke all on function public.dispatch_request_snapshot(uuid), public.dispatch_candidate_page(uuid, uuid, integer),
+  public.read_dispatch_job(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.dispatch_request_snapshot(uuid), public.dispatch_candidate_page(uuid, uuid, integer),
+  public.read_dispatch_job(uuid, uuid) to service_role;

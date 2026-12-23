@@ -50,11 +50,17 @@ reset role;
 
 select ok(not has_function_privilege('authenticated', 'public.claim_dispatch_job(uuid,uuid)', 'EXECUTE'), 'users cannot claim jobs');
 select ok(not has_function_privilege('anon', 'public.read_dispatch_progress(uuid)', 'EXECUTE'), 'anonymous users cannot read progress');
+select ok(not has_function_privilege('authenticated', 'public.dispatch_request_snapshot(uuid)', 'EXECUTE'), 'users cannot read worker snapshots');
+select ok(not has_function_privilege('authenticated', 'public.dispatch_candidate_page(uuid,uuid,integer)', 'EXECUTE'), 'users cannot browse candidates');
+select ok(not has_function_privilege('anon', 'public.read_dispatch_job(uuid,uuid)', 'EXECUTE'), 'anonymous users cannot read jobs');
 insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, urgency, contact_phone,
   units_needed, hospital_latitude, hospital_longitude, hospital_pin_confirmed)
 values ('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000003', 'O+',
   current_setting('test.city')::smallint, 'Synthetic Hospital', 'normal', '+923000000000', 1, 24, 67, true);
 set local role service_role;
+select is((public.dispatch_request_snapshot('00000000-0000-4000-b089-000000000001')->>'units')::integer, 1, 'worker reads target');
+select is((select count(*) from public.dispatch_candidate_page('00000000-0000-4000-b089-000000000001', null, 200)), 2::bigint, 'worker reads matching candidates');
+select is((select count(*) from public.dispatch_candidate_page('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000001', 1)), 1::bigint, 'candidate pagination advances');
 select is(public.save_dispatch_progress('00000000-0000-4000-b089-000000000001', null, '{"area":0}'), 0::bigint, 'initial progress saved');
 select is(public.save_dispatch_progress('00000000-0000-4000-b089-000000000001', 0, '{"area":1}'), 1::bigint, 'progress advances');
 select is(public.save_dispatch_progress('00000000-0000-4000-b089-000000000001', 0, '{"area":2}'), null::bigint, 'stale cursor rejected');
@@ -64,6 +70,7 @@ select ok(current_setting('test.lease') is not null, 'worker leases eligible job
 select is(public.claim_dispatch_job('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000001'), null::uuid, 'duplicate lease denied');
 select is(public.finish_dispatch_job('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000001',
   current_setting('test.lease')::uuid, 'accepted'), true, 'provider acceptance recorded');
+select is((select status from public.read_dispatch_job('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000001')), 'accepted', 'worker reads terminal job');
 select is(public.claim_dispatch_job('00000000-0000-4000-b089-000000000001', '00000000-0000-4000-a089-000000000001'), null::uuid, 'accepted job cannot be resent');
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a089-000000000002","role":"authenticated"}', true);
