@@ -11,10 +11,11 @@ describe('normalizePhone', () => {
 
   it('keeps valid international numbers', () => {
     assert.deepEqual(normalizePhone('+44 20 7946 0958'), { e164: '+442079460958' });
+    assert.deepEqual(normalizePhone('0044 20 7946 0958'), { e164: '+442079460958' });
   });
 
   it('rejects junk, empty input and non-mobile Pakistani numbers', () => {
-    for (const input of ['', '   ', '-------', '12345', 'abc0300', '+92 21 1234567', null, undefined]) {
+    for (const input of ['', '   ', '-------', '12345', 'abc0300', '+92 21 1234567', '0300+1234567', '++923001234567', '+44+2079460958', null, undefined]) {
       assert.ok('error' in normalizePhone(input), String(input));
     }
   });
@@ -27,5 +28,7 @@ describe('whatsAppLink', () => {
   it('returns null instead of throwing for unusable numbers', () => {
     assert.equal(whatsAppLink(undefined), null);
     assert.equal(whatsAppLink('123'), null);
+    assert.equal(whatsAppLink('0300+1234567'), null);
+    assert.equal(whatsAppLink('+44 20 7946 0958', 'Hello & thanks'), 'https://wa.me/442079460958?text=Hello%20%26%20thanks');
   });
 });

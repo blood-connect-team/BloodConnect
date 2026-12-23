@@ -1,6 +1,7 @@
 // Phone number normalisation to E.164 (default country: Pakistan, +92). Part of #2.
 // Accepts common Pakistani formats such as 03001234567, 0300-1234567, 3001234567,
-// +92 300 1234567, 923001234567 and 0092…, and any valid international +<country> number.
+// +92 300 1234567, 923001234567 and 0092…. Other international numbers are
+// checked for E.164 syntax only. This does not verify ownership or WhatsApp.
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 
@@ -12,6 +13,7 @@ export function normalizePhone(input) {
   if (typeof input !== 'string' || !input.trim()) return { error: 'Phone number is required.' };
   const raw = input.trim();
   if (/[^\d\s()+\-.]/.test(raw)) return { error: 'Use digits only (spaces and dashes are fine).' };
+  if (raw.includes('+') && !/^\+[^+]*$/.test(raw)) return { error: 'Use + only at the start of an international number.' };
 
   const hasPlus = raw.startsWith('+');
   let digits = raw.replace(/\D/g, '');
