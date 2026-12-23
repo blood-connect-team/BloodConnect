@@ -104,7 +104,12 @@ export default function Dashboard() {
             )}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {donor && (
+            <Link to="/dashboard/history" className="inline-flex items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700">
+              History
+            </Link>
+          )}
           <button type="button" onClick={load} disabled={status === 'loading'} className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700 disabled:text-gray-400">
             <RefreshCw size={14} aria-hidden="true" /> Refresh
           </button>

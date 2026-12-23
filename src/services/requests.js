@@ -8,6 +8,11 @@ export async function listCities() {
   return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
 }
 
+/** Signed-in donor's own non-identifying response history (#37). */
+export async function getMyResponseHistory() {
+  return unwrap(await supabase.rpc('get_my_response_history'), 'Could not load your response history.');
+}
+
 /** Requests that match the logged-in donor (privacy-preserving database function). */
 export async function getMatchingRequests() {
   return unwrap(await supabase.rpc('get_active_requests_for_me'), 'Could not load requests.');

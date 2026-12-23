@@ -46,6 +46,7 @@ function NavbarContent() {
         <>
           {!donor && <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>Become a Donor</Link>}
           <Link to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</Link>
+          {donor && <Link to="/dashboard/history" className={linkClass} onClick={() => setOpen(false)}>History</Link>}
           <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Requests</Link>
           <button type="button" onClick={logout} className={pillClass}>Log out</button>
         </>

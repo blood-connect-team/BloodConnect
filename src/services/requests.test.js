@@ -53,6 +53,29 @@ test('detail query requires both request ID and current owner', async () => {
   assert.equal(malformed.calls.length, 0);
 });
 
+test('response history calls the donor-scoped database function', async () => {
+  const calls = [];
+  const original = supabase.rpc;
+  supabase.rpc = async (...args) => { calls.push(args); return { data: [{ response_id: 'response-1' }], error: null }; };
+  try {
+    const result = await services.getMyResponseHistory();
+    assert.deepEqual(result, [{ response_id: 'response-1' }]);
+    assert.deepEqual(calls, [['get_my_response_history']]);
+  } finally {
+    supabase.rpc = original;
+  }
+});
+
+test('response history reports a readable fallback error', async () => {
+  const original = supabase.rpc;
+  supabase.rpc = async () => ({ data: null, error: { message: '' } });
+  try {
+    await assert.rejects(() => services.getMyResponseHistory(), /Could not load your response history\./);
+  } finally {
+    supabase.rpc = original;
+  }
+});
+
 test('create persists explicit Normal, optional deadline/address/private fields and confirmed coordinates', async () => {
   const form = {
     hospital: ' Test Hospital ', patientReference: ' Private label ', bloodGroup: 'O+', urgency: 'normal', cityId: '1', units: '1',

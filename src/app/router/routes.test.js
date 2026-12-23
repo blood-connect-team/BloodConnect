@@ -27,7 +27,7 @@ for (const path of ['/notifications', '/confirmation', '/admin']) {
   });
 }
 
-for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
+for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/history', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
   test(`working route ${path} still resolves`, () => {
     assert.ok(matchRoutes(routes, path)?.at(-1).route.element);
   });
@@ -43,6 +43,7 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(dashboard[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matchRoutes(routes, '/dashboard/history')[0].route.element.type.name, 'ProtectedRoute');
 });
 
 function renderRouter(router, auth = { user: null, profile: null, donor: null, loading: false }) {
@@ -85,6 +86,17 @@ test('requester without a donor profile reaches My Requests', async () => {
     const html = await renderRouterReady(router, { user: { id: 'test-requester' }, profile: { full_name: 'Test Requester' }, donor: null, loading: false });
     assert.match(html, /My requests/);
     assert.match(html, /Loading your requests/);
+  } finally { router.dispose(); }
+});
+
+test('a donor reaches response history with a privacy-preserving state', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/dashboard/history'] });
+  try {
+    const html = await renderRouterReady(router, { user: { id: 'synthetic-donor' }, profile: { full_name: 'Synthetic Donor' }, donor: { blood_group: 'O+' }, loading: false });
+    assert.match(html, /Your response history/);
+    assert.match(html, /Only your own donor responses are shown here/);
+    assert.match(html, /Loading your response history/);
+    assert.doesNotMatch(html, /tel:|wa\.me|WhatsApp/);
   } finally { router.dispose(); }
 });
 
