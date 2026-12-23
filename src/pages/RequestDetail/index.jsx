@@ -76,7 +76,7 @@ export default function RequestDetail() {
         ))}
       </dl>
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
-      {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" /></div>}
+      {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" targetUnits={request.units_needed} /></div>}
       {active && <button type="button" onClick={cancel} disabled={busy} className="mt-6 rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">{busy ? 'Cancelling…' : 'Cancel request'}</button>}
     </section>
   );

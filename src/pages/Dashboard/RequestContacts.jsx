@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { MessageCircle, Phone } from 'lucide-react';
 import { getRequestContacts } from '../../services/requests';
 import { whatsAppLink } from '../../utils/phone';
+import { contactTarget } from '../../utils/contactTarget';
 
 /** Contact list returned by get_request_contacts: the database decides who sees what. */
-export function RequestContacts({ requestId, intro }) {
+export function RequestContacts({ requestId, intro, targetUnits }) {
   const [contacts, setContacts] = useState(null);
   const [error, setError] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -21,10 +22,19 @@ export function RequestContacts({ requestId, intro }) {
 
   if (error) return <p role="alert" className="text-xs text-red-600">{error} <button type="button" onClick={() => setRetry((value) => value + 1)} className="font-bold underline">Retry contacts</button></p>;
   if (!contacts) return <p className="text-xs text-gray-500">Loading contacts…</p>;
-  if (!contacts.length) return <p className="text-xs text-gray-500">No shared contacts. No donor has accepted, or access has ended.</p>;
+  const progress = contactTarget(contacts, targetUnits);
+  const target = progress ? (
+    <p className="text-sm text-gray-700">
+      {progress.accepted} active donor acceptance{progress.accepted === 1 ? '' : 's'} · Contact target: {progress.units}
+      <span className="block text-xs text-gray-500">An acceptance does not confirm a donation or a usable unit.</span>
+    </p>
+  ) : null;
+
+  if (!contacts.length) return <div className="space-y-2">{target}<p className="text-xs text-gray-500">No shared contacts. No donor has accepted, or access has ended.</p></div>;
 
   return (
     <div className="mt-3 space-y-2">
+      {target}
       <p className="text-xs text-gray-500">{intro}</p>
       {contacts.map((c, i) => {
         const wa = whatsAppLink(c.phone, 'Hi, this is about the Blood Connect request.');
