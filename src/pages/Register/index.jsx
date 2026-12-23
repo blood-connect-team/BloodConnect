@@ -9,6 +9,7 @@ import { normalizePhone } from '../../utils/phone';
 import { isSupportedCity } from '../../utils/cities';
 import { saveDonor, saveProfile } from '../../services/profile';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
+import { DonorAreaPin } from './DonorAreaPin';
 
 const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
 
@@ -174,6 +175,7 @@ export default function Register() {
             {submitting ? 'Saving…' : profile ? 'Save changes' : 'Complete registration'}
           </button>
         </form>
+        {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
       </div>
     </div>
   );

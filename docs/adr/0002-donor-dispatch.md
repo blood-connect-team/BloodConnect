@@ -2,7 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted |
+| **Date** | 2026-12-23 |
+| **Deciders** | Arham, release owner |
 | **Issue** | #89 |
 
 ## Context
@@ -18,14 +20,14 @@ The app currently has confirmed hospital coordinates and donor area text. It doe
 | Browser timers | Simple, but stop when the browser closes and can duplicate sends. |
 | Durable Supabase state and a scheduled server worker | Can resume after restarts and coordinate concurrent workers. Requires private tables, access tests and a worker deployment decision. |
 
-## Proposed decision
+## Decision
 
 Use a pure planning engine with an injected clock and delivery results. Persist the cursor, first provider acceptance time and per-request/donor job identity in private server-controlled storage. A worker must atomically reserve jobs and recheck request status, consent, quotas and active acceptances before sending. Use a unique request/donor/channel key and bounded retries. Provider acceptance does not prove delivery.
 
 Store only approximate, donor-confirmed area coordinates, never live or home location. Use a free manual pin entry first and confirm feasibility with synthetic data. Unknown donor distances may enter only the final Karachi stage. A missing hospital pin blocks proactive dispatch and leaves the request visible in the app.
 
-New tables must deny browser access by default with RLS and explicit grants. Add pgTAP tests and security review before deployment. The email provider and scheduler deployment mechanism remain open until verified within free limits. No live sends are enabled by this proposal.
+New tables must deny browser access by default with RLS and explicit grants. Add pgTAP tests and security review before deployment. Worker storage operations are restricted to the server role. The email provider and scheduler deployment mechanism remain open until verified within free limits. No live sends are enabled by the storage layer.
 
 ## Consequences
 
-The engine can be tested with synthetic candidates before a provider exists. The worker, private storage, location capture, quota checks and real delivery still require separate reviewed implementation slices. Existing dashboard visibility remains independent of dispatch priority.
+The engine can be tested with synthetic candidates before a provider exists. Private storage and owner-only approximate pin capture are implemented in the initial slice. Worker execution, candidate loading, quota checks and real delivery still require reviewed integration. A lease alone does not authorize delivery. Existing dashboard visibility remains independent of dispatch priority.

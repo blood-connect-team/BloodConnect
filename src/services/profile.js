@@ -52,3 +52,14 @@ export async function setAvailability(userId, available) {
     'Could not update your availability.',
   );
 }
+
+export async function getMyDonorAreaPin() {
+  const rows = unwrap(await supabase.rpc('get_my_donor_area_pin'), 'Could not load your area pin.');
+  return rows?.[0] ?? null;
+}
+
+export async function saveMyDonorAreaPin(latitude, longitude, confirmed) {
+  return unwrap(await supabase.rpc('set_my_donor_area_pin', {
+    p_lat: latitude, p_lng: longitude, p_confirmed: confirmed,
+  }), 'Could not save your area pin.');
+}
