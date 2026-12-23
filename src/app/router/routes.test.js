@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createServer } from 'vite';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToPipeableStream, renderToStaticMarkup } from 'react-dom/server';
+import { PassThrough } from 'node:stream';
 import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 
 let server;
@@ -50,10 +51,24 @@ function renderRouter(router, auth = { user: null, profile: null, donor: null, l
   );
 }
 
-test('requester without a donor profile reaches the request form with no urgency preselected', () => {
+function renderRouterReady(router, auth) {
+  return new Promise((resolve, reject) => {
+    const output = new PassThrough();
+    let html = '';
+    output.on('data', (chunk) => { html += chunk; });
+    output.on('end', () => resolve(html));
+    output.on('error', reject);
+    const stream = renderToPipeableStream(
+      createElement(AuthContext.Provider, { value: auth }, createElement(RouterProvider, { router })),
+      { onAllReady() { stream.pipe(output); }, onError: reject },
+    );
+  });
+}
+
+test('requester without a donor profile reaches the request form with no urgency preselected', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/request'] });
   try {
-    const html = renderRouter(router, { user: { id: 'test-requester', email: 'requester@example.test' }, profile: { full_name: 'Test Requester', phone: '+923000000000' }, donor: null, loading: false });
+    const html = await renderRouterReady(router, { user: { id: 'test-requester', email: 'requester@example.test' }, profile: { full_name: 'Test Requester', phone: '+923000000000' }, donor: null, loading: false });
     const radios = html.match(/<input[^>]+type="radio"[^>]*>/g) || [];
     assert.equal(radios.length, 3);
     assert.ok(radios.every((radio) => !radio.includes('checked')));
@@ -64,10 +79,10 @@ test('requester without a donor profile reaches the request form with no urgency
   } finally { router.dispose(); }
 });
 
-test('requester without a donor profile reaches My Requests', () => {
+test('requester without a donor profile reaches My Requests', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/dashboard/requests'] });
   try {
-    const html = renderRouter(router, { user: { id: 'test-requester' }, profile: { full_name: 'Test Requester' }, donor: null, loading: false });
+    const html = await renderRouterReady(router, { user: { id: 'test-requester' }, profile: { full_name: 'Test Requester' }, donor: null, loading: false });
     assert.match(html, /My requests/);
     assert.match(html, /Loading your requests/);
   } finally { router.dispose(); }
