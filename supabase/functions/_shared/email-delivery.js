@@ -12,6 +12,25 @@ const groups = new Set(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']);
 const urgencyLevels = new Set(['normal', 'high', 'critical']);
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// The client must use server credentials and must never be passed to the browser.
+export function createEmailStore(client) {
+  async function rpc(name, args) {
+    const { data, error } = await client.rpc(name, args);
+    if (error) throw new Error(`Email queue operation failed: ${name}`);
+    return data;
+  }
+  return {
+    reserve: (id) => rpc('claim_blood_email', { p_id: id }),
+    async finish(id, token, outcome) {
+      const saved = await rpc('finish_blood_email', { p_id: id, p_token: token,
+        p_status: outcome.status, p_reason: outcome.reason, p_retryable: outcome.retryable });
+      if (!saved) throw new Error('Email reservation is no longer valid.');
+    },
+    list: (limit = 100) => rpc('list_blood_email_work', { p_limit: limit }),
+    queueNewRequest: (requestId, donorId) => rpc('queue_new_request_email', { p_request: requestId, p_donor: donorId }),
+  };
+}
+
 export function renderAlertEmail(event) {
   if (!event || !Object.hasOwn(eventTitles, event.type) || !idPattern.test(event.requestId)
     || !groups.has(event.bloodGroup) || !urgencyLevels.has(event.urgency)) {
