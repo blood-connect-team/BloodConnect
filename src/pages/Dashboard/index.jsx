@@ -11,6 +11,7 @@ import {
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
+import { Card } from '../../components/common/Card';
 import MyRequests from '../MyRequests';
 
 const URGENCY_STYLE = {
@@ -24,13 +25,13 @@ const formatDate = (iso) =>
 
 function Section({ title, action, children }) {
   return (
-    <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-5 sm:p-6">
+    <Card as="section" className="rounded-3xl border-gray-100 p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3 mb-4">
         <h2 className="text-lg font-extrabold text-gray-900">{title}</h2>
         {action}
       </div>
       {children}
-    </section>
+    </Card>
   );
 }
 
