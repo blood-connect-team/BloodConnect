@@ -52,6 +52,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fieldError, setFieldError] = useState('');
 
   // Already logged in (or just came back from the email link): continue.
   useEffect(() => {
@@ -62,9 +63,11 @@ export default function Login() {
   const requestCode = async (e) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      toast.error('Enter a valid email address.');
+      setFieldError('Enter a valid email address.');
+      document.getElementById('login-email')?.focus();
       return;
     }
+    setFieldError('');
     setBusy(true);
     try {
       await sendLoginCode(email);
@@ -80,9 +83,11 @@ export default function Login() {
   const confirmCode = async (e) => {
     e.preventDefault();
     if (!/^\d{6}$/.test(code.trim())) {
-      toast.error('Enter the 6-digit code from the email.');
+      setFieldError('Enter the 6-digit code from the email.');
+      document.getElementById('login-code')?.focus();
       return;
     }
+    setFieldError('');
     setBusy(true);
     try {
       await verifyLoginCode(email, code);
@@ -116,8 +121,9 @@ export default function Login() {
               <label htmlFor="login-email" className="block mb-2 text-sm font-bold text-gray-700">Email address</label>
               <div className="relative">
                 <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={input} />
+                <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setFieldError(''); }} placeholder="you@example.com" className={input} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? 'login-field-error' : undefined} />
               </div>
+              {fieldError && <p id="login-field-error" role="alert" className="mt-2 text-sm text-red-700">{fieldError}</p>}
             </div>
             <button type="submit" disabled={busy} className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold text-sm flex items-center justify-center gap-2">
               {busy ? 'Sending…' : 'Send me a code'} <ArrowRight size={16} />
@@ -130,15 +136,16 @@ export default function Login() {
               <label htmlFor="login-code" className="block mb-2 text-sm font-bold text-gray-700">6-digit code (if your email has one)</label>
               <div className="relative">
                 <KeyRound size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                <input id="login-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="123456" className={`${input} tracking-[0.4em] font-mono`} />
+                <input id="login-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setFieldError(''); }} placeholder="123456" className={`${input} tracking-[0.4em] font-mono`} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? 'login-field-error' : undefined} />
               </div>
+              {fieldError && <p id="login-field-error" role="alert" className="mt-2 text-sm text-red-700">{fieldError}</p>}
               <p className="mt-2 text-xs text-gray-500">Only got a link? Just open it here; you will be logged in automatically.</p>
             </div>
             <button type="submit" disabled={busy} className="w-full h-12 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold text-sm">
               {busy ? 'Checking…' : 'Log in'}
             </button>
             <div className="flex justify-between text-xs">
-              <button type="button" className="text-gray-500 hover:text-gray-700" onClick={() => { setStep('email'); setCode(''); }}>Use a different email</button>
+              <button type="button" className="text-gray-600 hover:text-gray-700" onClick={() => { setStep('email'); setCode(''); setFieldError(''); }}>Use a different email</button>
               <button type="button" className="text-red-600 font-bold" disabled={busy} onClick={requestCode}>Send a new code</button>
             </div>
           </form>
