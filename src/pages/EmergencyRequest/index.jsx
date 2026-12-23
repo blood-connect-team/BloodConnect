@@ -6,6 +6,7 @@ import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
 import { RequestResult } from './RequestResult';
 import { CitySelect } from '../../components/forms/CitySelect';
+import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
@@ -115,6 +116,7 @@ export default function EmergencyRequest() {
         </div>
 
         <form onSubmit={submit} noValidate className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-5">
+          <SafetyNotice />
           <Field id="req-hospital" label="Hospital" icon={Building2} error={errors.hospital}>
             <input id="req-hospital" value={f.hospital} onChange={(e) => set('hospital', e.target.value)} placeholder="e.g. Jinnah Hospital" className={box(errors.hospital)} {...aria('hospital')} />
           </Field>
