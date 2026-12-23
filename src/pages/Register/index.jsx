@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { AlertCircle, Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
@@ -164,6 +164,10 @@ export default function Register() {
               </span>
             </label>
           </div>
+          <p className="text-xs text-gray-600">
+            Read the draft <Link to="/privacy" className="font-bold text-red-700 underline">Privacy</Link> and{' '}
+            <Link to="/terms" className="font-bold text-red-700 underline">Terms</Link> pages.
+          </p>
 
           <button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
             <Heart size={18} fill="currentColor" aria-hidden="true" />

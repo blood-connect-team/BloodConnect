@@ -104,6 +104,8 @@ export default function Landing() {
             <Link to="/" className="hover:text-red-700">Home</Link>
             <Link to="/request" className="hover:text-red-700">Request blood</Link>
             <Link to="/register" className="hover:text-red-700">Become a donor</Link>
+            <Link to="/privacy" className="hover:text-red-700">Privacy</Link>
+            <Link to="/terms" className="hover:text-red-700">Terms</Link>
           </nav>
         </div>
       </footer>
