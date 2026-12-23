@@ -6,6 +6,7 @@ import { Button } from '../common/Button';
 import { Logo } from '../common/Logo';
 import { useAuth } from '../../app/providers/auth-context';
 import { signOut } from '../../services/auth';
+import { disablePush } from '../../services/push';
 
 const linkClass = 'text-gray-600 hover:text-brand-red px-3 py-2 text-sm font-medium transition-colors';
 const pillClass = 'rounded-full border border-brand-red px-4 py-2 text-sm font-semibold text-brand-red transition-colors hover:bg-brand-red hover:text-white';
@@ -32,6 +33,7 @@ function NavbarContent() {
   const logout = async () => {
     setOpen(false);
     try {
+      try { await disablePush(); } catch { toast.error('Device notification cleanup could not be confirmed.'); }
       await signOut();
       navigate('/', { replace: true });
     } catch (error) {
