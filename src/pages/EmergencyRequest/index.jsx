@@ -5,6 +5,7 @@ import { AlertCircle, Building2, CheckCircle2, Droplet, FileText, MapPin, Phone,
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
+import { notificationSummary } from '../../utils/notificationResult';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
 
@@ -82,7 +83,7 @@ export default function EmergencyRequest() {
       } catch {
         // The request exists; the count is only informative.
       }
-      setResult({ id: created.id, expiresAt: created.expires_at, matches, bloodGroup: f.bloodGroup, city: cities.find((c) => String(c.id) === f.cityId)?.name });
+      setResult({ id: created.id, matching: matches === null ? { status: 'failed' } : { status: 'counted', count: matches }, channels: [] });
       toast.success('Request created.');
     } catch (error) {
       toast.error(error.message);
@@ -104,13 +105,7 @@ export default function EmergencyRequest() {
         <div className="mx-auto max-w-xl bg-white rounded-3xl border border-gray-100 shadow-sm p-8 text-center space-y-4">
           <CheckCircle2 size={48} className="mx-auto text-green-600" aria-hidden="true" />
           <h1 className="text-2xl font-extrabold text-gray-900">Your request is live</h1>
-          <p className="text-gray-600">
-            {result.matches === null
-              ? 'Matching donors can now see it.'
-              : result.matches === 0
-                ? `No available ${result.bloodGroup} donors are registered in ${result.city} yet. Your request stays open until ${new Date(result.expiresAt).toLocaleString()}.`
-                : `${result.matches} available ${result.bloodGroup} donor${result.matches > 1 ? 's' : ''} in ${result.city} can see your request.`}
-          </p>
+          {notificationSummary(result).map((message) => <p key={message} className="text-gray-600">{message}</p>)}
           <p className="text-sm text-gray-500">When a donor accepts, their name and phone appear on your dashboard. We never show you a list of donors.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link to={`/dashboard/requests/${result.id}`} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700">View your request</Link>
