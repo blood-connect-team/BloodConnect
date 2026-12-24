@@ -4,15 +4,17 @@ select no_plan();
 select set_config('test.city', (select id::text from public.cities where name = 'Karachi'), true);
 insert into auth.users (id, email, email_confirmed_at, aud, role) values
  ('00000000-0000-4000-a031-000000000001', 'mail-donor@example.test', now(), 'authenticated', 'authenticated'),
- ('00000000-0000-4000-a031-000000000002', 'mail-owner@example.test', now(), 'authenticated', 'authenticated');
+ ('00000000-0000-4000-a031-000000000002', 'mail-owner@example.test', now(), 'authenticated', 'authenticated'),
+ ('00000000-0000-4000-a031-000000000003', 'mail-owner-two@example.test', now(), 'authenticated', 'authenticated');
 insert into public.profiles (id, full_name) values
  ('00000000-0000-4000-a031-000000000001', 'Synthetic donor'),
- ('00000000-0000-4000-a031-000000000002', 'Synthetic requester');
+ ('00000000-0000-4000-a031-000000000002', 'Synthetic requester'),
+ ('00000000-0000-4000-a031-000000000003', 'Synthetic second requester');
 insert into public.donors (profile_id, blood_group, city_id) values
  ('00000000-0000-4000-a031-000000000001', 'O+', current_setting('test.city')::smallint);
 insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, urgency, contact_phone)
 select ('00000000-0000-4000-b031-' || lpad(i::text, 12, '0'))::uuid,
- '00000000-0000-4000-a031-000000000002', 'O+', current_setting('test.city')::smallint,
+ case when i = 4 then '00000000-0000-4000-a031-000000000003'::uuid else '00000000-0000-4000-a031-000000000002'::uuid end, 'O+', current_setting('test.city')::smallint,
  'Synthetic Hospital', 'normal', '+923000000000' from generate_series(1, 4) i;
 
 select ok((select relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
