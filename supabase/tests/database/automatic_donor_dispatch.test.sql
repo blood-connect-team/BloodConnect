@@ -39,19 +39,25 @@ insert into auth.users(id, email, email_confirmed_at, aud, role) values
 insert into public.profiles(id, full_name) values
  ('00000000-0000-4000-a090-000000000004', 'Synthetic'),
  ('00000000-0000-4000-a090-000000000005', 'Synthetic');
-insert into public.donors(profile_id, blood_group, city_id, never_donated) values
- ('00000000-0000-4000-a090-000000000004', 'O+', current_setting('test.city')::smallint, true),
- ('00000000-0000-4000-a090-000000000005', 'O+', current_setting('test.city')::smallint, true);
+insert into public.donors(profile_id, blood_group, city_id, never_donated, last_donation_date) values
+ ('00000000-0000-4000-a090-000000000004', 'O+', current_setting('test.city')::smallint, false, '2021-01-01'),
+ ('00000000-0000-4000-a090-000000000005', 'O+', current_setting('test.city')::smallint, false, '2022-01-01');
 insert into public.blood_requests(id, requester_id, blood_group, city_id, hospital_name, urgency, contact_phone,
  units_needed, hospital_latitude, hospital_longitude, hospital_pin_confirmed)
  values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000003', 'O+',
  current_setting('test.city')::smallint, 'Synthetic Hospital', 'normal', '+923000000000', 3, 24, 67, true);
 select set_config('test.alert_count', (select count(*)::text from blood_mail_private.alerts
  where request_id = '00000000-0000-4000-b090-000000000002'), true);
-insert into public.request_responses(request_id, donor_id, status) values
- ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000001', 'accepted'),
- ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000002', 'accepted'),
- ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000004', 'accepted');
+select is(current_setting('test.alert_count')::bigint, 1::bigint, 'first tier was contacted before target');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a090-000000000001","role":"authenticated"}', true);
+insert into public.request_responses(request_id, donor_id, status)
+ values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000001', 'accepted');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a090-000000000002","role":"authenticated"}', true);
+insert into public.request_responses(request_id, donor_id, status)
+ values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000002', 'accepted');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a090-000000000004","role":"authenticated"}', true);
+insert into public.request_responses(request_id, donor_id, status)
+ values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000004', 'accepted');
 update blood_mail_private.alerts set status = 'accepted', accepted_at = now() - interval '61 seconds'
  where request_id = '00000000-0000-4000-b090-000000000002';
 select blood_private.dispatch_email_batch('00000000-0000-4000-b090-000000000002');
