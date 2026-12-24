@@ -10,6 +10,7 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { HospitalDirections } from './HospitalDirections';
 import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
 import { EmailSettings } from './EmailSettings';
@@ -186,6 +187,7 @@ export default function Dashboard() {
                     </div>
                     {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
                     {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    {accepted && <HospitalDirections requestId={req.id} />}
                     <ReportRequest userId={user.id} requestId={req.id} />
                   </li>
                 );
