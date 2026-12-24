@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Droplet, HeartHandshake, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
+import { PublicStats } from './PublicStats';
 
 const steps = [
   { title: 'Create your account', description: 'Log in and complete your profile. Becoming a donor is optional.' },
@@ -55,6 +56,7 @@ export default function Landing() {
         </div>
       </section>
 
+      <PublicStats />
       <section className="border-y border-gray-100 bg-gray-50 px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="how-it-works">
         <div className="mx-auto max-w-6xl">
           <h2 id="how-it-works" className="text-3xl font-extrabold">How it works</h2>
