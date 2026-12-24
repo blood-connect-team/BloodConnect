@@ -26,6 +26,28 @@ async function queryCalls(action, data = []) {
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
 
+test('matching requests load every page with a stable order', async () => {
+  const original = supabase.rpc;
+  const ranges = [];
+  const ordering = [];
+  supabase.rpc = (name) => {
+    assert.equal(name, 'get_active_requests_for_me');
+    const query = {
+      order(...args) { ordering.push(args); return query; },
+      async range(start, end) {
+        ranges.push([start, end]);
+        return { data: Array.from({ length: start === 0 ? 200 : 5 }, (_, index) => ({ id: start + index })), error: null };
+      },
+    };
+    return query;
+  };
+  try {
+    assert.equal((await services.getMatchingRequests()).length, 205);
+    assert.deepEqual(ranges, [[0, 199], [200, 399]]);
+    assert.deepEqual(ordering.slice(0, 3), [['urgency'], ['created_at', { ascending: false }], ['id']]);
+  } finally { supabase.rpc = original; }
+});
+
 test('similar request check is owner, group, city and effective-time scoped', async () => {
   const now = new Date('2026-12-24T12:00:00Z');
   const { calls } = await queryCalls(() => services.findSimilarRequest(owner, 'O+', '1', now), null);

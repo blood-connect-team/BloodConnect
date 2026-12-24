@@ -10,7 +10,18 @@ export async function listCities() {
 
 /** Requests that match the logged-in donor (privacy-preserving database function). */
 export async function getMatchingRequests() {
-  return unwrap(await supabase.rpc('get_active_requests_for_me'), 'Could not load requests.');
+  const pageSize = 200;
+  const requests = new Map();
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap(
+      await supabase.rpc('get_active_requests_for_me')
+        .order('urgency').order('created_at', { ascending: false }).order('id')
+        .range(offset, offset + pageSize - 1),
+      'Could not load requests.',
+    ) ?? [];
+    for (const request of page) requests.set(request.id, request);
+    if (page.length < pageSize) return [...requests.values()];
+  }
 }
 
 export async function getMyRequests(userId) {
