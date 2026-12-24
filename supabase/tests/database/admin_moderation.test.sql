@@ -20,12 +20,15 @@ insert into public.blood_requests (id, requester_id, blood_group, city_id, hospi
  ('00000000-0000-4000-b033-000000000001', '00000000-0000-4000-a033-000000000003', 'O+',
   current_setting('test.city')::smallint, 'Synthetic Hospital', 'high', '+923000000000');
 
+select is((select blood_component::text from public.blood_requests where id = '00000000-0000-4000-b033-000000000001'), 'not_sure', 'legacy request default is preserved');
+
 -- Donor submits a report; request is initially visible in matching.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a033-000000000002","role":"authenticated"}', true);
 insert into public.reports (id, request_id, reporter_id, reason, details) values
  ('00000000-0000-4000-c033-000000000001', '00000000-0000-4000-b033-000000000001', auth.uid(), 'fake_request', 'Test report');
 select is((select count(*) from public.get_active_requests_for_me()), 1::bigint, 'unhidden request visible to donor');
+select is((select blood_component::text from public.get_active_requests_for_me() where id='00000000-0000-4000-b033-000000000001'), 'not_sure', 'moderated matching retains the blood component');
 
 -- Normal user cannot read audit logs, list moderation reports, or moderate.
 select is((select count(*) from public.admin_audit_logs), 0::bigint, 'non-admin sees no audit logs');

@@ -5,7 +5,7 @@ import { hospitalMapLink, isRequestId, validateRequest } from './requestForm.js'
 const now = Date.parse('2026-12-17T10:00:00Z');
 const cities = [{ id: 1, name: 'Karachi' }];
 const valid = {
-  hospital: 'Test Hospital', patientReference: '', bloodGroup: 'O+', cityId: '1', urgency: 'normal',
+  hospital: 'Test Hospital', patientReference: '', bloodGroup: 'O+', bloodComponent: 'whole_blood', cityId: '1', urgency: 'normal',
   units: '1', contactPhone: '0300 0000000', notes: '', address: '', neededBy: '', latitude: '', longitude: '', pinConfirmed: false,
 };
 
@@ -17,6 +17,7 @@ test('valid request does not require donor registration or optional fields', () 
 test('urgency and blood group must be explicitly chosen and city must be supported', () => {
   for (const urgency of ['', 'medium', 'unknown']) assert.ok(validateRequest({ ...valid, urgency }, cities, now).urgency);
   assert.ok(validateRequest({ ...valid, bloodGroup: '' }, cities, now).bloodGroup);
+  for (const bloodComponent of ['', 'unknown']) assert.ok(validateRequest({ ...valid, bloodComponent }, cities, now).bloodComponent);
   assert.ok(validateRequest({ ...valid, cityId: '4' }, cities, now).cityId);
 });
 

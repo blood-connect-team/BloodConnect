@@ -8,6 +8,7 @@ create or replace function public.get_active_requests_for_me()
 returns table (
   id uuid,
   blood_group public.blood_group,
+  blood_component public.blood_component,
   units_needed smallint,
   city text,
   hospital_name text,
@@ -26,6 +27,7 @@ as $$
   select
     r.id,
     r.blood_group,
+    r.blood_component,
     r.units_needed,
     c.name,
     r.hospital_name,
