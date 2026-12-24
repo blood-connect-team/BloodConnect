@@ -61,6 +61,23 @@ test('matching requests load every page with a stable order', async () => {
   } finally { supabase.rpc = original; }
 });
 
+test('donor history uses the private RPC and loads all pages', async () => {
+  const original = supabase.rpc;
+  const ranges = [];
+  supabase.rpc = (name) => {
+    assert.equal(name, 'get_my_donor_history');
+    const query = { order() { return query; }, async range(start, end) {
+      ranges.push([start, end]);
+      return { data: Array.from({ length: start === 0 ? 200 : 1 }, (_, index) => ({ response_id: start + index })), error: null };
+    } };
+    return query;
+  };
+  try {
+    assert.equal((await services.getMyDonorHistory()).length, 201);
+    assert.deepEqual(ranges, [[0, 199], [200, 399]]);
+  } finally { supabase.rpc = original; }
+});
+
 test('similar request check is owner, group, city and effective-time scoped', async () => {
   const now = new Date('2026-12-24T12:00:00Z');
   const { calls } = await queryCalls(() => services.findSimilarRequest(owner, 'O+', '1', now), null);

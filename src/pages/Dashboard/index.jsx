@@ -10,8 +10,10 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { HospitalDirections } from './HospitalDirections';
 import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
+import { EmailSettings } from './EmailSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
@@ -42,6 +44,7 @@ export default function Dashboard() {
   const [busyId, setBusyId] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const [contactVersion, setContactVersion] = useState(0);
+  const [pausePrompt, setPausePrompt] = useState(false);
 
   const hasDonor = Boolean(donor);
   const fetchAll = useCallback(
@@ -66,6 +69,7 @@ export default function Dashboard() {
     setBusyId(req.id);
     try {
       await setMyResponse(user.id, req.id, status, Boolean(req.my_response));
+      setPausePrompt(status === 'accepted');
       setContactVersion((version) => version + 1);
       toast.success(status === 'accepted' ? 'Thank you! The requester can now see your contact.' : 'You have withdrawn.');
       load();
@@ -104,6 +108,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Link to="/register" className="inline-flex items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700">Edit profile</Link>
           <button type="button" onClick={load} disabled={status === 'loading'} className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-bold text-gray-700 disabled:text-gray-400">
             <RefreshCw size={14} aria-hidden="true" /> Refresh
           </button>
@@ -114,10 +119,16 @@ export default function Dashboard() {
       </div>
 
       <PushSettings />
+      {pausePrompt && <div role="status" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-gray-700">
+        <p>You can pause new requests if you need a break. Your existing acceptance will remain active.</p>
+        <Link to="/register#reg-availableFrom" className="mt-2 inline-block font-bold text-red-700 underline">Choose a pause date</Link>
+        <button type="button" onClick={() => setPausePrompt(false)} className="ml-4 font-bold text-gray-600">Dismiss</button>
+      </div>}
       {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
       {donor ? (
         <>
+        <EmailSettings userId={user.id} enabled={donor.notify_email} refreshProfile={refreshProfile} />
         <label className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 cursor-pointer">
           <span>
             <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
@@ -128,6 +139,7 @@ export default function Dashboard() {
           <input id="donor-available" type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
         </label>
         <div className="flex flex-wrap gap-4">
+          <Link to="/dashboard/history" className="inline-block text-sm font-bold text-red-700 underline">My response history</Link>
           <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
           <Link to="/register#reg-availableFrom" className="inline-block text-sm font-bold text-red-700 underline">Set a pause date</Link>
         </div>
@@ -175,6 +187,7 @@ export default function Dashboard() {
                     </div>
                     {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
                     {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    {accepted && <HospitalDirections requestId={req.id} />}
                     <ReportRequest userId={user.id} requestId={req.id} />
                   </li>
                 );

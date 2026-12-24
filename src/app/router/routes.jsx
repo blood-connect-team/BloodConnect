@@ -3,7 +3,8 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Inbox, Policy } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, Policy } from './lazyPages';
+
 
 // Pages
 import Landing from '../../pages/Landing';
@@ -45,6 +46,8 @@ export const routes = [
           { path: 'requests', element: <Page><MyRequests /></Page> },
           { path: 'requests/:requestId', element: <Page><RequestDetail /></Page> },
           { path: 'inbox', element: <Page><Inbox /></Page> },
+          { path: 'history', element: <Page><DonorHistory /></Page> },
+
           { path: '*', element: <NotFound /> },
         ],
       },

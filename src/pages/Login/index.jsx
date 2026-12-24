@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Logo } from '../../components/common/Logo';
+import { Button } from '../../components/common/Button';
+import { Card } from '../../components/common/Card';
 import { useAuth } from '../../app/providers/auth-context';
 import { passwordLogin, requestPasswordReset } from '../../services/auth';
 import EmailVerification from './EmailVerification';
@@ -56,7 +58,7 @@ export default function Login() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-red-50/40 px-4 py-10">
-      <form onSubmit={submit} noValidate className="mx-auto max-w-md space-y-5 rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+      <Card as="form" onSubmit={submit} noValidate className="mx-auto max-w-md space-y-5 rounded-3xl border-gray-100 p-8">
         <Logo variant="compact" />
         <h1 className="text-2xl font-extrabold">{forgot ? 'Reset your password' : 'Log in'}</h1>
         <p className="text-sm text-gray-600">{forgot ? 'We will send a recovery link to your email.' : 'Use your email and password. New here? Verify your email once to get started.'}</p>
@@ -70,14 +72,14 @@ export default function Login() {
         </label>}
         {(error || profileError) && <p role="alert" className="text-sm text-red-700">{error || profileError}</p>}
         {sent && <p role="status" className="text-sm text-green-800">If the account exists, a recovery email has been sent. Check your inbox and spam.</p>}
-        <button disabled={busy} className="w-full rounded-xl bg-red-600 p-3 font-bold text-white disabled:opacity-50">
+        <Button type="submit" isLoading={busy} className="h-12 w-full rounded-xl font-bold">
           {busy ? 'Please wait…' : forgot ? 'Send recovery email' : 'Log in'}
-        </button>
+        </Button>
         <div className="flex flex-wrap justify-between gap-3 text-sm text-red-700">
           <Link to={forgot ? '/login' : '/login?mode=forgot'} onClick={() => { setError(''); setSent(false); }}>{forgot ? 'Back to login' : 'Forgot password?'}</Link>
           <Link to={`/login?mode=signup&next=${encodeURIComponent(next)}`}>Create account / set first password</Link>
         </div>
-      </form>
+      </Card>
     </div>
   );
 }
