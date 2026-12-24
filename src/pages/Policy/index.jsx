@@ -5,8 +5,8 @@ const privacy = [
   ['Who can see it', 'Donors cannot be browsed in a public directory. Matching donors can see request details and donor notes. After a donor accepts, the app shares contact details between that donor and the requester. Your private reference is for you only.'],
   ['When access ends', 'Withdrawal or a finished, cancelled or expired request stops future access to shared contacts in the app. Someone may already have copied a number. The app cannot erase copies saved outside it.'],
   ['Storage and choices', 'Supabase provides account and database services. Cloudflare Pages hosts the web app. The team plans to erase request contacts, private references and notes after 30 days from completion. Automated cleanup and account deletion must be verified before public beta. Provider backups may have separate retention periods.'],
-  ['Alerts and devices', 'Matching donors may receive email alerts. You can choose whether to enable browser push notifications. Enabling push stores a browser subscription so alerts can reach that device. You can disable push in the app. Your browser or device may also display a notification when the app is in the background. Automatic WhatsApp alerts are planned.'],
-  ['Questions and changes', 'You can update your profile, availability and pause date in the app. Email preference and unsubscribe controls are still being developed. A public privacy contact will be added after the team confirms it.'],
+  ['Alerts and devices', 'Matching donors can turn donor email alerts on or off in the dashboard. This choice is separate from availability and device notifications. Enabling browser push stores a subscription for that device. You can disable push in the app. Browser and device settings also affect notifications. Automatic WhatsApp alerts are planned.'],
+  ['Questions and changes', 'You can update your profile, availability and pause date in the app. A one-click email unsubscribe link is still planned. A public privacy contact will be added after the team confirms it.'],
 ];
 
 const terms = [
@@ -14,7 +14,7 @@ const terms = [
   ['Use accurate information', 'Provide accurate request and profile details. Confirm the hospital and contact details before travelling or sharing information. Email verification does not verify a hospital or the medical need for a request.'],
   ['Respect privacy', 'Use shared contact details only to arrange the donation for the accepted request. Do not post private information in notes. Never request payment for a donation through the app.'],
   ['Donor decisions', 'Participation is voluntary. A donor can withdraw an acceptance. The hospital or blood bank decides whether donation is suitable. The app does not provide medical clearance.'],
-  ['Service limits', 'The service is being developed and may be unavailable or incomplete. Report suspicious requests through the app when reporting becomes available. These draft terms need review before public use.'],
+  ['Service limits', 'The service is being developed and may be unavailable or incomplete. Matching donors can report a suspicious request for admin review. A report does not automatically hide the request. These draft terms need review before public use.'],
 ];
 
 export default function Policy({ type }) {
