@@ -26,6 +26,19 @@ async function queryCalls(action, data = []) {
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
 
+test('reports store only the chosen private reason and bounded details', async () => {
+  const { reportRequest } = await server.ssrLoadModule('/src/services/reports.js');
+  const original = supabase.from;
+  const calls = [];
+  supabase.from = (table) => ({ async insert(data) { calls.push([table, data]); return { data: null, error: null }; } });
+  try {
+    await assert.rejects(reportRequest(owner, requestId, '', ''), /Choose a reason/);
+    await assert.rejects(reportRequest(owner, requestId, 'other', 'x'.repeat(501)), /500/);
+    await reportRequest(owner, requestId, 'asked_for_money', '  Synthetic concern  ');
+    assert.deepEqual(calls, [['reports', { reporter_id: owner, request_id: requestId, reason: 'asked_for_money', details: 'Synthetic concern' }]]);
+  } finally { supabase.from = original; }
+});
+
 test('matching requests load every page with a stable order', async () => {
   const original = supabase.rpc;
   const ranges = [];

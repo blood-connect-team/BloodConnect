@@ -10,6 +10,7 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
@@ -179,6 +180,7 @@ export default function Dashboard() {
                     </div>
                     {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
                     {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    <ReportRequest userId={user.id} requestId={req.id} />
                   </li>
                 );
               })}
