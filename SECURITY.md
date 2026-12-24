@@ -39,7 +39,7 @@ Use synthetic data (e.g. `Test Donor`, `+923000000000`, `donor@example.com`) eve
 1. **Stop the exposure:** disable the affected feature or route (revert the PR), revoke keys, or tighten access rules. Speed matters more than a perfect fix.
 2. Privately notify the repository owner and the team **within 24 hours** of noticing.
 3. Work out the scope: which data, how many people, since when, who could access it. Use logs, not guesses.
-4. Fix the root cause with a reviewed PR (two approvals, including a code owner).
+4. Fix the root cause with a reviewed PR (one approval from a code owner other than the PR author).
 5. Decide as a team, with appropriate advice where needed, whether and how affected people must be informed. Legal obligations depend on the jurisdiction and are not assessed in this repository.
 6. Write a short private post-incident note: cause, impact, fix, and what prevents a repeat.
 

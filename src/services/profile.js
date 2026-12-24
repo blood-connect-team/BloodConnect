@@ -12,7 +12,7 @@ export async function getMyDonor(userId) {
   return unwrap(
     await supabase
       .from('donors')
-      .select('profile_id, blood_group, city_id, area, available, available_from, never_donated, last_donation_date, cities(name)')
+      .select('profile_id, blood_group, city_id, area, available, available_from, notify_email, never_donated, last_donation_date, cities(name)')
       .eq('profile_id', userId)
       .maybeSingle(),
     'Could not load your donor details.',
@@ -52,6 +52,11 @@ export async function setAvailability(userId, available) {
     await supabase.from('donors').update({ available }).eq('profile_id', userId).select('available').single(),
     'Could not update your availability.',
   );
+}
+
+export async function setEmailPreference(userId, enabled) {
+  return unwrap(await supabase.from('donors').update({ notify_email: enabled })
+    .eq('profile_id', userId).select('notify_email').single(), 'Could not update email preferences.');
 }
 
 export async function getMyDonorAreaPin() {
