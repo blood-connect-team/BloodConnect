@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertCircle, Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
+import { Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
+import { Field } from '../../components/forms/Field';
 import { Logo } from '../../components/common/Logo';
+import { Button } from '../../components/common/Button';
+import { Card } from '../../components/common/Card';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
@@ -31,20 +34,6 @@ function validate(f, cities) {
   }
   if (!f.consent) e.consent = 'Please confirm to continue.';
   return e;
-}
-
-function Field({ id, label, icon: Icon, error, hint, children }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
-      <div className="relative">
-        {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
-        {children}
-      </div>
-      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
-    </div>
-  );
 }
 
 export default function Register() {
@@ -128,7 +117,7 @@ export default function Register() {
           <p className="mt-2 text-gray-600 text-sm">Logged in as <span className="font-semibold">{user?.email}</span></p>
         </div>
 
-        <form onSubmit={submit} noValidate className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <Card as="form" onSubmit={submit} noValidate className="rounded-3xl border-gray-100 p-6 sm:p-8 space-y-5">
           <Field id="reg-name" label="Full name" icon={User} error={errors.name}>
             <input id="reg-name" autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} className={box(errors.name)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'reg-name-error' : undefined} />
           </Field>
@@ -202,11 +191,11 @@ export default function Register() {
             <Link to="/terms" className="font-bold text-red-700 underline">Terms</Link> pages.
           </p>
 
-          <button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold flex items-center justify-center gap-2">
+          <Button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 rounded-2xl font-bold gap-2">
             <Heart size={18} fill="currentColor" aria-hidden="true" />
             {submitting ? 'Saving…' : profile ? 'Save changes' : 'Complete registration'}
-          </button>
-        </form>
+          </Button>
+        </Card>
         {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
       </div>
     </div>

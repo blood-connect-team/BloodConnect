@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Droplet, HeartHandshake, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
 import { PublicStats } from './PublicStats';
+import { Card } from '../../components/common/Card';
+
 
 const steps = [
   { title: 'Create your account', description: 'Log in and complete your profile. Becoming a donor is optional.' },
@@ -44,14 +46,14 @@ export default function Landing() {
           <HeartHandshake size={40} className="mb-5 text-red-600" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold">One account. Two ways to help.</h2>
           <div className="mt-6 space-y-5">
-            <div className="rounded-2xl bg-white p-5">
+            <Card className="border-0 p-5 shadow-none">
               <h3 className="font-bold">Need blood?</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">Create a request and follow it in My requests. You do not need a donor profile.</p>
-            </div>
-            <div className="rounded-2xl bg-white p-5">
+            </Card>
+            <Card className="border-0 p-5 shadow-none">
               <h3 className="font-bold">Want to donate?</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">Add your donor profile to see matching requests. You can still create requests with the same account.</p>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
@@ -63,11 +65,11 @@ export default function Landing() {
           <p className="mt-3 text-gray-600">From a blood request to a conversation with a donor.</p>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ title, description }, index) => (
-              <li key={title} className="rounded-2xl border border-gray-100 bg-white p-5">
+              <Card as="li" key={title} className="border-gray-100 p-5 shadow-none">
                 <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-red-600 font-bold text-white" aria-hidden="true">{index + 1}</span>
                 <h3 className="font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>
-              </li>
+              </Card>
             ))}
           </ol>
         </div>
@@ -77,11 +79,11 @@ export default function Landing() {
         <h2 id="features" className="text-3xl font-extrabold">Built around requests and donors</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {features.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="rounded-2xl border border-gray-100 p-6">
+            <Card key={title} className="border-gray-100 p-6 shadow-none">
               <Icon size={24} className="mb-4 text-red-600" aria-hidden="true" />
               <h3 className="font-bold">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>
-            </div>
+            </Card>
           ))}
         </div>
       </section>

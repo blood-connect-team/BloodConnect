@@ -7,12 +7,12 @@ existing styles reviewed and its applicable shared components reused.
 - [x] My requests section
 - [x] Request success screen
 - [x] Shared logo: replaced inline styles with Tailwind classes
-- [ ] Request form: review shared field and button patterns
-- [ ] Registration: review shared field and button patterns
-- [ ] Login: review shared button patterns
-- [ ] Request details: review shared cards and buttons
-- [ ] Landing: review shared cards and buttons
-- [ ] Review remaining components and dependencies after each conversion
+- [x] Request form: shared fields, form card and submit button
+- [x] Registration: shared fields, form card and submit button
+- [x] Login: shared form card and submit button
+- [x] Request details: shared cards and buttons
+- [x] Landing: shared cards
+- [x] Review shared components and dependencies for converted pages
 
 The unused Input component and framer-motion dependency were removed.
 The city selector remains shared because it loads supported cities and

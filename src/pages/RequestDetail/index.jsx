@@ -6,6 +6,8 @@ import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requ
 import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
+import { Button } from '../../components/common/Button';
+import { Card } from '../../components/common/Card';
 import NotFound from '../NotFound';
 
 const date = (value) => value ? new Date(value).toLocaleString() : 'Not specified';
@@ -56,7 +58,7 @@ export default function RequestDetail() {
   };
 
   if (!current) return <p role="status" className="p-6 text-gray-600">Loading your request…</p>;
-  if (state.error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{state.error} <button type="button" onClick={refresh} className="font-bold underline">Retry</button></div>;
+  if (state.error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{state.error} <Button type="button" variant="ghost" size="sm" onClick={refresh}>Retry</Button></div>;
   if (!state.request) return <NotFound />;
   const request = state.request;
   const active = request.status === 'active' && new Date(request.expires_at).getTime() > now
@@ -72,7 +74,7 @@ export default function RequestDetail() {
   ];
 
   return (
-    <section className="mx-auto max-w-3xl rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+    <Card as="section" className="mx-auto max-w-3xl rounded-3xl border-gray-100 p-5 sm:p-8">
       <Link to="/dashboard/requests" className="text-sm font-bold text-red-700 underline">Back to My requests</Link>
       <h1 className="mt-5 break-words text-2xl font-extrabold text-gray-900">{request.hospital_name}</h1>
       <p className="mt-2 text-sm text-gray-600">This is your request. Your private reference is visible only to you.</p>
@@ -88,9 +90,9 @@ export default function RequestDetail() {
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
       {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" /></div>}
       {active && <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" onClick={fulfill} disabled={busy} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Mark fulfilled</button>
-        <button type="button" onClick={cancel} disabled={busy} className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">Cancel request</button>
+        <Button type="button" onClick={fulfill} disabled={busy} className="rounded-xl">Mark fulfilled</Button>
+        <Button type="button" variant="outline" onClick={cancel} disabled={busy} className="rounded-xl">Cancel request</Button>
       </div>}
-    </section>
+    </Card>
   );
 }
