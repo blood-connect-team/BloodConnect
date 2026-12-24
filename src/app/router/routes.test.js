@@ -21,7 +21,7 @@ after(async () => {
   await server?.close();
 });
 
-for (const path of ['/notifications', '/confirmation', '/admin']) {
+for (const path of ['/notifications', '/confirmation']) {
   test(`retired sample page ${path} resolves to the friendly 404`, () => {
     assert.equal(matchRoutes(routes, path).at(-1).route.element.type.name, 'NotFound');
   });
@@ -44,6 +44,12 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(matchRoutes(routes, '/dashboard/history')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
+});
+
+test('admin route requires both authentication and the app role guard', () => {
+  const matched = matchRoutes(routes, '/admin');
+  assert.ok(matched.some(({ route }) => route.element?.type.name === 'ProtectedRoute'));
+  assert.ok(matched.some(({ route }) => route.element?.type.name === 'AdminRoute'));
 });
 
 test('urgency badge renders known values and hides unknown values', async () => {

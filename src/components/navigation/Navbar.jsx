@@ -18,7 +18,7 @@ export function Navbar() {
 }
 
 function NavbarContent() {
-  const { user, donor } = useAuth();
+  const { user, donor, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -50,6 +50,7 @@ function NavbarContent() {
           {!donor && <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>Become a Donor</Link>}
           <Link to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</Link>
           <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Requests</Link>
+          {isAdmin && <Link to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</Link>}
           <InboxLink key={user.id} userId={user.id} />
           <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>My Profile</Link>
 
