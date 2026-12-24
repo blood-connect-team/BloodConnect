@@ -45,6 +45,12 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
 });
 
+test('urgency badge renders known values and hides unknown values', async () => {
+  const { UrgencyBadge } = await server.ssrLoadModule('/src/components/common/UrgencyBadge.jsx');
+  assert.match(renderToStaticMarkup(createElement(UrgencyBadge, { urgency: 'critical' })), /critical/);
+  assert.equal(renderToStaticMarkup(createElement(UrgencyBadge, { urgency: 'unknown' })), '');
+});
+
 function renderRouter(router, auth = { user: null, profile: null, donor: null, loading: false }) {
   return renderToStaticMarkup(
     createElement(AuthContext.Provider, { value: auth }, createElement(RouterProvider, { router })),

@@ -14,14 +14,9 @@ import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
+import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { isFutureDay } from '../../utils/donorAvailability';
 import MyRequests from '../MyRequests';
-
-const URGENCY_STYLE = {
-  critical: 'bg-red-100 text-red-700',
-  high: 'bg-orange-100 text-orange-700',
-  normal: 'bg-yellow-100 text-yellow-800',
-};
 
 const formatDate = (iso) =>
   iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -162,7 +157,7 @@ export default function Dashboard() {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="inline-flex items-center gap-1 text-lg font-extrabold text-red-600"><Droplet size={16} aria-hidden="true" /> {req.blood_group}</span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-bold capitalize ${URGENCY_STYLE[req.urgency] ?? ''}`}>{req.urgency}</span>
+                          <UrgencyBadge urgency={req.urgency} />
                           <span className="text-xs text-gray-500">{req.units_needed} unit{req.units_needed > 1 ? 's' : ''}</span>
                         </div>
                         <p className="flex items-center gap-1 text-sm text-gray-700"><Building2 size={14} aria-hidden="true" /> {req.hospital_name}</p>
