@@ -47,7 +47,7 @@ insert into public.blood_requests(id, requester_id, blood_group, city_id, hospit
  values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000003', 'O+',
  current_setting('test.city')::smallint, 'Synthetic Hospital', 'normal', '+923000000000', 3, 24, 67, true);
 select set_config('test.alert_count', (select count(*)::text from blood_mail_private.alerts
- where request_id = '00000000-0000-4000-b090-000000000002'), true);
+ where request_id = '00000000-0000-4000-b090-000000000002' and kind = 'new_request'), true);
 select is(current_setting('test.alert_count')::bigint, 1::bigint, 'first tier was contacted before target');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a090-000000000001","role":"authenticated"}', true);
 insert into public.request_responses(request_id, donor_id, status)
@@ -59,9 +59,9 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a090-0000000
 insert into public.request_responses(request_id, donor_id, status)
  values ('00000000-0000-4000-b090-000000000002', '00000000-0000-4000-a090-000000000004', 'accepted');
 update blood_mail_private.alerts set status = 'accepted', accepted_at = now() - interval '61 seconds'
- where request_id = '00000000-0000-4000-b090-000000000002';
+ where request_id = '00000000-0000-4000-b090-000000000002' and kind = 'new_request';
 select blood_private.dispatch_email_batch('00000000-0000-4000-b090-000000000002');
-select is((select count(*) from blood_mail_private.alerts where request_id = '00000000-0000-4000-b090-000000000002'),
+select is((select count(*) from blood_mail_private.alerts where request_id = '00000000-0000-4000-b090-000000000002' and kind = 'new_request'),
  current_setting('test.alert_count')::bigint, 'target prevents further alerts');
 select is((select status::text from public.blood_requests where id = '00000000-0000-4000-b090-000000000002'),
  'active', 'acceptances do not fulfil the request');
