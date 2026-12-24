@@ -14,6 +14,7 @@ import { HospitalDirections } from './HospitalDirections';
 import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
 import { EmailSettings } from './EmailSettings';
+import { DonationStatus } from './DonationStatus';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
@@ -143,6 +144,7 @@ export default function Dashboard() {
           <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
           <Link to="/register#reg-availableFrom" className="inline-block text-sm font-bold text-red-700 underline">Set a pause date</Link>
         </div>
+        <DonationStatus userId={user.id} />
         </>
       ) : (
         <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">

@@ -5,6 +5,7 @@ import { useAuth } from '../../app/providers/auth-context';
 import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requests';
 import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
+import { DonationConfirmations } from './DonationConfirmations';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
@@ -90,6 +91,7 @@ export default function RequestDetail() {
       </dl>
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
       {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" targetUnits={request.units_needed} /></div>}
+      {active && <DonationConfirmations requestId={request.id} unitsNeeded={request.units_needed} />}
       {active && <div className="mt-6 flex flex-wrap gap-3">
         <Button type="button" onClick={fulfill} disabled={busy} className="rounded-xl">Mark fulfilled</Button>
         <Button type="button" variant="outline" onClick={cancel} disabled={busy} className="rounded-xl">Cancel request</Button>
