@@ -10,9 +10,11 @@ import {
   setMyResponse,
 } from '../../services/requests';
 import { RequestContacts } from './RequestContacts';
+import { HospitalDirections } from './HospitalDirections';
 import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
 import { EmailSettings } from './EmailSettings';
+import { DonationStatus } from './DonationStatus';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
@@ -138,9 +140,11 @@ export default function Dashboard() {
           <input id="donor-available" type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
         </label>
         <div className="flex flex-wrap gap-4">
+          <Link to="/dashboard/history" className="inline-block text-sm font-bold text-red-700 underline">My response history</Link>
           <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
           <Link to="/register#reg-availableFrom" className="inline-block text-sm font-bold text-red-700 underline">Set a pause date</Link>
         </div>
+        <DonationStatus userId={user.id} />
         </>
       ) : (
         <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">
@@ -185,6 +189,7 @@ export default function Dashboard() {
                     </div>
                     {req.notes && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-600">{req.notes}</p>}
                     {accepted && <RequestContacts key={`${req.id}/${contactVersion}`} requestId={req.id} intro="Contact the requester to arrange the donation:" />}
+                    {accepted && <HospitalDirections requestId={req.id} />}
                     <ReportRequest userId={user.id} requestId={req.id} />
                   </li>
                 );

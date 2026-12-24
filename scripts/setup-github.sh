@@ -90,7 +90,7 @@ needs-triage|ededed|New; fields and Definition of Ready not yet checked
 needs-decision|5319e7|Waiting on a team decision
 blocked|000000|Cannot proceed (see Blocked by)
 launch-blocker|b60205|Must be done before public launch
-security-review|e99695|Requires 2 approvals incl. a code owner
+security-review|e99695|Requires one code owner approval from someone other than the author
 good first issue|7057ff|Small, well-scoped, good for learning
 help wanted|008672|Released or looking for a taker
 interim|f9d0c4|Temporary fix superseded by a later issue

@@ -60,3 +60,17 @@ test('filters current eligibility, uses Karachi fallback for unknown distance an
   assert.equal(plan(donors, initialDispatchState(), now, 0, { supportedCity: false }).type, 'stopped');
   assert.equal(plan(donors, initialDispatchState(), now, 0, { locationConfirmed: false }).type, 'blocked');
 });
+
+test('withdrawal resume and donor edits never duplicate a new-request alert', () => {
+  const donors = [donor('a', 4, 'never'), donor('b', 9, 'previous', '2025-01-01')];
+  const step1 = plan(donors);
+  assert.equal(step1.donorId, 'a');
+  const afterSend = recordDispatchResult(step1.state, 'a', 'accepted', now);
+  // Target reached (units: 1 -> 1 active acceptance): paused.
+  assert.equal(plan(donors, afterSend, now + 61000, 1, { units: 1 }).type, 'paused');
+  // Donor 'a' withdraws -> activeAcceptances drops to 0, donor 'b' is contacted, 'a' is never re-sent even if history changes.
+  const editedDonors = [{ ...donors[0], history: 'previous', lastDonation: '2024-01-01' }, donors[1]];
+  const step2 = plan(editedDonors, afterSend, now + 61000, 0, { units: 1 });
+  assert.equal(step2.type, 'send');
+  assert.equal(step2.donorId, 'b');
+});
