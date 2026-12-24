@@ -10,3 +10,10 @@ test('required/invalid database fields never expose raw column details', () => {
   }
   assert.throws(() => unwrap({ error: { code: '42501' } }), /not allowed/);
 });
+
+test('duplicate phone errors are helpful without exposing database details', () => {
+  const message = friendlyError({ code: '23505', message: 'duplicate key violates unique constraint "profiles_phone_unique"' });
+  assert.match(message, /phone number.*already linked/i);
+  assert.doesNotMatch(message, /profiles_phone_unique/);
+  assert.match(friendlyError({ code: '23505', message: 'private constraint' }), /already in use/);
+});

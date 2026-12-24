@@ -1,20 +1,35 @@
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
-
-export const normalizeEmail = (email) => String(email ?? '').trim().toLowerCase();
+import { normalizeEmail } from '../utils/email';
 
 /**
  * Sends a sign-in email with a 6-digit code (and a link). Creates the account on first use.
  * The response is the same whether or not the email is registered (no user enumeration).
  */
-export async function sendLoginCode(email) {
+export async function sendLoginCode(email, next = '/dashboard') {
   return unwrap(
     await supabase.auth.signInWithOtp({
       email: normalizeEmail(email),
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/login` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/login?mode=setup&next=${encodeURIComponent(next)}` },
     }),
     'Could not send the code.',
   );
+}
+
+export async function passwordLogin(email, password) {
+  return unwrap(await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password }), 'Could not log in.');
+}
+
+export async function setVerifiedPassword(password) {
+  const { user } = unwrap(await supabase.auth.getUser(), 'Could not verify your session.');
+  if (!user?.email_confirmed_at) throw new Error('Verify your email before setting a password.');
+  return unwrap(await supabase.auth.updateUser({ password }), 'Could not save your password.');
+}
+
+export async function requestPasswordReset(email) {
+  return unwrap(await supabase.auth.resetPasswordForEmail(normalizeEmail(email), {
+    redirectTo: `${window.location.origin}/login?mode=recovery`,
+  }), 'Could not send the recovery email.');
 }
 
 export async function verifyLoginCode(email, code) {

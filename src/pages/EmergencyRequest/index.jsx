@@ -1,29 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertCircle, Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
+import { Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
+import { Field } from '../../components/forms/Field';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
 import { RequestResult } from './RequestResult';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
-import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, listCities } from '../../services/requests';
+import { Button } from '../../components/common/Button';
+import { Card } from '../../components/common/Card';
+import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
-
-function Field({ id, label, icon: Icon, error, hint, children }) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
-      <div className="relative">
-        {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
-        {children}
-      </div>
-      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
-    </div>
-  );
-}
 
 export default function EmergencyRequest() {
   const { user, profile, donor } = useAuth();
@@ -49,6 +39,8 @@ export default function EmergencyRequest() {
   const [f, setF] = useState(blank);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [similar, setSimilar] = useState(null);
+  const inFlight = useRef(false);
   // One key per form: a double submit or a retry cannot create a second request.
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const [result, setResult] = useState(null);
@@ -63,18 +55,30 @@ export default function EmergencyRequest() {
     listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
   };
 
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const set = (k, v) => {
+    if (k === 'bloodGroup' || k === 'cityId') setSimilar(null);
+    setF((p) => ({ ...p, [k]: v }));
+  };
 
-  const submit = async (e) => {
+  const submit = async (e, confirmed = false) => {
     e.preventDefault();
+    if (inFlight.current) return;
     const errs = validateRequest(f, cities);
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(`req-${Object.keys(errs)[0]}`)?.focus();
       return;
     }
+    inFlight.current = true;
     setSubmitting(true);
     try {
+      if (!confirmed) {
+        const recent = await findSimilarRequest(user.id, f.bloodGroup, f.cityId);
+        if (recent && recent.idempotency_key !== idempotencyKey) {
+          setSimilar(recent);
+          return;
+        }
+      }
       const contactPhone = normalizePhone(f.contactPhone).e164;
       const created = await createRequest(user.id, { ...f, contactPhone }, idempotencyKey);
       let matches = null;
@@ -88,6 +92,7 @@ export default function EmergencyRequest() {
     } catch (error) {
       toast.error(error.message);
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   };
@@ -95,6 +100,7 @@ export default function EmergencyRequest() {
   const startOver = () => {
     setF(blank());
     setErrors({});
+    setSimilar(null);
     setIdempotencyKey(newKey());
     setResult(null);
   };
@@ -115,7 +121,7 @@ export default function EmergencyRequest() {
           <p className="mt-2 text-sm text-gray-600">Only matching, available donors in the selected city see this request. Your phone is shared only with donors who accept.</p>
         </div>
 
-        <form onSubmit={submit} noValidate className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <Card as="form" onSubmit={submit} noValidate className="rounded-3xl border-gray-100 p-6 sm:p-8 space-y-5">
           <SafetyNotice />
           <Field id="req-hospital" label="Hospital" icon={Building2} error={errors.hospital}>
             <input id="req-hospital" value={f.hospital} onChange={(e) => set('hospital', e.target.value)} placeholder="e.g. Jinnah Hospital" className={box(errors.hospital)} {...aria('hospital')} />
@@ -189,10 +195,17 @@ export default function EmergencyRequest() {
             <textarea id="req-notes" rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Ward, visiting hours, who to ask for…" className={`${box(errors.notes)} h-auto py-3`} {...aria('notes')} />
           </Field>
 
-          <button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
+          {similar && <div role="alert" className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p>You already have an active {similar.blood_group} request in this city from the last 12 hours.</p>
+            <div className="flex flex-wrap gap-4">
+              <Link to={`/dashboard/requests/${similar.id}`} className="font-bold underline">View it</Link>
+              <button type="button" disabled={submitting} onClick={(e) => submit(e, true)} className="font-bold underline">Create anyway</button>
+            </div>
+          </div>}
+          <Button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full h-12 rounded-2xl font-bold">
             {submitting ? 'Creating request…' : 'Create request'}
-          </button>
-        </form>
+          </Button>
+        </Card>
       </div>
     </div>
   );

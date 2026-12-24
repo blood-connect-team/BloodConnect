@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { getMyDonor, getMyProfile } from '../../services/profile';
 import { AuthContext } from './auth-context';
+import { createAuthDraft } from '../../utils/authDraft';
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
@@ -10,6 +11,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [profileError, setProfileError] = useState(null);
   const generation = useRef(0);
+  const drafts = useRef(null);
+  if (drafts.current === null) drafts.current = createAuthDraft();
 
   const loadProfile = useCallback(async (user) => {
     const current = ++generation.current;
@@ -33,11 +36,20 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       if (!active) return;
+      const sameUser = drafts.current.transition(next?.user?.id ?? null);
+      setSession(next);
+      // Supabase emits SIGNED_IN when the browser tab regains focus.
+      // Keep mounted forms and profile data for the existing account.
+      if (sameUser && event !== 'INITIAL_SESSION') {
+        if (event === 'USER_UPDATED') setTimeout(() => {
+          if (active) void loadProfile(next?.user ?? null);
+        }, 0);
+        return;
+      }
       const current = ++generation.current;
       setLoading(true);
-      setSession(next);
       setProfile(null);
       setDonor(null);
       setProfileError(null);
@@ -67,6 +79,9 @@ export function AuthProvider({ children }) {
       profileError,
       isAdmin: profile?.role === 'admin',
       refreshProfile,
+      readRegisterDraft: () => drafts.current.read(session?.user?.id),
+      writeRegisterDraft: (value) => drafts.current.write(session?.user?.id, value),
+      clearRegisterDraft: () => drafts.current.clear(),
     }),
     [session, profile, donor, loading, profileError, refreshProfile],
   );
