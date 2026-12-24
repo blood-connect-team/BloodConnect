@@ -3,7 +3,7 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, AdminAccess, Policy } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, AdminAccess, Policy, Unsubscribe } from './lazyPages';
 import { AdminRoute } from './AdminRoute';
 
 
@@ -19,6 +19,7 @@ export const routes = [
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Landing /> },
+      { path: 'unsubscribe', element: <Page><Unsubscribe /></Page> },
       { path: 'login', element: <Page><Login /></Page> },
       { path: 'privacy', element: <Page><Policy type="privacy" /></Page> },
       { path: 'terms', element: <Page><Policy type="terms" /></Page> },
