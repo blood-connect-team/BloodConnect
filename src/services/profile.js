@@ -1,7 +1,10 @@
 import { supabase } from '../lib/supabase';
+import { isMockDataMode } from '../lib/dataSource';
+import { mockStore } from './mockStore';
 import { unwrap } from './errors';
 
 export async function getMyProfile(userId) {
+  if (isMockDataMode) return mockStore.getMyProfile(userId);
   return unwrap(
     await supabase.from('profiles').select('id, full_name, phone, role').eq('id', userId).maybeSingle(),
     'Could not load your profile.',
@@ -9,6 +12,7 @@ export async function getMyProfile(userId) {
 }
 
 export async function getMyDonor(userId) {
+  if (isMockDataMode) return mockStore.getMyDonor(userId);
   return unwrap(
     await supabase
       .from('donors')
@@ -25,6 +29,7 @@ export async function getMyDonor(userId) {
  * so an upsert (which would also "update" id) is rejected by design.
  */
 export async function saveProfile(userId, { fullName, phone }, exists) {
+  if (isMockDataMode) return mockStore.saveProfile(userId, { fullName, phone });
   const values = { full_name: fullName.trim(), phone };
   const query = exists
     ? supabase.from('profiles').update(values).eq('id', userId)
@@ -33,6 +38,7 @@ export async function saveProfile(userId, { fullName, phone }, exists) {
 }
 
 export async function saveDonor(userId, { bloodGroup, cityId, area, available, availableFrom, neverDonated, lastDonation }) {
+  if (isMockDataMode) return mockStore.saveDonor(userId, { bloodGroup, cityId, area, available, availableFrom, neverDonated, lastDonation });
   return unwrap(
     await supabase
       .from('donors')
@@ -48,6 +54,7 @@ export async function saveDonor(userId, { bloodGroup, cityId, area, available, a
 }
 
 export async function setAvailability(userId, available) {
+  if (isMockDataMode) return mockStore.setAvailability(userId, available);
   return unwrap(
     await supabase.from('donors').update({ available }).eq('profile_id', userId).select('available').single(),
     'Could not update your availability.',
@@ -55,16 +62,19 @@ export async function setAvailability(userId, available) {
 }
 
 export async function setEmailPreference(userId, enabled) {
+  if (isMockDataMode) return mockStore.setEmailPreference(userId, enabled);
   return unwrap(await supabase.from('donors').update({ notify_email: enabled })
     .eq('profile_id', userId).select('notify_email').single(), 'Could not update email preferences.');
 }
 
 export async function getMyDonorAreaPin() {
+  if (isMockDataMode) return mockStore.getMyDonorAreaPin(mockStore.getUser()?.id);
   const rows = unwrap(await supabase.rpc('get_my_donor_area_pin'), 'Could not load your area pin.');
   return rows?.[0] ?? null;
 }
 
 export async function saveMyDonorAreaPin(latitude, longitude, confirmed) {
+  if (isMockDataMode) return mockStore.saveMyDonorAreaPin(mockStore.getUser()?.id, latitude, longitude, confirmed);
   return unwrap(await supabase.rpc('set_my_donor_area_pin', {
     p_lat: latitude, p_lng: longitude, p_confirmed: confirmed,
   }), 'Could not save your area pin.');

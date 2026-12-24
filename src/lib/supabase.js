@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { isMockDataMode } from './dataSource';
 
 // Public configuration only: the URL and the PUBLISHABLE (anon) key are meant to be in the
 // browser bundle. Security comes from Row Level Security in the database (supabase/migrations).
@@ -8,7 +9,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured = Boolean(url && anonKey && !String(anonKey).startsWith('your_'));
 
-if (!isSupabaseConfigured && import.meta.env.DEV) {
+if (!isSupabaseConfigured && !isMockDataMode && import.meta.env.DEV) {
   console.warn('Supabase is not configured: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local (see .env.example).');
 }
 
