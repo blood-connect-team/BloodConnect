@@ -39,10 +39,15 @@ export async function getMyRequest(userId, requestId) {
   if (!isRequestId(requestId)) return null;
   return unwrap(
     await supabase.from('blood_requests')
-      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, created_at, notes, patient_reference, contact_phone, cities(name)')
+      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, extension_used, created_at, notes, patient_reference, contact_phone, cities(name)')
       .eq('requester_id', userId).eq('id', requestId).maybeSingle(),
     'Could not load your request.',
   );
+}
+
+export async function extendRequest(requestId, hours) {
+  return unwrap(await supabase.rpc('extend_my_blood_request', { p_request_id: requestId, p_hours: hours }),
+    'Could not extend the request.');
 }
 
 /** Check only the caller's recent active requests before creating another. */

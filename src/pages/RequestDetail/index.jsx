@@ -7,6 +7,7 @@ import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import NotFound from '../NotFound';
+import { ExtendRequest } from './ExtendRequest';
 
 const date = (value) => value ? new Date(value).toLocaleString() : 'Not specified';
 
@@ -91,6 +92,7 @@ export default function RequestDetail() {
         <button type="button" onClick={fulfill} disabled={busy} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Mark fulfilled</button>
         <button type="button" onClick={cancel} disabled={busy} className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">Cancel request</button>
       </div>}
+      {active && !request.extension_used && <ExtendRequest requestId={request.id} onExtended={refresh} />}
     </section>
   );
 }
