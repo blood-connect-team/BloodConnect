@@ -3,7 +3,7 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Policy } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Policy, Admin } from './lazyPages';
 
 // Pages
 import Landing from '../../pages/Landing';
@@ -46,6 +46,17 @@ export const routes = [
           { path: 'requests/:requestId', element: <Page><RequestDetail /></Page> },
           { path: '*', element: <NotFound /> },
         ],
+      },
+    ],
+  },
+  {
+    path: '/admin',
+    element: <ProtectedRoute requireAdmin />,
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: [{ index: true, element: <Page><Admin /></Page> }],
       },
     ],
   },

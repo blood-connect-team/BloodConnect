@@ -8,6 +8,7 @@ export const EmergencyRequest = lazy(() => import('../../pages/EmergencyRequest'
 export const MyRequests = lazy(() => import('../../pages/MyRequests'));
 export const RequestDetail = lazy(() => import('../../pages/RequestDetail'));
 export const Policy = lazy(() => import('../../pages/Policy'));
+export const Admin = lazy(() => import('../../pages/Admin'));
 
 export function Page({ children }) {
   return <Suspense fallback={<div role="status" aria-label="Loading page"><Loader /></div>}>{children}</Suspense>;

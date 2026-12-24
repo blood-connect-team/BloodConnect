@@ -21,7 +21,7 @@ after(async () => {
   await server?.close();
 });
 
-for (const path of ['/notifications', '/confirmation', '/admin']) {
+for (const path of ['/notifications', '/confirmation']) {
   test(`retired sample page ${path} resolves to the friendly 404`, () => {
     assert.equal(matchRoutes(routes, path).at(-1).route.element.type.name, 'NotFound');
   });
@@ -173,3 +173,34 @@ for (const path of ['/login', '/dashboard']) {
     }
   });
 }
+
+test('admin moderation route blocks normal users and renders for admins', async () => {
+  const normalRouter = createMemoryRouter(routes, { initialEntries: ['/admin'] });
+  try {
+    const html = await renderRouterReady(normalRouter, {
+      user: { id: 'test-user' },
+      profile: { full_name: 'Normal User', role: 'user' },
+      donor: null,
+      loading: false,
+      isAdmin: false,
+    });
+    assert.match(html, /We could not find this page/);
+    assert.doesNotMatch(html, /Moderation queue/);
+  } finally {
+    normalRouter.dispose();
+  }
+
+  const adminRouter = createMemoryRouter(routes, { initialEntries: ['/admin'] });
+  try {
+    const html = await renderRouterReady(adminRouter, {
+      user: { id: 'test-admin' },
+      profile: { full_name: 'Admin User', role: 'admin' },
+      donor: null,
+      loading: false,
+      isAdmin: true,
+    });
+    assert.match(html, /Moderation queue/);
+  } finally {
+    adminRouter.dispose();
+  }
+});
