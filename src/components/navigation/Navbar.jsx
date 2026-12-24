@@ -7,6 +7,7 @@ import { Logo } from '../common/Logo';
 import { useAuth } from '../../app/providers/auth-context';
 import { signOut } from '../../services/auth';
 import { disablePush } from '../../services/push';
+import { InboxLink } from './InboxLink';
 
 const linkClass = 'text-gray-600 hover:text-brand-red px-3 py-2 text-sm font-medium transition-colors';
 const pillClass = 'rounded-full border border-brand-red px-4 py-2 text-sm font-semibold text-brand-red transition-colors hover:bg-brand-red hover:text-white';
@@ -49,7 +50,9 @@ function NavbarContent() {
           {!donor && <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>Become a Donor</Link>}
           <Link to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</Link>
           <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Requests</Link>
+          <InboxLink key={user.id} userId={user.id} />
           <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>My Profile</Link>
+
           <button type="button" onClick={logout} className={pillClass}>Log out</button>
         </>
       ) : (
