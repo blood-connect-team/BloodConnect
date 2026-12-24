@@ -77,8 +77,8 @@ export default function Login() {
 
   const confirmCode = async (e) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(code.trim())) {
-      setFieldError('Enter the 6-digit code from the email.');
+    if (!/^\d{6,8}$/.test(code.trim())) {
+      setFieldError('Enter the 6–8 digit code from the email.');
       document.getElementById('login-code')?.focus();
       return;
     }
@@ -131,10 +131,10 @@ export default function Login() {
         ) : (
           <form onSubmit={confirmCode} className="p-8 space-y-5" noValidate>
             <div>
-              <label htmlFor="login-code" className="block mb-2 text-sm font-bold text-gray-700">6-digit code (if your email has one)</label>
+              <label htmlFor="login-code" className="block mb-2 text-sm font-bold text-gray-700">Email verification code (if shown)</label>
               <div className="relative">
                 <KeyRound size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-                <input id="login-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setFieldError(''); }} placeholder="123456" className={`${input} tracking-[0.4em] font-mono`} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? 'login-field-error' : undefined} />
+                <input id="login-code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setFieldError(''); }} placeholder="Email code" className={`${input} tracking-[0.4em] font-mono`} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? 'login-field-error' : undefined} />
               </div>
               {fieldError && <p id="login-field-error" role="alert" className="mt-2 text-sm text-red-700">{fieldError}</p>}
               <p className="mt-2 text-xs text-gray-500">Only got a link? Just open it here; you will be logged in automatically.</p>
