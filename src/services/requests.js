@@ -4,6 +4,11 @@ import { isRequestId } from '../utils/requestForm';
 
 export { BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
+export async function getAcceptedDestination(requestId) {
+  return unwrap(await supabase.rpc('get_accepted_hospital_destination', { p_request_id: requestId }),
+    'Could not load hospital directions.');
+}
+
 export async function listCities() {
   return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
 }
