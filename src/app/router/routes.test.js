@@ -27,7 +27,7 @@ for (const path of ['/notifications', '/confirmation', '/admin']) {
   });
 }
 
-for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
+for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/history', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
   test(`working route ${path} still resolves`, () => {
     assert.ok(matchRoutes(routes, path)?.at(-1).route.element);
   });
@@ -41,6 +41,7 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(registration.at(-2).route.element.props.requireProfile, false);
   assert.equal(request.at(-2).route.element.type.name, 'ProtectedRoute');
   assert.equal(dashboard[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matchRoutes(routes, '/dashboard/history')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
 });

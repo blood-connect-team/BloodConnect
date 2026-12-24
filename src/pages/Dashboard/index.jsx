@@ -133,6 +133,7 @@ export default function Dashboard() {
           <input id="donor-available" type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
         </label>
         <div className="flex flex-wrap gap-4">
+          <Link to="/dashboard/history" className="inline-block text-sm font-bold text-red-700 underline">My response history</Link>
           <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
           <Link to="/register#reg-availableFrom" className="inline-block text-sm font-bold text-red-700 underline">Set a pause date</Link>
         </div>
