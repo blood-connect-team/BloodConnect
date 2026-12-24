@@ -13,6 +13,7 @@ import { RequestContacts } from './RequestContacts';
 import { PushSettings } from './PushSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
+import { isFutureDay } from '../../utils/donorAvailability';
 import MyRequests from '../MyRequests';
 
 const URGENCY_STYLE = {
@@ -84,7 +85,8 @@ export default function Dashboard() {
       await setAvailability(user.id, !donor.available);
       await refreshProfile();
       load();
-      toast.success(donor.available ? 'You will not see new requests.' : 'You are available again.');
+      toast.success(donor.available ? 'You will not see new requests.'
+        : isFutureDay(donor.available_from) ? 'Availability is on. Your date pause remains active.' : 'You are available again.');
     } catch (e) {
       toast.error(e.message);
     }
@@ -123,11 +125,16 @@ export default function Dashboard() {
         <label className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 cursor-pointer">
           <span>
             <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
-            <span className="block text-xs text-gray-500">When off, you are not matched to new requests.</span>
+            <span className="block text-xs text-gray-500">{isFutureDay(donor.available_from)
+              ? `New matches are paused until ${donor.available_from}. Existing acceptances remain.`
+              : 'When off, you are not matched to new requests.'}</span>
           </span>
           <input id="donor-available" type="checkbox" role="switch" checked={donor.available} onChange={toggleAvailable} className="h-5 w-5 accent-red-600" />
         </label>
-        <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
+        <div className="flex flex-wrap gap-4">
+          <Link to="/register#donor-area-pin" className="inline-block text-sm font-bold text-red-700 underline">Manage approximate donor area</Link>
+          <Link to="/register#reg-availableFrom" className="inline-block text-sm font-bold text-red-700 underline">Set a pause date</Link>
+        </div>
         </>
       ) : (
         <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">

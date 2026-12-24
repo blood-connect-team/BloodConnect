@@ -7,6 +7,7 @@ import { CitySelect } from '../../components/forms/CitySelect';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { isSupportedCity } from '../../utils/cities';
+import { isFutureDay } from '../../utils/donorAvailability';
 import { saveDonor, saveProfile } from '../../services/profile';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
 import { DonorAreaPin } from './DonorAreaPin';
@@ -26,6 +27,7 @@ function validate(f, cities) {
     if (f.history === 'dated' && (!f.lastDonation || f.lastDonation > new Date().toISOString().slice(0, 10))) {
       e.lastDonation = 'Choose a past donation date.';
     }
+    if (f.availableFrom && !isFutureDay(f.availableFrom)) e.availableFrom = 'Choose a future date or clear the pause.';
   }
   if (!f.consent) e.consent = 'Please confirm to continue.';
   return e;
@@ -62,6 +64,7 @@ export default function Register() {
     cityId: donor?.city_id ? String(donor.city_id) : '',
     area: donor?.area ?? '',
     available: donor?.available ?? true,
+    availableFrom: isFutureDay(donor?.available_from) ? donor.available_from : '',
     history: donor?.never_donated ? 'never' : donor?.last_donation_date ? 'dated' : 'unknown',
     lastDonation: donor?.last_donation_date ?? '',
     consent: Boolean(profile),
@@ -99,6 +102,7 @@ export default function Register() {
       await saveProfile(user.id, { fullName: f.name, phone }, Boolean(profile));
       if (f.donate) {
         await saveDonor(user.id, { bloodGroup: f.blood, cityId: f.cityId, area: f.area, available: f.available,
+          availableFrom: f.availableFrom,
           neverDonated: f.history === 'never' ? true : f.history === 'dated' ? false : null,
           lastDonation: f.history === 'dated' ? f.lastDonation : null });
       }
@@ -168,6 +172,11 @@ export default function Register() {
                 <input id="reg-lastDonation" type="date" value={f.lastDonation} max={new Date().toISOString().slice(0, 10)}
                   onChange={(e) => set('lastDonation', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3" />
               </Field>}
+              <Field id="reg-availableFrom" label="Pause new requests until (optional)" error={errors.availableFrom} hint="Choose when matching may resume. Clear the date to end the pause. Availability must also be on.">
+                <input id="reg-availableFrom" type="date" value={f.availableFrom ?? ''}
+                  onChange={(e) => set('availableFrom', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3"
+                  aria-invalid={Boolean(errors.availableFrom)} aria-describedby={errors.availableFrom ? 'reg-availableFrom-error' : undefined} />
+              </Field>
               <label className="flex items-center justify-between rounded-2xl border border-gray-100 p-4 cursor-pointer">
                 <span>
                   <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
