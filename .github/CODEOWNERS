@@ -7,8 +7,7 @@
 #
 # Other team members review, comment and test on the preview link as usual; their approvals
 # are visible but do not, on their own, allow a merge.
-# Team convention on top: security-sensitive PRs (auth, access rules, migrations, scripts,
-# .github/) need a second approval from another team member as well.
+# Security-sensitive PRs also require one approval from a non-author release owner.
 #
 # Owners must be organization members with write access.
 # Only one rule on purpose: more specific rules would replace this one for their paths
