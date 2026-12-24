@@ -12,6 +12,7 @@ import {
 import { RequestContacts } from './RequestContacts';
 import { ReportRequest } from './ReportRequest';
 import { PushSettings } from './PushSettings';
+import { EmailSettings } from './EmailSettings';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
@@ -118,6 +119,7 @@ export default function Dashboard() {
 
       {donor ? (
         <>
+        <EmailSettings userId={user.id} enabled={donor.notify_email} refreshProfile={refreshProfile} />
         <label className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 cursor-pointer">
           <span>
             <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
