@@ -31,7 +31,7 @@ export function createEmailStore(client) {
   };
 }
 
-export function renderAlertEmail(event) {
+export function renderAlertEmail(event, { unsubscribeToken } = {}) {
   if (!event || !Object.hasOwn(eventTitles, event.type) || !idPattern.test(event.requestId)
     || !groups.has(event.bloodGroup) || !urgencyLevels.has(event.urgency)) {
     throw new Error('Invalid alert event.');
@@ -41,11 +41,14 @@ export function renderAlertEmail(event) {
     return code < 32 || code === 127 ? ' ' : character;
   }).join('').trim().slice(0, 120);
   const subject = `BloodConnect: ${eventTitles[event.type]}`;
-  const text = [eventTitles[event.type], `Blood group: ${event.bloodGroup}`, `Urgency: ${event.urgency}`,
+  const lines = [eventTitles[event.type], `Blood group: ${event.bloodGroup}`, `Urgency: ${event.urgency}`,
     ...(hospital ? [`Hospital: ${hospital}`] : []),
     'Open your BloodConnect dashboard to view the latest information.',
-    'https://blood-connect-65z.pages.dev/dashboard'].join('\n');
-  return { subject, text };
+    'https://blood-connect-65z.pages.dev/dashboard'];
+  if (unsubscribeToken && idPattern.test(unsubscribeToken)) {
+    lines.push(`Unsubscribe from email alerts: https://blood-connect-65z.pages.dev/unsubscribe?token=${unsubscribeToken}`);
+  }
+  return { subject, text: lines.join('\n') };
 }
 
 // No provider is enabled by default. A reservation token prevents concurrent sends.
@@ -54,11 +57,11 @@ export async function deliverAlertEmail({ eventId, store, send }) {
   if (!idPattern.test(eventId) || typeof send !== 'function') throw new Error('Invalid delivery configuration.');
   const reservation = await store.reserve(eventId);
   if (!reservation) return { status: 'skipped' };
-  const { token, address, event } = reservation;
+  const { token, address, event, unsubscribeToken } = reservation;
   if (!token || !address) throw new Error('Invalid delivery reservation.');
   let message;
   try {
-    message = renderAlertEmail(event);
+    message = renderAlertEmail(event, { unsubscribeToken });
   } catch {
     await store.finish(eventId, token, { status: 'failed', reason: 'invalid_event', retryable: false });
     return { status: 'failed' };

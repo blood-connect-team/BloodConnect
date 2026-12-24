@@ -129,7 +129,14 @@ export default function Dashboard() {
 
       {donor ? (
         <>
-        <EmailSettings userId={user.id} enabled={donor.notify_email} refreshProfile={refreshProfile} />
+        <EmailSettings
+          userId={user.id}
+          enabled={donor.notify_email}
+          quietHoursEnabled={donor.quiet_hours_enabled}
+          quietHoursStart={donor.quiet_hours_start}
+          quietHoursEnd={donor.quiet_hours_end}
+          refreshProfile={refreshProfile}
+        />
         <label className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 cursor-pointer">
           <span>
             <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
@@ -147,10 +154,15 @@ export default function Dashboard() {
         <DonationStatus userId={user.id} />
         </>
       ) : (
-        <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">
-          <UserPlus className="text-red-600" aria-hidden="true" />
-          <span className="text-sm text-gray-800"><strong>Become a donor.</strong> Add your blood group and city to see matching requests.</span>
-        </Link>
+        <div className="space-y-3">
+          <Link to="/register" className="flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4">
+            <UserPlus className="text-red-600" aria-hidden="true" />
+            <span className="text-sm text-gray-800"><strong>Become a donor.</strong> Add your blood group and city to see matching requests.</span>
+          </Link>
+          <p className="rounded-2xl border border-gray-100 bg-white p-4 text-xs text-gray-600">
+            Requester-only accounts do not receive email alerts. Your request updates appear in My Requests below.
+          </p>
+        </div>
       )}
 
       {donor && (
