@@ -9,9 +9,9 @@ existing styles reviewed and its applicable shared components reused.
 - [x] Shared logo: replaced inline styles with Tailwind classes
 - [ ] Request form: review shared field and button patterns
 - [ ] Registration: review shared field and button patterns
-- [ ] Login: review shared button patterns
-- [ ] Request details: review shared cards and buttons
-- [ ] Landing: review shared cards and buttons
+- [x] Login: shared form card and submit button
+- [x] Request details: shared cards and buttons
+- [x] Landing: shared cards
 - [ ] Review remaining components and dependencies after each conversion
 
 The unused Input component and framer-motion dependency were removed.
