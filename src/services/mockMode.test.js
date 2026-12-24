@@ -7,6 +7,7 @@ test('mock mode is only enabled in dev builds with explicit VITE_DATA_SOURCE=moc
   assert.equal(isMockModeEnabled({ DEV: true, VITE_DATA_SOURCE: 'mock' }), true);
   assert.equal(isMockModeEnabled({ DEV: true, VITE_DATA_SOURCE: 'supabase' }), false);
   assert.equal(isMockModeEnabled({ DEV: true }), false);
+  assert.equal(isMockModeEnabled({ DEV: true, PROD: true, VITE_DATA_SOURCE: 'mock' }), false);
   assert.equal(isMockModeEnabled({ DEV: false, PROD: true, VITE_DATA_SOURCE: 'mock' }), false);
 });
 

@@ -14,10 +14,12 @@ if (!isSupabaseConfigured && !isMockDataMode && import.meta.env.DEV) {
 }
 
 // A placeholder URL keeps the app rendering (with clear errors) when configuration is missing.
-export const supabase = createClient(url || 'http://localhost:55321', anonKey || 'missing-anon-key', {
+export const supabase = createClient(isMockDataMode ? 'http://localhost:55321' : url || 'http://localhost:55321', isMockDataMode ? 'mock-only' : anonKey || 'missing-anon-key', {
+  // Block any service without a mock adapter, even when a real session exists locally.
+  ...(isMockDataMode && { global: { fetch: async () => { throw new Error('Unavailable in mock mode.'); } } }),
   auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+    persistSession: !isMockDataMode,
+    autoRefreshToken: !isMockDataMode,
+    detectSessionInUrl: !isMockDataMode,
   },
 });

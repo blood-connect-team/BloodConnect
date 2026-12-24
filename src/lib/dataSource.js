@@ -3,7 +3,7 @@
  * Production builds always ignore VITE_DATA_SOURCE=mock so live apps can never silently serve fake data.
  */
 export function isMockModeEnabled(env = import.meta.env) {
-  return Boolean(env?.DEV && env?.VITE_DATA_SOURCE === 'mock');
+  return Boolean(env?.DEV === true && !env.PROD && env.VITE_DATA_SOURCE === 'mock');
 }
 
 export const isMockDataMode = isMockModeEnabled();

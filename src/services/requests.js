@@ -7,6 +7,7 @@ import { isRequestId } from '../utils/requestForm';
 export { BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
 export async function getAcceptedDestination(requestId) {
+  if (isMockDataMode) return [];
   return unwrap(await supabase.rpc('get_accepted_hospital_destination', { p_request_id: requestId }),
     'Could not load hospital directions.');
 }
@@ -34,6 +35,7 @@ export async function getMatchingRequests() {
 }
 
 export async function getMyDonorHistory() {
+  if (isMockDataMode) return [];
   const rows = [];
   const pageSize = 200;
   for (let offset = 0; ; offset += pageSize) {
@@ -179,6 +181,7 @@ export async function confirmDonation(responseId, outcome) {
 
 /** Accepted responses and their confirmation status on the owner's active request (#55). */
 export async function getMyRequestDonationStatus(requestId) {
+  if (isMockDataMode) return [];
   if (!isRequestId(requestId)) return [];
   return unwrap(
     await supabase.rpc('get_my_request_donation_status', { p_request_id: requestId }),
@@ -188,5 +191,6 @@ export async function getMyRequestDonationStatus(requestId) {
 
 /** The signed-in donor's own confirmation outcomes, tied to response_id (#55). */
 export async function getMyDonationConfirmations() {
+  if (isMockDataMode) return [];
   return unwrap(await supabase.rpc('get_my_donation_confirmations'), 'Could not load your donation status.');
 }
