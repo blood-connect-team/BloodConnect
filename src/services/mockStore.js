@@ -268,6 +268,7 @@ export function createMockStore() {
         id,
         requester_id: userId,
         blood_group: form.bloodGroup,
+        blood_component: form.bloodComponent || 'not_sure',
         units_needed: Number(form.units),
         city_id: Number(form.cityId),
         city: SYNTHETIC_CITY.name,

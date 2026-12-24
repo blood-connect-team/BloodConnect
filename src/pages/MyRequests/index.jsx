@@ -4,6 +4,7 @@ import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMyRequests } from '../../services/requests';
 import { Card } from '../../components/common/Card';
+import { formatBloodComponent } from '../../services/request-options';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 
 export default function MyRequests({ embedded = false }) {
@@ -39,7 +40,7 @@ export default function MyRequests({ embedded = false }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-bold text-gray-900">{request.hospital_name}</h3>
-                  <p className="mt-1 text-sm text-gray-600">{request.blood_group} · {request.units_needed} unit{request.units_needed === 1 ? '' : 's'} · {request.cities?.name || 'City unavailable'}</p>
+                  <p className="mt-1 text-sm text-gray-600">{request.blood_group} · {formatBloodComponent(request.blood_component)} · {request.units_needed} unit{request.units_needed === 1 ? '' : 's'} · {request.cities?.name || 'City unavailable'}</p>
                   <p className="mt-1 flex items-center gap-2 text-sm capitalize text-gray-600">{request.status === 'active' &&
                     Math.min(new Date(request.expires_at).getTime(), request.needed_by ? new Date(request.needed_by).getTime() : Infinity) <= now
                     ? 'expired' : request.status} · <UrgencyBadge urgency={request.urgency} /></p>
