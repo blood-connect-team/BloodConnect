@@ -7,6 +7,7 @@ export const Dashboard = lazy(() => import('../../pages/Dashboard'));
 export const EmergencyRequest = lazy(() => import('../../pages/EmergencyRequest'));
 export const MyRequests = lazy(() => import('../../pages/MyRequests'));
 export const RequestDetail = lazy(() => import('../../pages/RequestDetail'));
+export const Inbox = lazy(() => import('../../pages/Inbox'));
 export const Policy = lazy(() => import('../../pages/Policy'));
 
 export function Page({ children }) {
