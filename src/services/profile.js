@@ -12,7 +12,7 @@ export async function getMyDonor(userId) {
   return unwrap(
     await supabase
       .from('donors')
-      .select('profile_id, blood_group, city_id, area, available, available_from, cities(name)')
+      .select('profile_id, blood_group, city_id, area, available, available_from, notify_email, never_donated, last_donation_date, cities(name)')
       .eq('profile_id', userId)
       .maybeSingle(),
     'Could not load your donor details.',
@@ -32,12 +32,13 @@ export async function saveProfile(userId, { fullName, phone }, exists) {
   return unwrap(await query.select('id, full_name, phone, role').single(), 'Could not save your profile.');
 }
 
-export async function saveDonor(userId, { bloodGroup, cityId, area, available }) {
+export async function saveDonor(userId, { bloodGroup, cityId, area, available, availableFrom, neverDonated, lastDonation }) {
   return unwrap(
     await supabase
       .from('donors')
       .upsert(
-        { profile_id: userId, blood_group: bloodGroup, city_id: Number(cityId), area: area?.trim() || null, available },
+        { profile_id: userId, blood_group: bloodGroup, city_id: Number(cityId), area: area?.trim() || null, available,
+          available_from: availableFrom || null, never_donated: neverDonated ?? null, last_donation_date: lastDonation || null },
         { onConflict: 'profile_id' },
       )
       .select('profile_id, blood_group, city_id, area, available')
@@ -51,4 +52,20 @@ export async function setAvailability(userId, available) {
     await supabase.from('donors').update({ available }).eq('profile_id', userId).select('available').single(),
     'Could not update your availability.',
   );
+}
+
+export async function setEmailPreference(userId, enabled) {
+  return unwrap(await supabase.from('donors').update({ notify_email: enabled })
+    .eq('profile_id', userId).select('notify_email').single(), 'Could not update email preferences.');
+}
+
+export async function getMyDonorAreaPin() {
+  const rows = unwrap(await supabase.rpc('get_my_donor_area_pin'), 'Could not load your area pin.');
+  return rows?.[0] ?? null;
+}
+
+export async function saveMyDonorAreaPin(latitude, longitude, confirmed) {
+  return unwrap(await supabase.rpc('set_my_donor_area_pin', {
+    p_lat: latitude, p_lng: longitude, p_confirmed: confirmed,
+  }), 'Could not save your area pin.');
 }

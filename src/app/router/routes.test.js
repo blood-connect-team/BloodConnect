@@ -21,13 +21,13 @@ after(async () => {
   await server?.close();
 });
 
-for (const path of ['/notifications', '/confirmation', '/admin']) {
+for (const path of ['/notifications', '/confirmation']) {
   test(`retired sample page ${path} resolves to the friendly 404`, () => {
     assert.equal(matchRoutes(routes, path).at(-1).route.element.type.name, 'NotFound');
   });
 }
 
-for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
+for (const path of ['/', '/login', '/privacy', '/terms', '/register', '/request', '/dashboard', '/dashboard/history', '/dashboard/requests', '/dashboard/requests/00000000-0000-4000-b025-000000000001']) {
   test(`working route ${path} still resolves`, () => {
     assert.ok(matchRoutes(routes, path)?.at(-1).route.element);
   });
@@ -41,8 +41,21 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(registration.at(-2).route.element.props.requireProfile, false);
   assert.equal(request.at(-2).route.element.type.name, 'ProtectedRoute');
   assert.equal(dashboard[0].route.element.type.name, 'ProtectedRoute');
+  assert.equal(matchRoutes(routes, '/dashboard/history')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests')[0].route.element.type.name, 'ProtectedRoute');
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
+});
+
+test('admin route requires both authentication and the app role guard', () => {
+  const matched = matchRoutes(routes, '/admin');
+  assert.ok(matched.some(({ route }) => route.element?.type.name === 'ProtectedRoute'));
+  assert.ok(matched.some(({ route }) => route.element?.type.name === 'AdminRoute'));
+});
+
+test('urgency badge renders known values and hides unknown values', async () => {
+  const { UrgencyBadge } = await server.ssrLoadModule('/src/components/common/UrgencyBadge.jsx');
+  assert.match(renderToStaticMarkup(createElement(UrgencyBadge, { urgency: 'critical' })), /critical/);
+  assert.equal(renderToStaticMarkup(createElement(UrgencyBadge, { urgency: 'unknown' })), '');
 });
 
 function renderRouter(router, auth = { user: null, profile: null, donor: null, loading: false }) {
@@ -64,6 +77,33 @@ function renderRouterReady(router, auth) {
     );
   });
 }
+
+test('donor profile shows the saved pause date and self-reported history', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/register'] });
+  try {
+    const html = await renderRouterReady(router, {
+      user: { id: 'test-donor' },
+      profile: { full_name: 'Test Donor', phone: '+923000000000' },
+      donor: { profile_id: 'test-donor', blood_group: 'O+', available: true, available_from: '2099-01-01',
+        never_donated: false, last_donation_date: '2020-01-01' },
+      loading: false,
+    });
+    assert.match(html, /Pause new requests until/);
+    assert.match(html, /value="2099-01-01"/);
+    assert.match(html, /value="2020-01-01"/);
+  } finally { router.dispose(); }
+});
+
+test('privacy draft explains push choice and keeps unfinished features clear', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/privacy'] });
+  try {
+    const html = await renderRouterReady(router, { user: null, profile: null, donor: null, loading: false });
+    assert.match(html, /Draft · Pending review/);
+    assert.match(html, /disable push in the app/);
+    assert.match(html, /Automatic WhatsApp alerts are planned/);
+    assert.match(html, /public privacy contact will be added/);
+  } finally { router.dispose(); }
+});
 
 test('requester without a donor profile reaches the request form with no urgency preselected', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/request'] });

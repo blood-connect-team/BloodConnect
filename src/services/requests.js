@@ -4,13 +4,41 @@ import { isRequestId } from '../utils/requestForm';
 
 export { BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
+export async function getAcceptedDestination(requestId) {
+  return unwrap(await supabase.rpc('get_accepted_hospital_destination', { p_request_id: requestId }),
+    'Could not load hospital directions.');
+}
+
 export async function listCities() {
   return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
 }
 
 /** Requests that match the logged-in donor (privacy-preserving database function). */
 export async function getMatchingRequests() {
-  return unwrap(await supabase.rpc('get_active_requests_for_me'), 'Could not load requests.');
+  const pageSize = 200;
+  const requests = new Map();
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap(
+      await supabase.rpc('get_active_requests_for_me')
+        .order('urgency').order('created_at', { ascending: false }).order('id')
+        .range(offset, offset + pageSize - 1),
+      'Could not load requests.',
+    ) ?? [];
+    for (const request of page) requests.set(request.id, request);
+    if (page.length < pageSize) return [...requests.values()];
+  }
+}
+
+export async function getMyDonorHistory() {
+  const rows = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap(await supabase.rpc('get_my_donor_history')
+      .order('responded_at', { ascending: false }).order('response_id')
+      .range(offset, offset + pageSize - 1), 'Could not load your response history.') ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
 }
 
 export async function getMyRequests(userId) {
@@ -28,15 +56,33 @@ export async function getMyRequest(userId, requestId) {
   if (!isRequestId(requestId)) return null;
   return unwrap(
     await supabase.from('blood_requests')
-      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, created_at, notes, patient_reference, contact_phone, cities(name)')
+      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, extension_used, created_at, notes, patient_reference, contact_phone, cities(name)')
       .eq('requester_id', userId).eq('id', requestId).maybeSingle(),
     'Could not load your request.',
   );
 }
 
-export async function createRequest(userId, form, idempotencyKey) {
+export async function extendRequest(requestId, hours) {
+  return unwrap(await supabase.rpc('extend_my_blood_request', { p_request_id: requestId, p_hours: hours }),
+    'Could not extend the request.');
+}
+
+/** Check only the caller's recent active requests before creating another. */
+export async function findSimilarRequest(userId, bloodGroup, cityId, now = new Date()) {
+  const since = new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString();
+  const time = now.toISOString();
   return unwrap(
-    await supabase
+    await supabase.from('blood_requests').select('id, blood_group, idempotency_key')
+      .eq('requester_id', userId).eq('blood_group', bloodGroup).eq('city_id', Number(cityId))
+      .eq('status', 'active').gte('created_at', since).gt('expires_at', time)
+      .or(`needed_by.is.null,needed_by.gt.${time}`)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    'Could not check for similar requests.',
+  );
+}
+
+export async function createRequest(userId, form, idempotencyKey) {
+  const response = await supabase
       .from('blood_requests')
       .insert({
         requester_id: userId,
@@ -56,9 +102,16 @@ export async function createRequest(userId, form, idempotencyKey) {
         idempotency_key: idempotencyKey,
       })
       .select('id, expires_at')
-      .single(),
-    'Could not create the request.',
-  );
+      .single();
+  if (response.error?.code === '23505') {
+    const existing = unwrap(
+      await supabase.from('blood_requests').select('id, expires_at')
+        .eq('requester_id', userId).eq('idempotency_key', idempotencyKey).maybeSingle(),
+      'Could not recover the original request.',
+    );
+    if (existing) return existing;
+  }
+  return unwrap(response, 'Could not create the request.');
 }
 
 export async function countMatchingDonors(requestId) {
@@ -69,6 +122,18 @@ export async function cancelRequest(requestId) {
   return unwrap(
     await supabase.from('blood_requests').update({ status: 'cancelled' }).eq('id', requestId).select('id, status').single(),
     'Could not cancel the request.',
+  );
+}
+
+/** Mark an active request fulfilled after the owner confirms with the hospital. */
+export async function fulfillRequest(userId, requestId) {
+  const now = new Date().toISOString();
+  return unwrap(
+    await supabase.from('blood_requests').update({ status: 'fulfilled' })
+      .eq('id', requestId).eq('requester_id', userId).eq('status', 'active')
+      .gt('expires_at', now).or(`needed_by.is.null,needed_by.gt.${now}`)
+      .select('id, status').single(),
+    'Could not mark the request fulfilled.',
   );
 }
 

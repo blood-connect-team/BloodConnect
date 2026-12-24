@@ -16,8 +16,8 @@ async function queryCalls(action, data = []) {
   const calls = [];
   const original = supabase.from;
   const query = {};
-  for (const method of ['select', 'eq', 'insert', 'update']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
-  for (const method of ['order', 'single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
+  for (const method of ['select', 'eq', 'insert', 'update', 'gt', 'gte', 'or', 'order', 'limit']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
+  for (const method of ['single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
   supabase.from = (table) => { calls.push(['from', table]); return query; };
   try { return { calls, result: await action() }; }
   finally { supabase.from = original; }
@@ -25,6 +25,99 @@ async function queryCalls(action, data = []) {
 
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
+
+test('reports store only the chosen private reason and bounded details', async () => {
+  const { reportRequest } = await server.ssrLoadModule('/src/services/reports.js');
+  const original = supabase.from;
+  const calls = [];
+  supabase.from = (table) => ({ async insert(data) { calls.push([table, data]); return { data: null, error: null }; } });
+  try {
+    await assert.rejects(reportRequest(owner, requestId, '', ''), /Choose a reason/);
+    await assert.rejects(reportRequest(owner, requestId, 'other', 'x'.repeat(501)), /500/);
+    await reportRequest(owner, requestId, 'asked_for_money', '  Synthetic concern  ');
+    assert.deepEqual(calls, [['reports', { reporter_id: owner, request_id: requestId, reason: 'asked_for_money', details: 'Synthetic concern' }]]);
+  } finally { supabase.from = original; }
+});
+
+test('matching requests load every page with a stable order', async () => {
+  const original = supabase.rpc;
+  const ranges = [];
+  const ordering = [];
+  supabase.rpc = (name) => {
+    assert.equal(name, 'get_active_requests_for_me');
+    const query = {
+      order(...args) { ordering.push(args); return query; },
+      async range(start, end) {
+        ranges.push([start, end]);
+        return { data: Array.from({ length: start === 0 ? 200 : 5 }, (_, index) => ({ id: start + index })), error: null };
+      },
+    };
+    return query;
+  };
+  try {
+    assert.equal((await services.getMatchingRequests()).length, 205);
+    assert.deepEqual(ranges, [[0, 199], [200, 399]]);
+    assert.deepEqual(ordering.slice(0, 3), [['urgency'], ['created_at', { ascending: false }], ['id']]);
+  } finally { supabase.rpc = original; }
+});
+
+test('donor history uses the private RPC and loads all pages', async () => {
+  const original = supabase.rpc;
+  const ranges = [];
+  supabase.rpc = (name) => {
+    assert.equal(name, 'get_my_donor_history');
+    const query = { order() { return query; }, async range(start, end) {
+      ranges.push([start, end]);
+      return { data: Array.from({ length: start === 0 ? 200 : 1 }, (_, index) => ({ response_id: start + index })), error: null };
+    } };
+    return query;
+  };
+  try {
+    assert.equal((await services.getMyDonorHistory()).length, 201);
+    assert.deepEqual(ranges, [[0, 199], [200, 399]]);
+  } finally { supabase.rpc = original; }
+});
+
+test('similar request check is owner, group, city and effective-time scoped', async () => {
+  const now = new Date('2026-12-24T12:00:00Z');
+  const { calls } = await queryCalls(() => services.findSimilarRequest(owner, 'O+', '1', now), null);
+  for (const filter of [['requester_id', owner], ['blood_group', 'O+'], ['city_id', 1], ['status', 'active']]) {
+    assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === filter[0] && call[2] === filter[1]));
+  }
+  assert.ok(calls.some((call) => call[0] === 'gte' && call[2] === '2026-12-24T00:00:00.000Z'));
+  assert.ok(calls.some((call) => call[0] === 'gt' && call[1] === 'expires_at'));
+  assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes('needed_by.is.null')));
+});
+
+test('retry after a unique conflict returns only the original owner request', async () => {
+  const original = supabase.from;
+  const filters = [];
+  let attempts = 0;
+  const query = {
+    insert() { return query; }, select() { return query; },
+    eq(...args) { filters.push(args); return query; },
+    async single() { return { data: null, error: { code: '23505', message: 'Duplicate key' } }; },
+    async maybeSingle() { return { data: { id: requestId }, error: null }; },
+  };
+  supabase.from = () => { attempts++; return query; };
+  try {
+    const result = await services.createRequest(owner, {
+      hospital: 'Test Hospital', bloodGroup: 'O+', urgency: 'normal', cityId: '1', units: '1', contactPhone: '+923000000000',
+    }, requestId);
+    assert.equal(result.id, requestId);
+    assert.equal(attempts, 2);
+    assert.deepEqual(filters, [['requester_id', owner], ['idempotency_key', requestId]]);
+  } finally { supabase.from = original; }
+});
+
+test('fulfilment is scoped to an active, unexpired request owned by the caller', async () => {
+  const { calls } = await queryCalls(() => services.fulfillRequest(owner, requestId));
+  assert.deepEqual(calls.find((call) => call[0] === 'update'), ['update', { status: 'fulfilled' }]);
+  assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'requester_id' && call[2] === owner));
+  assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'status' && call[2] === 'active'));
+  assert.ok(calls.some((call) => call[0] === 'gt' && call[1] === 'expires_at'));
+  assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes('needed_by.is.null')));
+});
 
 test('withdraw and re-accept update the existing donor/request row', async () => {
   for (const status of ['withdrawn', 'accepted']) {
