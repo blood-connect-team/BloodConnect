@@ -16,7 +16,7 @@ async function queryCalls(action, data = []) {
   const calls = [];
   const original = supabase.from;
   const query = {};
-  for (const method of ['select', 'eq', 'insert', 'update']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
+  for (const method of ['select', 'eq', 'insert', 'update', 'gt', 'or']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
   for (const method of ['order', 'single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
   supabase.from = (table) => { calls.push(['from', table]); return query; };
   try { return { calls, result: await action() }; }
@@ -25,6 +25,15 @@ async function queryCalls(action, data = []) {
 
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
+
+test('fulfilment is scoped to an active, unexpired request owned by the caller', async () => {
+  const { calls } = await queryCalls(() => services.fulfillRequest(owner, requestId));
+  assert.deepEqual(calls.find((call) => call[0] === 'update'), ['update', { status: 'fulfilled' }]);
+  assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'requester_id' && call[2] === owner));
+  assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'status' && call[2] === 'active'));
+  assert.ok(calls.some((call) => call[0] === 'gt' && call[1] === 'expires_at'));
+  assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes('needed_by.is.null')));
+});
 
 test('withdraw and re-accept update the existing donor/request row', async () => {
   for (const status of ['withdrawn', 'accepted']) {

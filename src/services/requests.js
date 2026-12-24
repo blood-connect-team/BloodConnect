@@ -72,6 +72,18 @@ export async function cancelRequest(requestId) {
   );
 }
 
+/** Mark an active request fulfilled after the owner confirms with the hospital. */
+export async function fulfillRequest(userId, requestId) {
+  const now = new Date().toISOString();
+  return unwrap(
+    await supabase.from('blood_requests').update({ status: 'fulfilled' })
+      .eq('id', requestId).eq('requester_id', userId).eq('status', 'active')
+      .gt('expires_at', now).or(`needed_by.is.null,needed_by.gt.${now}`)
+      .select('id, status').single(),
+    'Could not mark the request fulfilled.',
+  );
+}
+
 /**
  * Donor accepts or withdraws from a request. The first answer inserts a row; later changes
  * update its status (one row per donor per request).
