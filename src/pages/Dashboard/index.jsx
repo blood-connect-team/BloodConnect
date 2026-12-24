@@ -43,6 +43,7 @@ export default function Dashboard() {
   const [busyId, setBusyId] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const [contactVersion, setContactVersion] = useState(0);
+  const [pausePrompt, setPausePrompt] = useState(false);
 
   const hasDonor = Boolean(donor);
   const fetchAll = useCallback(
@@ -67,6 +68,7 @@ export default function Dashboard() {
     setBusyId(req.id);
     try {
       await setMyResponse(user.id, req.id, status, Boolean(req.my_response));
+      setPausePrompt(status === 'accepted');
       setContactVersion((version) => version + 1);
       toast.success(status === 'accepted' ? 'Thank you! The requester can now see your contact.' : 'You have withdrawn.');
       load();
@@ -116,6 +118,11 @@ export default function Dashboard() {
       </div>
 
       <PushSettings />
+      {pausePrompt && <div role="status" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-gray-700">
+        <p>You can pause new requests if you need a break. Your existing acceptance will remain active.</p>
+        <Link to="/register#reg-availableFrom" className="mt-2 inline-block font-bold text-red-700 underline">Choose a pause date</Link>
+        <button type="button" onClick={() => setPausePrompt(false)} className="ml-4 font-bold text-gray-600">Dismiss</button>
+      </div>}
       {error && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
       {donor ? (
