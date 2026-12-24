@@ -104,7 +104,7 @@ Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`. Use `fix(securi
 - Any teammate can (and should) review, comment and test on the preview link. Their approvals show on the PR but do not merge it on their own.
 - **Release owners' own PRs:** Ammar and Arham (organization owners) may merge their own PR without a review once `ci` and `gitleaks` are green. They use **Merge without waiting for requirements** (this bypasses only the review rule; failing checks still block). A review from the other release owner is still encouraged for anything risky.
 - Reviewers aim to respond within **2 days**. If there is no response in 3 days, ask someone else in the weekly update.
-- **Security-sensitive PRs need 2 approvals (team convention): a release owner plus one more teammate.** This covers auth, access rules/RLS, migrations, `scripts/`, `.github/`, and anything labelled `security-review`.
+- **Security-sensitive PRs need one approval from a release owner who is not the PR author.** This covers auth, access rules/RLS, migrations, `scripts/`, `.github/`, and anything labelled `security-review`.
 
 **Reviewers check:**
 - **Correctness:** every acceptance criterion is met.
@@ -129,7 +129,7 @@ All conversations must be resolved before merging.
 ## 8. Merge and release
 
 A PR merges **automatically** once all of these are true:
-- it is approved by a **release owner** (Ammar or Arham), and for security-sensitive PRs also by one more teammate;
+- one **release owner** (Ammar or Arham) other than the PR author has approved it, including for security-sensitive PRs;
 - `ci` and `gitleaks` are green;
 - every conversation is resolved.
 

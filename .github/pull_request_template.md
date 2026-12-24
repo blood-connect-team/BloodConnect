@@ -39,7 +39,7 @@ Closes #<!-- issue number; one issue per PR (or list each issue of an agreed bun
 - [ ] No new `console.log` of personal data (names, phones, emails)
 - [ ] No privileged/server-only key used in frontend code or in `VITE_*` variables
 - [ ] Data returned to the browser is the minimum needed
-- [ ] If auth, access rules, scripts or `.github/` changed: `security-review` label added (needs 2 approvals incl. a code owner)
+- [ ] If auth, access rules, migrations, scripts or `.github/` changed: `security-review` label added (one non-author code owner approval required)
 
 ## Database migration checklist
 - [ ] No database change in this PR
