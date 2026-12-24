@@ -131,13 +131,14 @@ test('detail query requires both request ID and current owner', async () => {
 
 test('create persists explicit Normal, optional deadline/address/private fields and confirmed coordinates', async () => {
   const form = {
-    hospital: ' Test Hospital ', patientReference: ' Private label ', bloodGroup: 'O+', urgency: 'normal', cityId: '1', units: '1',
+    hospital: ' Test Hospital ', patientReference: ' Private label ', bloodGroup: 'O+', bloodComponent: 'platelets', urgency: 'normal', cityId: '1', units: '1',
     contactPhone: '+923000000000', notes: ' Test directions ', address: ' Test campus ', neededBy: '2027-01-01T12:00:00Z',
     latitude: '24', longitude: '67', pinConfirmed: true,
   };
   const { calls } = await queryCalls(() => services.createRequest(owner, form, requestId), { id: requestId });
   const payload = calls.find((call) => call[0] === 'insert')[1];
   assert.equal(payload.requester_id, owner);
+  assert.equal(payload.blood_component, 'platelets');
   assert.equal(payload.urgency, 'normal');
   assert.equal(payload.units_needed, 1);
   assert.equal(payload.hospital_address, 'Test campus');

@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
 import { isRequestId } from '../utils/requestForm';
 
-export { BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
+export { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
 export async function listCities() {
   return unwrap(await supabase.from('cities').select('id, name, province').eq('is_active', true).order('name'), 'Could not load cities.');
@@ -28,7 +28,7 @@ export async function getMyRequests(userId) {
   return unwrap(
     await supabase
       .from('blood_requests')
-      .select('id, blood_group, units_needed, hospital_name, urgency, status, needed_by, expires_at, created_at, cities(name)')
+      .select('id, blood_group, blood_component, units_needed, hospital_name, urgency, status, needed_by, expires_at, created_at, cities(name)')
       .eq('requester_id', userId)
       .order('created_at', { ascending: false }),
     'Could not load your requests.',
@@ -39,7 +39,7 @@ export async function getMyRequest(userId, requestId) {
   if (!isRequestId(requestId)) return null;
   return unwrap(
     await supabase.from('blood_requests')
-      .select('id, blood_group, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, created_at, notes, patient_reference, contact_phone, cities(name)')
+      .select('id, blood_group, blood_component, units_needed, hospital_name, hospital_address, hospital_latitude, hospital_longitude, hospital_pin_confirmed, urgency, status, needed_by, expires_at, created_at, notes, patient_reference, contact_phone, cities(name)')
       .eq('requester_id', userId).eq('id', requestId).maybeSingle(),
     'Could not load your request.',
   );
@@ -67,6 +67,7 @@ export async function createRequest(userId, form, idempotencyKey) {
         hospital_name: form.hospital.trim(),
         patient_reference: form.patientReference?.trim() || null,
         blood_group: form.bloodGroup,
+        blood_component: form.bloodComponent || 'not_sure',
         urgency: form.urgency,
         city_id: Number(form.cityId),
         units_needed: Number(form.units),
