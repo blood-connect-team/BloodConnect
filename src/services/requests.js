@@ -24,6 +24,18 @@ export async function getMatchingRequests() {
   }
 }
 
+export async function getMyDonorHistory() {
+  const rows = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap(await supabase.rpc('get_my_donor_history')
+      .order('responded_at', { ascending: false }).order('response_id')
+      .range(offset, offset + pageSize - 1), 'Could not load your response history.') ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+}
+
 export async function getMyRequests(userId) {
   return unwrap(
     await supabase
