@@ -12,7 +12,7 @@ export async function getMyDonor(userId) {
   return unwrap(
     await supabase
       .from('donors')
-      .select('profile_id, blood_group, city_id, area, available, available_from, notify_email, never_donated, last_donation_date, cities(name)')
+      .select('profile_id, blood_group, city_id, area, available, available_from, notify_email, quiet_hours_enabled, quiet_hours_start, quiet_hours_end, never_donated, last_donation_date, cities(name)')
       .eq('profile_id', userId)
       .maybeSingle(),
     'Could not load your donor details.',
@@ -57,6 +57,29 @@ export async function setAvailability(userId, available) {
 export async function setEmailPreference(userId, enabled) {
   return unwrap(await supabase.from('donors').update({ notify_email: enabled })
     .eq('profile_id', userId).select('notify_email').single(), 'Could not update email preferences.');
+}
+
+export async function setQuietHours(userId, { enabled, start, end }) {
+  return unwrap(
+    await supabase
+      .from('donors')
+      .update({
+        quiet_hours_enabled: Boolean(enabled),
+        quiet_hours_start: start,
+        quiet_hours_end: end,
+      })
+      .eq('profile_id', userId)
+      .select('quiet_hours_enabled, quiet_hours_start, quiet_hours_end')
+      .single(),
+    'Could not update quiet hours.',
+  );
+}
+
+export async function unsubscribeFromEmailAlerts(token) {
+  return unwrap(
+    await supabase.rpc('unsubscribe_from_email_alerts', { p_token: token }),
+    'Could not process your unsubscribe request.',
+  );
 }
 
 export async function getMyDonorAreaPin() {

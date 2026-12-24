@@ -210,3 +210,13 @@ test('admin moderation route blocks normal users and renders for admins', async 
     adminRouter.dispose();
   }
 });
+
+test('unsubscribe route works without login and rejects tampered tokens', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/unsubscribe?token=tampered'] });
+  try {
+    const html = await renderRouterReady(router, { user: null, profile: null, donor: null, loading: false });
+    assert.match(html, /Invalid unsubscribe link/);
+  } finally {
+    router.dispose();
+  }
+});
