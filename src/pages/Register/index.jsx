@@ -49,12 +49,12 @@ export default function Register() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const { user, profile, donor, refreshProfile } = useAuth();
+  const { user, profile, donor, refreshProfile, readRegisterDraft, writeRegisterDraft, clearRegisterDraft } = useAuth();
 
   const [cities, setCities] = useState([]);
   const [citiesError, setCitiesError] = useState(null);
   const [citiesLoading, setCitiesLoading] = useState(true);
-  const [f, setF] = useState({
+  const [f, setF] = useState(() => readRegisterDraft?.() ?? ({
     name: profile?.full_name ?? '',
     phone: profile?.phone ?? '',
     donate: donor ? true : !profile,
@@ -65,7 +65,7 @@ export default function Register() {
     history: donor?.never_donated ? 'never' : donor?.last_donation_date ? 'dated' : 'unknown',
     lastDonation: donor?.last_donation_date ?? '',
     consent: Boolean(profile),
-  });
+  }));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -79,7 +79,11 @@ export default function Register() {
     listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
   };
 
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const set = (k, v) => {
+    const updated = { ...f, [k]: v };
+    writeRegisterDraft?.(updated);
+    setF(updated);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -99,6 +103,7 @@ export default function Register() {
           lastDonation: f.history === 'dated' ? f.lastDonation : null });
       }
       await refreshProfile();
+      clearRegisterDraft?.();
       toast.success(profile ? 'Profile updated.' : 'Welcome to Blood Connect!');
       navigate(next, { replace: true });
     } catch (error) {
