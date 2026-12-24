@@ -3,7 +3,7 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Policy } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Policy, Unsubscribe } from './lazyPages';
 
 // Pages
 import Landing from '../../pages/Landing';
@@ -20,6 +20,7 @@ export const routes = [
       { path: 'login', element: <Page><Login /></Page> },
       { path: 'privacy', element: <Page><Policy type="privacy" /></Page> },
       { path: 'terms', element: <Page><Policy type="terms" /></Page> },
+      { path: 'unsubscribe', element: <Page><Unsubscribe /></Page> },
       {
         // Logged in, profile not required yet: this is where the profile is completed.
         element: <ProtectedRoute requireProfile={false} />,
