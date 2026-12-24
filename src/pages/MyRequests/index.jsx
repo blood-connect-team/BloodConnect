@@ -4,6 +4,7 @@ import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMyRequests } from '../../services/requests';
 import { Card } from '../../components/common/Card';
+import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 
 export default function MyRequests({ embedded = false }) {
   const { user } = useAuth();
@@ -34,7 +35,7 @@ export default function MyRequests({ embedded = false }) {
                 <div>
                   <h3 className="font-bold text-gray-900">{request.hospital_name}</h3>
                   <p className="mt-1 text-sm text-gray-600">{request.blood_group} · {request.units_needed} unit{request.units_needed === 1 ? '' : 's'} · {request.cities?.name || 'City unavailable'}</p>
-                  <p className="mt-1 text-sm capitalize text-gray-600">{request.status} · {request.urgency}</p>
+                  <p className="mt-1 flex items-center gap-2 text-sm capitalize text-gray-600">{request.status} · <UrgencyBadge urgency={request.urgency} /></p>
                 </div>
                 <Link to={`/dashboard/requests/${request.id}`} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50">View request</Link>
               </div>
