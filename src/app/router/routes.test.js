@@ -65,6 +65,22 @@ function renderRouterReady(router, auth) {
   });
 }
 
+test('donor profile shows the saved pause date and self-reported history', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/register'] });
+  try {
+    const html = await renderRouterReady(router, {
+      user: { id: 'test-donor' },
+      profile: { full_name: 'Test Donor', phone: '+923000000000' },
+      donor: { profile_id: 'test-donor', blood_group: 'O+', available: true, available_from: '2099-01-01',
+        never_donated: false, last_donation_date: '2020-01-01' },
+      loading: false,
+    });
+    assert.match(html, /Pause new requests until/);
+    assert.match(html, /value="2099-01-01"/);
+    assert.match(html, /value="2020-01-01"/);
+  } finally { router.dispose(); }
+});
+
 test('requester without a donor profile reaches the request form with no urgency preselected', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/request'] });
   try {
