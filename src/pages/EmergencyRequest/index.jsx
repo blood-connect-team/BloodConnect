@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertCircle, Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
+import { Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
+import { Field } from '../../components/forms/Field';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
@@ -11,20 +12,6 @@ import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
-
-function Field({ id, label, icon: Icon, error, hint, children }) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
-      <div className="relative">
-        {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
-        {children}
-      </div>
-      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
-    </div>
-  );
-}
 
 export default function EmergencyRequest() {
   const { user, profile, donor } = useAuth();
