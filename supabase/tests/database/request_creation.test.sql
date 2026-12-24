@@ -30,11 +30,13 @@ select is((select expires_at from public.blood_requests where id = '00000000-000
 select is((select patient_reference from public.blood_requests where id = '00000000-0000-4000-b025-000000000001'), 'Private test label', 'owner can read private reference');
 select is((select contact_phone::text from public.blood_requests where id = '00000000-0000-4000-b025-000000000001'), '+923000000000', 'owner can read own contact');
 select is((select hospital_address from public.blood_requests where id = '00000000-0000-4000-b025-000000000001'), 'Test campus, Karachi', 'address persists');
+select is((select notes from public.blood_requests where id = '00000000-0000-4000-b025-000000000001'), repeat('a', 500), '500-character donor notes persist');
 select ok((select hospital_pin_confirmed and hospital_latitude = 24 and hospital_longitude = 67 from public.blood_requests where id = '00000000-0000-4000-b025-000000000001'), 'confirmed hospital pin persists');
 select lives_ok($$insert into public.blood_requests (id, requester_id, hospital_name, city_id, blood_group, urgency, contact_phone)
  values ('00000000-0000-4000-b025-000000000002', auth.uid(), 'Test Hospital', current_setting('test.city')::smallint, 'O+', 'high', '+923000000000')$$, 'optional fields may all be omitted');
 select is((select expires_at from public.blood_requests where id = '00000000-0000-4000-b025-000000000002'), now() + interval '48 hours', 'default lifetime is 48 hours');
 select is((select units_needed::int from public.blood_requests where id = '00000000-0000-4000-b025-000000000002'), 1, 'units default to one');
+select ok((select notes is null or notes = '' from public.blood_requests where id = '00000000-0000-4000-b025-000000000002'), 'donor notes may be omitted');
 select is((select count(*)::int from public.blood_requests), 2, 'owner finds their own requests');
 
 select throws_ok($$insert into public.blood_requests (requester_id, hospital_name, city_id, blood_group, contact_phone) values (auth.uid(), 'Test Hospital', current_setting('test.city')::smallint, 'O+', '+923000000000')$$, '23514', null, 'omitted urgency is rejected');
