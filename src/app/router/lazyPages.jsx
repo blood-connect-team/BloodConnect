@@ -12,6 +12,7 @@ export const Inbox = lazy(() => import('../../pages/Inbox'));
 export const DonorHistory = lazy(() => import('../../pages/DonorHistory'));
 
 export const Policy = lazy(() => import('../../pages/Policy'));
+export const Unsubscribe = lazy(() => import('../../pages/Unsubscribe'));
 
 export function Page({ children }) {
   return <Suspense fallback={<div role="status" aria-label="Loading page"><Loader /></div>}>{children}</Suspense>;
