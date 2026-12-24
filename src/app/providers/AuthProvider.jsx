@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { isMockDataMode } from '../../lib/dataSource';
+import { mockStore } from '../../services/mockStore';
 import { getMyDonor, getMyProfile } from '../../services/profile';
 import { AuthContext } from './auth-context';
 import { createAuthDraft } from '../../utils/authDraft';
@@ -36,7 +38,23 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
+    const { data: listener } = isMockDataMode
+      ? mockStore.subscribeAuth((event, next) => {
+          if (!active) return;
+          const sameUser = drafts.current.transition(next?.user?.id ?? null);
+          setSession(next);
+          if (sameUser && event !== 'INITIAL_SESSION') return;
+          const current = ++generation.current;
+          setLoading(true);
+          setProfile(null);
+          setDonor(null);
+          setProfileError(null);
+          setTimeout(() => {
+            if (!active || current !== generation.current) return;
+            loadProfile(next?.user ?? null).finally(() => { if (active && generation.current === current + 1) setLoading(false); });
+          }, 0);
+        })
+      : supabase.auth.onAuthStateChange((event, next) => {
       if (!active) return;
       const sameUser = drafts.current.transition(next?.user?.id ?? null);
       setSession(next);
