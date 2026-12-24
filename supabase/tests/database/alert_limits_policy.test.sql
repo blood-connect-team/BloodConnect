@@ -6,11 +6,13 @@ select set_config('test.city', (select id::text from public.cities where name = 
 insert into auth.users (id, email, email_confirmed_at, aud, role) values
  ('00000000-0000-4000-a057-000000000001', 'cap-donor1@example.test', now(), 'authenticated', 'authenticated'),
  ('00000000-0000-4000-a057-000000000002', 'cap-donor2@example.test', now(), 'authenticated', 'authenticated'),
+ ('00000000-0000-4000-a057-000000000004', 'cap-other@example.test', now(), 'authenticated', 'authenticated'),
  ('00000000-0000-4000-a057-000000000003', 'cap-owner@example.test', now(), 'authenticated', 'authenticated');
 
 insert into public.profiles (id, full_name) values
  ('00000000-0000-4000-a057-000000000001', 'Cap Donor 1'),
  ('00000000-0000-4000-a057-000000000002', 'Cap Donor 2'),
+ ('00000000-0000-4000-a057-000000000004', 'Cap Other Owner'),
  ('00000000-0000-4000-a057-000000000003', 'Cap Owner');
 
 insert into public.donors (profile_id, blood_group, city_id, never_donated, last_donation_date) values
@@ -20,7 +22,8 @@ insert into public.donors (profile_id, blood_group, city_id, never_donated, last
 insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, urgency, contact_phone,
   units_needed, hospital_latitude, hospital_longitude, hospital_pin_confirmed)
 select ('00000000-0000-4000-b057-' || lpad(i::text, 12, '0'))::uuid,
-  '00000000-0000-4000-a057-000000000003', 'O+', current_setting('test.city')::smallint,
+  case when i <= 3 then '00000000-0000-4000-a057-000000000003'::uuid
+    else '00000000-0000-4000-a057-000000000004'::uuid end, 'O+', current_setting('test.city')::smallint,
   'Synthetic Hospital', 'normal', '+923000000000', 1, 24, 67, true
 from generate_series(1, 5) i;
 
