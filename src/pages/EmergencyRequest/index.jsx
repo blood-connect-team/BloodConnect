@@ -9,6 +9,8 @@ import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
 import { RequestResult } from './RequestResult';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
+import { Button } from '../../components/common/Button';
+import { Card } from '../../components/common/Card';
 import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
@@ -119,7 +121,7 @@ export default function EmergencyRequest() {
           <p className="mt-2 text-sm text-gray-600">Only matching, available donors in the selected city see this request. Your phone is shared only with donors who accept.</p>
         </div>
 
-        <form onSubmit={submit} noValidate className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-5">
+        <Card as="form" onSubmit={submit} noValidate className="rounded-3xl border-gray-100 p-6 sm:p-8 space-y-5">
           <SafetyNotice />
           <Field id="req-hospital" label="Hospital" icon={Building2} error={errors.hospital}>
             <input id="req-hospital" value={f.hospital} onChange={(e) => set('hospital', e.target.value)} placeholder="e.g. Jinnah Hospital" className={box(errors.hospital)} {...aria('hospital')} />
@@ -200,10 +202,10 @@ export default function EmergencyRequest() {
               <button type="button" disabled={submitting} onClick={(e) => submit(e, true)} className="font-bold underline">Create anyway</button>
             </div>
           </div>}
-          <button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white font-bold">
+          <Button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full h-12 rounded-2xl font-bold">
             {submitting ? 'Creating request…' : 'Create request'}
-          </button>
-        </form>
+          </Button>
+        </Card>
       </div>
     </div>
   );
