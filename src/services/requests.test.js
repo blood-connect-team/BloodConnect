@@ -149,3 +149,39 @@ test('create persists explicit Normal, optional deadline/address/private fields 
   assert.equal(payload.idempotency_key, requestId);
   assert.equal(calls.find((call) => call[0] === 'select')[1], 'id, expires_at');
 });
+
+test('donation confirmation is owner-scoped through the database and validates its outcome', async () => {
+  const original = supabase.rpc;
+  const calls = [];
+  supabase.rpc = (name, args) => {
+    calls.push([name, args]);
+    const query = { async single() { return { data: { response_id: args.p_response_id, outcome: args.p_outcome }, error: null }; } };
+    return query;
+  };
+  try {
+    await assert.rejects(services.confirmDonation('not-a-uuid', 'donated'), /Choose Donated or Did not come/);
+    await assert.rejects(services.confirmDonation(requestId, 'accepted'), /Choose Donated or Did not come/);
+    assert.equal(calls.length, 0);
+    const result = await services.confirmDonation(requestId, 'did_not_come');
+    assert.equal(result.outcome, 'did_not_come');
+    assert.deepEqual(calls, [['confirm_donation', { p_response_id: requestId, p_outcome: 'did_not_come' }]]);
+  } finally { supabase.rpc = original; }
+});
+
+test('confirmation status reads are scoped to the caller and validate request IDs', async () => {
+  const original = supabase.rpc;
+  const calls = [];
+  supabase.rpc = (name, args) => {
+    calls.push([name, args]);
+    return Promise.resolve({ data: [], error: null });
+  };
+  try {
+    assert.deepEqual(await services.getMyRequestDonationStatus('bad'), []);
+    assert.deepEqual(await services.getMyRequestDonationStatus(requestId), []);
+    assert.deepEqual(await services.getMyDonationConfirmations(), []);
+    assert.deepEqual(calls, [
+      ['get_my_request_donation_status', { p_request_id: requestId }],
+      ['get_my_donation_confirmations', undefined],
+    ]);
+  } finally { supabase.rpc = original; }
+});

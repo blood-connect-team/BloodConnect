@@ -130,3 +130,28 @@ export async function setMyResponse(userId, requestId, status, hasRow) {
 export async function getRequestContacts(requestId) {
   return unwrap(await supabase.rpc('get_request_contacts', { p_request_id: requestId }), 'Could not load contact details.');
 }
+
+/** Only the request owner can confirm one accepted response as Donated or Did not come (#55). */
+export async function confirmDonation(responseId, outcome) {
+  if (!isRequestId(responseId) || !['donated', 'did_not_come'].includes(outcome)) {
+    throw new Error('Choose Donated or Did not come for a valid response.');
+  }
+  return unwrap(
+    await supabase.rpc('confirm_donation', { p_response_id: responseId, p_outcome: outcome }).single(),
+    'Could not save the donation confirmation.',
+  );
+}
+
+/** Accepted responses and their confirmation status on the owner's active request (#55). */
+export async function getMyRequestDonationStatus(requestId) {
+  if (!isRequestId(requestId)) return [];
+  return unwrap(
+    await supabase.rpc('get_my_request_donation_status', { p_request_id: requestId }),
+    'Could not load donation confirmations.',
+  );
+}
+
+/** The signed-in donor's own confirmation outcomes, tied to response_id (#55). */
+export async function getMyDonationConfirmations() {
+  return unwrap(await supabase.rpc('get_my_donation_confirmations'), 'Could not load your donation status.');
+}
