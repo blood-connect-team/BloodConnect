@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
-import { cancelRequest, getMyRequest } from '../../services/requests';
+import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requests';
 import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
@@ -44,6 +44,16 @@ export default function RequestDetail() {
     } catch (error) { toast.error(error.message); }
     finally { setBusy(false); }
   };
+  const fulfill = async () => {
+    if (!window.confirm('Mark this request fulfilled? Confirm with the hospital first. Donor contacts will no longer be available in the app.')) return;
+    setBusy(true);
+    try {
+      await fulfillRequest(user.id, requestId);
+      toast.success('Request marked fulfilled.');
+      refresh();
+    } catch (error) { toast.error(error.message); }
+    finally { setBusy(false); }
+  };
 
   if (!current) return <p role="status" className="p-6 text-gray-600">Loading your request…</p>;
   if (state.error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{state.error} <button type="button" onClick={refresh} className="font-bold underline">Retry</button></div>;
@@ -77,7 +87,10 @@ export default function RequestDetail() {
       </dl>
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
       {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" /></div>}
-      {active && <button type="button" onClick={cancel} disabled={busy} className="mt-6 rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">{busy ? 'Cancelling…' : 'Cancel request'}</button>}
+      {active && <div className="mt-6 flex flex-wrap gap-3">
+        <button type="button" onClick={fulfill} disabled={busy} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Mark fulfilled</button>
+        <button type="button" onClick={cancel} disabled={busy} className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 disabled:opacity-50">Cancel request</button>
+      </div>}
     </section>
   );
 }
