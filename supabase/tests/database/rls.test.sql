@@ -83,7 +83,10 @@ reset role;
 -- ---------- D: admin ----------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000d","role":"authenticated"}', true);
 set local role authenticated;
-select is((select count(*)::int from public.profiles), 4, 'admin can read all profiles');
+select is((select count(*)::int from public.profiles where id in (
+  '00000000-0000-4000-a000-00000000000a', '00000000-0000-4000-a000-00000000000b',
+  '00000000-0000-4000-a000-00000000000c', '00000000-0000-4000-a000-00000000000d'
+)), 4, 'admin can read all fixture profiles');
 select ok(public.is_admin(), 'is_admin() is true for the admin');
 reset role;
 
