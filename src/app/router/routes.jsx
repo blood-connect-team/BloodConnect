@@ -3,7 +3,9 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, Policy, Admin } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, Admin, Policy } from './lazyPages';
+import { AdminRoute } from './AdminRoute';
+
 
 // Pages
 import Landing from '../../pages/Landing';
@@ -20,6 +22,9 @@ export const routes = [
       { path: 'login', element: <Page><Login /></Page> },
       { path: 'privacy', element: <Page><Policy type="privacy" /></Page> },
       { path: 'terms', element: <Page><Policy type="terms" /></Page> },
+      { element: <ProtectedRoute />, children: [
+        { element: <AdminRoute />, children: [{ path: 'admin', element: <Page><Admin /></Page> }] },
+      ] },
       {
         // Logged in, profile not required yet: this is where the profile is completed.
         element: <ProtectedRoute requireProfile={false} />,
@@ -44,19 +49,11 @@ export const routes = [
           { index: true, element: <Page><Dashboard /></Page> },
           { path: 'requests', element: <Page><MyRequests /></Page> },
           { path: 'requests/:requestId', element: <Page><RequestDetail /></Page> },
+          { path: 'inbox', element: <Page><Inbox /></Page> },
+          { path: 'history', element: <Page><DonorHistory /></Page> },
+
           { path: '*', element: <NotFound /> },
         ],
-      },
-    ],
-  },
-  {
-    path: '/admin',
-    element: <ProtectedRoute requireAdmin />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        element: <DashboardLayout />,
-        children: [{ index: true, element: <Page><Admin /></Page> }],
       },
     ],
   },
