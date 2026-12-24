@@ -121,7 +121,7 @@ What this means in practice:
 - **Anusha's or Waniya's PR:** green checks **and** an approval from Ammar or Arham → (auto-)merge → production.
 - **Ammar's or Arham's own PR:** green checks → they may merge it themselves (*Merge without waiting for requirements*, which bypasses only the review ruleset) → production. Failing checks block them too.
 - **Direct pushes to `main`:** blocked for everyone.
-- Team conventions on top: 2 approvals for security-sensitive PRs; release owners ask each other to review risky changes.
+- Security-sensitive PRs require one approval from a release owner other than the author.
 - Merge settings: squash merge only, PR title as commit title, auto-delete head branches, "Update branch" button, auto-merge allowed.
 
 ### 5.2 Plan requirement: who can actually enforce this
