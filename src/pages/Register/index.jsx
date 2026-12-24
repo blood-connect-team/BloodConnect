@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { AlertCircle, Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
+import { Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
+import { Field } from '../../components/forms/Field';
 import { Logo } from '../../components/common/Logo';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { useAuth } from '../../app/providers/auth-context';
@@ -31,20 +32,6 @@ function validate(f, cities) {
   }
   if (!f.consent) e.consent = 'Please confirm to continue.';
   return e;
-}
-
-function Field({ id, label, icon: Icon, error, hint, children }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-bold text-gray-700">{label}</label>
-      <div className="relative">
-        {Icon && <Icon size={18} className="absolute left-3.5 top-3.5 text-gray-400 pointer-events-none" aria-hidden="true" />}
-        {children}
-      </div>
-      {hint && !error && <p className="text-xs text-gray-500">{hint}</p>}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs text-red-700 font-medium flex items-center gap-1"><AlertCircle size={12} aria-hidden="true" /> {error}</p>}
-    </div>
-  );
 }
 
 export default function Register() {
