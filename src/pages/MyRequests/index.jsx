@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
@@ -8,6 +8,11 @@ import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 
 export default function MyRequests({ embedded = false }) {
   const { user } = useAuth();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
   const fetchRequests = useCallback(() => getMyRequests(user.id), [user.id]);
   const { data: rows, error, refresh } = useAsyncResource(user.id, fetchRequests);
   const Heading = embedded ? 'h2' : 'h1';
@@ -35,7 +40,9 @@ export default function MyRequests({ embedded = false }) {
                 <div>
                   <h3 className="font-bold text-gray-900">{request.hospital_name}</h3>
                   <p className="mt-1 text-sm text-gray-600">{request.blood_group} · {request.units_needed} unit{request.units_needed === 1 ? '' : 's'} · {request.cities?.name || 'City unavailable'}</p>
-                  <p className="mt-1 flex items-center gap-2 text-sm capitalize text-gray-600">{request.status} · <UrgencyBadge urgency={request.urgency} /></p>
+                  <p className="mt-1 flex items-center gap-2 text-sm capitalize text-gray-600">{request.status === 'active' &&
+                    Math.min(new Date(request.expires_at).getTime(), request.needed_by ? new Date(request.needed_by).getTime() : Infinity) <= now
+                    ? 'expired' : request.status} · <UrgencyBadge urgency={request.urgency} /></p>
                 </div>
                 <Link to={`/dashboard/requests/${request.id}`} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50">View request</Link>
               </div>

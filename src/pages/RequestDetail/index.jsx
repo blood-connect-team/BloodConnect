@@ -9,6 +9,7 @@ import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import NotFound from '../NotFound';
+import { ExtendRequest } from './ExtendRequest';
 
 const date = (value) => value ? new Date(value).toLocaleString() : 'Not specified';
 
@@ -93,6 +94,7 @@ export default function RequestDetail() {
         <Button type="button" onClick={fulfill} disabled={busy} className="rounded-xl">Mark fulfilled</Button>
         <Button type="button" variant="outline" onClick={cancel} disabled={busy} className="rounded-xl">Cancel request</Button>
       </div>}
+      {active && !request.extension_used && <ExtendRequest requestId={request.id} onExtended={refresh} />}
     </Card>
   );
 }
