@@ -16,8 +16,8 @@ async function queryCalls(action, data = []) {
   const calls = [];
   const original = supabase.from;
   const query = {};
-  for (const method of ['select', 'eq', 'insert', 'update', 'gt', 'or']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
-  for (const method of ['order', 'single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
+  for (const method of ['select', 'eq', 'insert', 'update', 'gt', 'gte', 'or', 'order', 'limit']) query[method] = (...args) => { calls.push([method, ...args]); return query; };
+  for (const method of ['single', 'maybeSingle']) query[method] = async (...args) => { calls.push([method, ...args]); return { data, error: null }; };
   supabase.from = (table) => { calls.push(['from', table]); return query; };
   try { return { calls, result: await action() }; }
   finally { supabase.from = original; }
@@ -25,6 +25,38 @@ async function queryCalls(action, data = []) {
 
 const owner = '00000000-0000-4000-a025-000000000001';
 const requestId = '00000000-0000-4000-b025-000000000001';
+
+test('similar request check is owner, group, city and effective-time scoped', async () => {
+  const now = new Date('2026-12-24T12:00:00Z');
+  const { calls } = await queryCalls(() => services.findSimilarRequest(owner, 'O+', '1', now), null);
+  for (const filter of [['requester_id', owner], ['blood_group', 'O+'], ['city_id', 1], ['status', 'active']]) {
+    assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === filter[0] && call[2] === filter[1]));
+  }
+  assert.ok(calls.some((call) => call[0] === 'gte' && call[2] === '2026-12-24T00:00:00.000Z'));
+  assert.ok(calls.some((call) => call[0] === 'gt' && call[1] === 'expires_at'));
+  assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes('needed_by.is.null')));
+});
+
+test('retry after a unique conflict returns only the original owner request', async () => {
+  const original = supabase.from;
+  const filters = [];
+  let attempts = 0;
+  const query = {
+    insert() { return query; }, select() { return query; },
+    eq(...args) { filters.push(args); return query; },
+    async single() { return { data: null, error: { code: '23505', message: 'Duplicate key' } }; },
+    async maybeSingle() { return { data: { id: requestId }, error: null }; },
+  };
+  supabase.from = () => { attempts++; return query; };
+  try {
+    const result = await services.createRequest(owner, {
+      hospital: 'Test Hospital', bloodGroup: 'O+', urgency: 'normal', cityId: '1', units: '1', contactPhone: '+923000000000',
+    }, requestId);
+    assert.equal(result.id, requestId);
+    assert.equal(attempts, 2);
+    assert.deepEqual(filters, [['requester_id', owner], ['idempotency_key', requestId]]);
+  } finally { supabase.from = original; }
+});
 
 test('fulfilment is scoped to an active, unexpired request owned by the caller', async () => {
   const { calls } = await queryCalls(() => services.fulfillRequest(owner, requestId));

@@ -34,9 +34,22 @@ export async function getMyRequest(userId, requestId) {
   );
 }
 
-export async function createRequest(userId, form, idempotencyKey) {
+/** Check only the caller's recent active requests before creating another. */
+export async function findSimilarRequest(userId, bloodGroup, cityId, now = new Date()) {
+  const since = new Date(now.getTime() - 12 * 60 * 60 * 1000).toISOString();
+  const time = now.toISOString();
   return unwrap(
-    await supabase
+    await supabase.from('blood_requests').select('id, blood_group, idempotency_key')
+      .eq('requester_id', userId).eq('blood_group', bloodGroup).eq('city_id', Number(cityId))
+      .eq('status', 'active').gte('created_at', since).gt('expires_at', time)
+      .or(`needed_by.is.null,needed_by.gt.${time}`)
+      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    'Could not check for similar requests.',
+  );
+}
+
+export async function createRequest(userId, form, idempotencyKey) {
+  const response = await supabase
       .from('blood_requests')
       .insert({
         requester_id: userId,
@@ -56,9 +69,16 @@ export async function createRequest(userId, form, idempotencyKey) {
         idempotency_key: idempotencyKey,
       })
       .select('id, expires_at')
-      .single(),
-    'Could not create the request.',
-  );
+      .single();
+  if (response.error?.code === '23505') {
+    const existing = unwrap(
+      await supabase.from('blood_requests').select('id, expires_at')
+        .eq('requester_id', userId).eq('idempotency_key', idempotencyKey).maybeSingle(),
+      'Could not recover the original request.',
+    );
+    if (existing) return existing;
+  }
+  return unwrap(response, 'Could not create the request.');
 }
 
 export async function countMatchingDonors(requestId) {
