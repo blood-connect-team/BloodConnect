@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 
 const privacy = [
-  ['Information you provide', 'Your account uses an email address. Your profile includes your name and phone number. A donor profile can also include blood group, city, area and availability. A request includes hospital, city, blood group, urgency, units and a contact number. Optional notes, address, map pin and private reference may also be entered. Avoid patient medical details in notes or references.'],
+  ['Information you provide', 'Your account uses an email address and password. We verify your email when you first register. Your profile includes your name and phone number. A donor profile can also include blood group, city, area, availability and self-reported donation history. A request includes hospital, city, blood group, urgency, units and a contact number. Optional notes, address, map pin and private reference may also be entered. Avoid patient medical details in notes or references.'],
   ['Who can see it', 'Donors cannot be browsed in a public directory. Matching donors can see request details and donor notes. After a donor accepts, the app shares contact details between that donor and the requester. Your private reference is for you only.'],
   ['When access ends', 'Withdrawal or a finished, cancelled or expired request stops future access to shared contacts in the app. Someone may already have copied a number. The app cannot erase copies saved outside it.'],
   ['Storage and choices', 'Supabase provides account and database services. Cloudflare Pages hosts the web app. The team plans to erase request contacts, private references and notes after 30 days from completion. Automated cleanup and account deletion must be verified before public beta. Provider backups may have separate retention periods.'],
-  ['Questions and changes', 'You can update your profile and donor availability in the app. Email and WhatsApp alert delivery and preference controls are still being developed. A public privacy contact will be added after the team confirms it.'],
+  ['Alerts and devices', 'Matching donors may receive email alerts. You can choose whether to enable browser push notifications. Enabling push stores a browser subscription so alerts can reach that device. You can disable push in the app. Your browser or device may also display a notification when the app is in the background. Automatic WhatsApp alerts are planned.'],
+  ['Questions and changes', 'You can update your profile, availability and pause date in the app. Email preference and unsubscribe controls are still being developed. A public privacy contact will be added after the team confirms it.'],
 ];
 
 const terms = [

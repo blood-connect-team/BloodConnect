@@ -81,6 +81,17 @@ test('donor profile shows the saved pause date and self-reported history', async
   } finally { router.dispose(); }
 });
 
+test('privacy draft explains push choice and keeps unfinished features clear', async () => {
+  const router = createMemoryRouter(routes, { initialEntries: ['/privacy'] });
+  try {
+    const html = await renderRouterReady(router, { user: null, profile: null, donor: null, loading: false });
+    assert.match(html, /Draft · Pending review/);
+    assert.match(html, /disable push in the app/);
+    assert.match(html, /Automatic WhatsApp alerts are planned/);
+    assert.match(html, /public privacy contact will be added/);
+  } finally { router.dispose(); }
+});
+
 test('requester without a donor profile reaches the request form with no urgency preselected', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/request'] });
   try {
