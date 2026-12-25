@@ -51,6 +51,14 @@ export async function signOut() {
   return unwrap(await supabase.auth.signOut(), 'Could not log out.');
 }
 
+/** The database cancels/withdraws and removes the account in one transaction. */
+export async function deleteMyAccount() {
+  if (isMockDataMode) throw new Error('Account deletion is unavailable in the test demo.');
+  unwrap(await supabase.rpc('delete_my_account'), 'Could not delete your account.');
+  // The auth row is gone, so clear this browser's cached session locally.
+  unwrap(await supabase.auth.signOut({ scope: 'local' }), 'Account deleted. Please reload to clear this session.');
+}
+
 /** Dev/test accounts only (preview builds with VITE_ENABLE_DEV_LOGIN=true). Real users log in by email. */
 export const devLoginEnabled = import.meta.env.VITE_ENABLE_DEV_LOGIN === 'true';
 
