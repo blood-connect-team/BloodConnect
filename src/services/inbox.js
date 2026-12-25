@@ -4,8 +4,19 @@ import { unwrap } from './errors';
 
 export async function getInbox(userId) {
   if (isMockDataMode) return [];
-  return unwrap(await supabase.from('notifications').select('id, request_id, kind, status, created_at')
+  const items = unwrap(await supabase.from('notifications').select('id, request_id, kind, status, created_at')
     .eq('recipient_id', userId).eq('channel', 'in_app').order('created_at', { ascending: false }).limit(100), 'Could not load your inbox.');
+  const requestIds = [...new Set((items ?? []).filter((item) => item.kind === 'new_request' && item.request_id)
+    .map((item) => item.request_id))];
+  if (!requestIds.length) return items ?? [];
+
+  // The matching RPC only returns requests the current donor may still access.
+  const requests = unwrap(await supabase.rpc('get_active_requests_for_me')
+    .select('id, blood_component').in('id', requestIds), 'Could not load matching request details.');
+  const components = new Map((requests ?? []).map((request) => [request.id, request.blood_component]));
+  return items.map((item) => item.kind === 'new_request' && components.has(item.request_id)
+    ? { ...item, blood_component: components.get(item.request_id) }
+    : item);
 }
 
 export async function getUnreadCount(userId) {

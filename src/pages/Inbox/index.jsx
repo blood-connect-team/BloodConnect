@@ -5,6 +5,7 @@ import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { useVisiblePoll } from '../../app/hooks/useVisiblePoll';
 import { getInbox, INBOX_TITLES, markInboxRead } from '../../services/inbox';
+import { formatBloodComponent } from '../../services/request-options';
 import { Card } from '../../components/common/Card';
 
 export default function Inbox() {
@@ -26,6 +27,9 @@ export default function Inbox() {
         : data.length === 0 ? <p className="mt-4 text-gray-600">Your inbox is empty.</p>
           : <ul className="mt-5 space-y-3">{data.map((item) => <li key={item.id} className="rounded-xl border border-gray-200 p-4">
             <h2 className="font-bold text-gray-900">{INBOX_TITLES[item.kind] || 'Blood Connect update'}</h2>
+            {item.kind === 'new_request' && item.blood_component && (
+              <p className="mt-1 text-sm text-gray-700">Needed: {formatBloodComponent(item.blood_component)}</p>
+            )}
             <p className="text-xs text-gray-600">{new Date(item.created_at).toLocaleString()} · {item.status === 'read' ? 'Read' : 'Unread'}</p>
             <div className="mt-2 flex gap-4 text-sm font-bold text-red-700 underline">
               <Link to="/dashboard">Open dashboard</Link>
