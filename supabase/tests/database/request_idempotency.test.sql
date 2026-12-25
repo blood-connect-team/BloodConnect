@@ -7,7 +7,8 @@ insert into public.profiles(id, full_name)
 values ('00000000-0000-4000-a029-000000000001', 'Synthetic Requester');
 select set_config('test.city', (select id::text from public.cities where name = 'Karachi'), true);
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a029-000000000001","role":"authenticated"}', true);
-set local role authenticated;
+-- Request creation now reaches the database only through the trusted Edge Function.
+set local role service_role;
 select lives_ok($$insert into public.blood_requests(requester_id, hospital_name, city_id, blood_group, urgency, contact_phone, idempotency_key)
   values (auth.uid(), 'Synthetic Hospital', current_setting('test.city')::smallint, 'O+', 'normal', '+923000000000',
   '00000000-0000-4000-b029-000000000001')$$, 'first submission is saved');

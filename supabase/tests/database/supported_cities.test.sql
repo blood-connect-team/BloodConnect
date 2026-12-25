@@ -55,7 +55,7 @@ reset role;
 update public.cities set is_active = false where name = 'Karachi';
 set local role authenticated;
 select throws_ok($$update public.donors set city_id = current_setting('test.karachi')::smallint where profile_id = auth.uid()$$, '23514', 'Choose an active supported city.', 'new city assignments fail if support is later disabled');
-select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000', 'high')$$, '23514', 'Choose an active supported city.', 'request creation checks current support at write time');
+select throws_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency) values (auth.uid(), 'O+', current_setting('test.karachi')::smallint, 'Test Hospital', '+923000000000', 'high')$$, '42501', null, 'direct request creation remains blocked after city support changes');
 reset role;
 
 select * from finish();
