@@ -6,7 +6,7 @@ const privacy = [
   ['When access ends', 'Withdrawal or a finished, cancelled or expired request stops future access to shared contacts in the app. Someone may already have copied a number. The app cannot erase copies saved outside it.'],
   ['Storage and choices', 'Supabase provides account and database services. Cloudflare Pages hosts the web app. The team plans to erase request contacts, private references and notes after 30 days from completion. Automated cleanup and account deletion must be verified before public beta. Provider backups may have separate retention periods.'],
   ['Alerts and devices', 'Matching donors can turn donor email alerts on or off in the dashboard. This choice is separate from availability and device notifications. Enabling browser push stores a subscription for that device. You can disable push in the app. Browser and device settings also affect notifications. Automatic WhatsApp alerts are planned.'],
-  ['Questions and changes', 'You can update your profile, availability and pause date in the app. A one-click email unsubscribe link is still planned. A public privacy contact will be added after the team confirms it.'],
+  ['Questions and changes', 'You can update your profile, availability and pause date in the app. If you receive a donor alert email, its unsubscribe link can turn off donor email alerts. Your availability and dashboard matching stay unchanged. A public privacy contact will be added after the team confirms it.'],
 ];
 
 const terms = [
