@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
 import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requests';
+import { formatBloodComponent } from '../../services/request-options';
 import { hospitalMapLink } from '../../utils/requestForm';
 import { RequestContacts } from '../Dashboard/RequestContacts';
 import { DonationConfirmations } from './DonationConfirmations';
@@ -68,6 +69,7 @@ export default function RequestDetail() {
   const mapLink = request.hospital_pin_confirmed ? hospitalMapLink(request.hospital_latitude, request.hospital_longitude) : null;
   const rows = [
     ['City', request.cities?.name || 'City unavailable'], ['Blood group', request.blood_group],
+    ['What is needed', formatBloodComponent(request.blood_component)],
     ['Units needed', request.units_needed], ['Urgency', request.urgency], ['Status', request.status === 'active' && !active ? 'expired' : request.status],
     ['Needed by', date(request.needed_by)], ['Expires', date(request.expires_at)],
     ['Hospital address', request.hospital_address || 'Not specified'],

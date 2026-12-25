@@ -19,6 +19,7 @@ import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Card } from '../../components/common/Card';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { isFutureDay } from '../../utils/donorAvailability';
+import { formatBloodComponent } from '../../services/request-options';
 import MyRequests from '../MyRequests';
 
 const formatDate = (iso) =>
@@ -184,7 +185,7 @@ export default function Dashboard() {
                         <div className="flex items-center gap-2">
                           <span className="inline-flex items-center gap-1 text-lg font-extrabold text-red-600"><Droplet size={16} aria-hidden="true" /> {req.blood_group}</span>
                           <UrgencyBadge urgency={req.urgency} />
-                          <span className="text-xs text-gray-500">{req.units_needed} unit{req.units_needed > 1 ? 's' : ''}</span>
+                          <span className="text-xs text-gray-500">{formatBloodComponent(req.blood_component)} · {req.units_needed} unit{req.units_needed > 1 ? 's' : ''}</span>
                         </div>
                         <p className="flex items-center gap-1 text-sm text-gray-700"><Building2 size={14} aria-hidden="true" /> {req.hospital_name}</p>
                         <p className="flex items-center gap-1 text-xs text-gray-500"><MapPin size={12} aria-hidden="true" /> {req.city} · <Clock size={12} aria-hidden="true" /> expires {formatDate(req.expires_at)}</p>

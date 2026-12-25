@@ -1,4 +1,4 @@
-import { BLOOD_GROUPS, URGENCY_LEVELS } from '../services/request-options.js';
+import { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS } from '../services/request-options.js';
 import { normalizePhone } from './phone.js';
 import { isSupportedCity } from './cities.js';
 
@@ -8,6 +8,7 @@ export function validateRequest(form, cities, now = Date.now()) {
   if (hospital.length < 2 || hospital.length > 120) errors.hospital = 'Enter a hospital name between 2 and 120 characters.';
   if (form.patientReference.length > 60) errors.patientReference = 'Keep this under 60 characters.';
   if (!BLOOD_GROUPS.includes(form.bloodGroup)) errors.bloodGroup = 'Choose the blood group needed.';
+  if (!BLOOD_COMPONENTS.some((c) => c.id === form.bloodComponent)) errors.bloodComponent = 'Choose what is needed.';
   if (!isSupportedCity(form.cityId, cities)) errors.cityId = 'Choose a supported city.';
   if (!URGENCY_LEVELS.some((level) => level.id === form.urgency)) errors.urgency = 'Choose Critical, High or Normal.';
   if (form.address.trim().length > 250) errors.address = 'Keep the hospital address under 250 characters.';

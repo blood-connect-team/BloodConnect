@@ -3,7 +3,7 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, AdminAccess, Policy, Unsubscribe } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, DonorHistory, Inbox, Admin, Policy, Unsubscribe } from './lazyPages';
 import { AdminRoute } from './AdminRoute';
 
 
@@ -24,7 +24,7 @@ export const routes = [
       { path: 'privacy', element: <Page><Policy type="privacy" /></Page> },
       { path: 'terms', element: <Page><Policy type="terms" /></Page> },
       { element: <ProtectedRoute />, children: [
-        { element: <AdminRoute />, children: [{ path: 'admin', element: <Page><AdminAccess /></Page> }] },
+        { element: <AdminRoute />, children: [{ path: 'admin', element: <Page><Admin /></Page> }] },
       ] },
       {
         // Logged in, profile not required yet: this is where the profile is completed.

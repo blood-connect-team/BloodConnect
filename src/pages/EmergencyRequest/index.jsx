@@ -11,7 +11,7 @@ import { CitySelect } from '../../components/forms/CitySelect';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
-import { BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
+import { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
 
@@ -21,6 +21,7 @@ export default function EmergencyRequest() {
     hospital: '',
     patientReference: '',
     bloodGroup: '',
+    bloodComponent: '',
     urgency: '',
     cityId: donor?.city_id ? String(donor.city_id) : '',
     units: '1',
@@ -142,6 +143,13 @@ export default function EmergencyRequest() {
               <CitySelect id="req-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} {...aria('cityId')} />
             </Field>
           </div>
+
+          <Field id="req-bloodComponent" label="What is needed?" icon={Droplet} error={errors.bloodComponent} hint="Shown to donors for context; matching uses blood group only. Ask the hospital if unsure.">
+            <select id="req-bloodComponent" value={f.bloodComponent} onChange={(e) => set('bloodComponent', e.target.value)} className={box(errors.bloodComponent)} {...aria('bloodComponent')}>
+              <option value="" disabled>Select what is needed</option>
+              {BLOOD_COMPONENTS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+          </Field>
 
           <fieldset id="req-urgency" tabIndex={-1} aria-describedby={errors.urgency ? 'req-urgency-error' : undefined}>
             <legend className="text-sm font-bold text-gray-700 mb-2">Urgency</legend>

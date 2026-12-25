@@ -181,6 +181,36 @@ for (const path of ['/login', '/dashboard']) {
   });
 }
 
+test('admin moderation route blocks normal users and renders for admins', async () => {
+  const normalRouter = createMemoryRouter(routes, { initialEntries: ['/admin'] });
+  try {
+    const html = await renderRouterReady(normalRouter, {
+      user: { id: 'test-user' },
+      profile: { full_name: 'Normal User', role: 'user' },
+      donor: null,
+      loading: false,
+      isAdmin: false,
+    });
+    assert.doesNotMatch(html, /Moderation queue/);
+  } finally {
+    normalRouter.dispose();
+  }
+
+  const adminRouter = createMemoryRouter(routes, { initialEntries: ['/admin'] });
+  try {
+    const html = await renderRouterReady(adminRouter, {
+      user: { id: 'test-admin' },
+      profile: { full_name: 'Admin User', role: 'admin' },
+      donor: null,
+      loading: false,
+      isAdmin: true,
+    });
+    assert.match(html, /Moderation queue/);
+  } finally {
+    adminRouter.dispose();
+  }
+});
+
 test('unsubscribe route works without login and rejects tampered tokens', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/unsubscribe?token=tampered'] });
   try {
