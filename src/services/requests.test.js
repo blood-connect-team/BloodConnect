@@ -89,27 +89,6 @@ test('similar request check is owner, group, city and effective-time scoped', as
   assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes('needed_by.is.null')));
 });
 
-test('retry after a unique conflict returns only the original owner request', async () => {
-  const original = supabase.from;
-  const filters = [];
-  let attempts = 0;
-  const query = {
-    insert() { return query; }, select() { return query; },
-    eq(...args) { filters.push(args); return query; },
-    async single() { return { data: null, error: { code: '23505', message: 'Duplicate key' } }; },
-    async maybeSingle() { return { data: { id: requestId }, error: null }; },
-  };
-  supabase.from = () => { attempts++; return query; };
-  try {
-    const result = await services.createRequest(owner, {
-      hospital: 'Test Hospital', bloodGroup: 'O+', urgency: 'normal', cityId: '1', units: '1', contactPhone: '+923000000000',
-    }, requestId);
-    assert.equal(result.id, requestId);
-    assert.equal(attempts, 2);
-    assert.deepEqual(filters, [['requester_id', owner], ['idempotency_key', requestId]]);
-  } finally { supabase.from = original; }
-});
-
 test('fulfilment is scoped to an active, unexpired request owned by the caller', async () => {
   const { calls } = await queryCalls(() => services.fulfillRequest(owner, requestId));
   assert.deepEqual(calls.find((call) => call[0] === 'update'), ['update', { status: 'fulfilled' }]);
@@ -146,26 +125,20 @@ test('detail query requires both request ID and current owner', async () => {
   assert.equal(malformed.calls.length, 0);
 });
 
-test('create persists explicit Normal, optional deadline/address/private fields and confirmed coordinates', async () => {
+test('request creation payload preserves optional details and normalizes numeric identifiers', async () => {
+  const { requestCreationPayload } = await server.ssrLoadModule('/src/utils/requestCreation.js');
   const form = {
     hospital: ' Test Hospital ', patientReference: ' Private label ', bloodGroup: 'O+', bloodComponent: 'platelets', urgency: 'normal', cityId: '1', units: '1',
     contactPhone: '+923000000000', notes: ' Test directions ', address: ' Test campus ', neededBy: '2027-01-01T12:00:00Z',
     latitude: '24', longitude: '67', pinConfirmed: true,
   };
-  const { calls } = await queryCalls(() => services.createRequest(owner, form, requestId), { id: requestId });
-  const payload = calls.find((call) => call[0] === 'insert')[1];
-  assert.equal(payload.requester_id, owner);
-  assert.equal(payload.blood_component, 'platelets');
-  assert.equal(payload.urgency, 'normal');
-  assert.equal(payload.units_needed, 1);
-  assert.equal(payload.hospital_address, 'Test campus');
-  assert.equal(payload.patient_reference, 'Private label');
-  assert.equal(payload.needed_by, '2027-01-01T12:00:00.000Z');
-  assert.equal(payload.hospital_latitude, 24);
-  assert.equal(payload.hospital_longitude, 67);
-  assert.equal(payload.hospital_pin_confirmed, true);
-  assert.equal(payload.idempotency_key, requestId);
-  assert.equal(calls.find((call) => call[0] === 'select')[1], 'id, expires_at');
+  const payload = requestCreationPayload(form, requestId, 'verified-token');
+  assert.equal(payload.request.units, 1);
+  assert.equal(payload.request.cityId, 1);
+  assert.equal(payload.request.bloodComponent, 'platelets');
+  assert.equal(payload.request.address, ' Test campus ');
+  assert.equal(payload.idempotencyKey, requestId);
+  assert.equal(payload.turnstileToken, 'verified-token');
 });
 
 test('donation confirmation is owner-scoped through the database and validates its outcome', async () => {

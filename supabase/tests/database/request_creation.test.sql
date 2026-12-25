@@ -19,7 +19,8 @@ insert into public.donors (profile_id, blood_group, city_id) values
  ('00000000-0000-4000-a025-000000000005', 'O+', current_setting('test.city')::smallint);
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a025-000000000001","role":"authenticated"}', true);
-set local role authenticated;
+-- Model the trusted Edge Function insert after it verifies this user's email and challenge.
+set local role service_role;
 select ok(public.is_email_verified(), 'verified email is checked from Auth, not editable metadata');
 select is((select count(*)::int from public.donors where profile_id = auth.uid()), 0, 'requester has no donor profile');
 select lives_ok($$insert into public.blood_requests (id, requester_id, hospital_name, city_id, blood_group, urgency, units_needed, contact_phone, hospital_address, needed_by, patient_reference, notes, hospital_latitude, hospital_longitude, hospital_pin_confirmed)
