@@ -1,7 +1,9 @@
+import { isMockDataMode } from '../lib/dataSource';
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
 
 export function pushSupported() {
+  if (isMockDataMode) return false;
   return typeof window !== 'undefined' && window.isSecureContext && 'serviceWorker' in navigator
     && 'PushManager' in window && 'Notification' in window;
 }

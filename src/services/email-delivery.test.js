@@ -32,3 +32,15 @@ test('ambiguous delivery is not automatically retried', async () => {
   assert.deepEqual(await deliverAlertEmail({ eventId: id, store, send: async () => { throw new Error('private'); } }), { status: 'failed' });
   assert.deepEqual(outcome, { status: 'failed', reason: 'delivery_unknown', retryable: false });
 });
+
+test('includes one-click unsubscribe link when reservation provides a valid token', async () => {
+  const unsubId = '00000000-0000-4000-a000-000000000099';
+  let sentText = '';
+  const store = {
+    reserve: async () => ({ token: 'lease', address: 'donor@example.test', unsubscribeToken: unsubId, event }),
+    finish: async () => {},
+  };
+  const send = async (message) => { sentText = message.text; return { accepted: true }; };
+  assert.deepEqual(await deliverAlertEmail({ eventId: id, store, send }), { status: 'accepted' });
+  assert.match(sentText, new RegExp(`https://blood-connect-65z\\.pages\\.dev/unsubscribe\\?token=${unsubId}`));
+});
