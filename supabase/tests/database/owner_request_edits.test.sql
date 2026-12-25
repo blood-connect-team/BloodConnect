@@ -16,14 +16,14 @@ select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a052-00000000
 set local role authenticated;
 insert into public.request_responses(request_id,donor_id) values
  ('00000000-0000-4000-b052-000000000001',auth.uid());
-select throws_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',2,null,'', '+923000000000')$$,
+select throws_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',2::smallint,null,'', '+923000000000')$$,
  '42501',null,'non-owner edit denied');
 select throws_ok($$update public.blood_requests set units_needed=2 where id='00000000-0000-4000-b052-000000000001'$$,
  '42501',null,'direct units update denied');
 reset role;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a052-000000000001","role":"authenticated"}',true);
 set local role authenticated;
-select lives_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',2,null,'Directions', '+923000000001')$$,
+select lives_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',2::smallint,null,'Directions', '+923000000001')$$,
  'owner edits active request');
 reset role;
 select is((select units_needed from public.blood_requests where id='00000000-0000-4000-b052-000000000001'),2::smallint,'units saved');
@@ -31,7 +31,7 @@ select is((select count(*) from public.notifications where kind='updated' and re
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a052-000000000001","role":"authenticated"}',true);
 set local role authenticated;
 update public.blood_requests set status='cancelled' where id='00000000-0000-4000-b052-000000000001';
-select throws_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',3,null,'', '+923000000001')$$,
+select throws_ok($$select public.edit_my_blood_request('00000000-0000-4000-b052-000000000001',3::smallint,null,'', '+923000000001')$$,
  '42501',null,'final request cannot be edited');
 reset role;
 select * from finish();
