@@ -42,5 +42,19 @@ select is((select count(*) from public.notifications where recipient_id='0000000
 select is((select count(*) from public.notifications where recipient_id='00000000-0000-4000-a030-000000000003'
   and kind='withdrawn'),1::bigint,'other requester keeps generic withdrawal notice');
 select is((select count(*) from auth.users where id='00000000-0000-4000-a030-000000000003'),1::bigint,'other user remains');
+
+insert into public.blood_requests(id,requester_id,blood_group,city_id,hospital_name,urgency,contact_phone,notes,patient_reference)
+ select '00000000-0000-4000-b030-000000000003','00000000-0000-4000-a030-000000000003',
+   'O+',id,'Finished Hospital','normal','+923000000003','Old directions','Private note'
+ from public.cities where name='Karachi';
+update public.blood_requests set status='fulfilled' where id='00000000-0000-4000-b030-000000000003';
+update public.blood_requests set finished_at=now()-interval '31 days'
+  where id='00000000-0000-4000-b030-000000000003';
+select is(blood_private.erase_finished_request_details(),1,'one old finished request scrubbed');
+select is((select contact_phone::text from public.blood_requests where id='00000000-0000-4000-b030-000000000003'),null::text,'old contact erased');
+select is((select notes from public.blood_requests where id='00000000-0000-4000-b030-000000000003'),null::text,'old notes erased');
+select is((select patient_reference from public.blood_requests where id='00000000-0000-4000-b030-000000000003'),null::text,'old private reference erased');
+select is((select count(*) from public.profiles where id='00000000-0000-4000-a030-000000000003'),1::bigint,'cleanup leaves active profile intact');
+select is((select count(*) from public.blood_requests where id='00000000-0000-4000-b030-000000000002' and contact_phone is not null),1::bigint,'active request contact untouched');
 select * from finish();
 rollback;

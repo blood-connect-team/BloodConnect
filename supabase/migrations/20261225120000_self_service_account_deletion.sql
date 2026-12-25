@@ -39,3 +39,40 @@ end;
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Final requests keep non-identifying history while sensitive request fields
+-- are cleared 30 days after the status first becomes final.
+alter table public.blood_requests add column finished_at timestamptz;
+update public.blood_requests set finished_at = updated_at where status <> 'active';
+alter table public.blood_requests alter column contact_phone drop not null;
+alter table public.blood_requests add constraint active_request_has_contact
+  check (status <> 'active' or contact_phone is not null);
+
+create function blood_private.record_request_finished_at()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.status = 'active' and new.status <> 'active' then
+    new.finished_at := now();
+  end if;
+  return new;
+end;
+$$;
+revoke all on function blood_private.record_request_finished_at() from public, anon, authenticated, service_role;
+create trigger record_request_finished_at before update of status on public.blood_requests
+  for each row execute function blood_private.record_request_finished_at();
+
+create function blood_private.erase_finished_request_details()
+returns integer language plpgsql security definer set search_path = '' as $$
+declare erased integer;
+begin
+  update public.blood_requests
+    set contact_phone = null, patient_reference = null, notes = null
+    where status <> 'active' and finished_at <= now() - interval '30 days'
+      and (contact_phone is not null or patient_reference is not null or notes is not null);
+  get diagnostics erased = row_count;
+  return erased;
+end;
+$$;
+revoke all on function blood_private.erase_finished_request_details() from public, anon, authenticated, service_role;
+select cron.schedule('blood-request-sensitive-field-cleanup', '0 3 * * *',
+  'select blood_private.erase_finished_request_details()');
