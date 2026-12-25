@@ -9,6 +9,10 @@ project_id = "blood-connect"
 entrypoint = "./functions/send-blood-email/index.js"
 verify_jwt = true
 
+[functions.create-blood-request]
+entrypoint = "./functions/create-blood-request/index.js"
+verify_jwt = true
+
 [api]
 enabled = true
 # Port to use for the API URL.

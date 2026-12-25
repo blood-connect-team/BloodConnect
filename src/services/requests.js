@@ -3,6 +3,7 @@ import { isMockDataMode } from '../lib/dataSource';
 import { mockStore } from './mockStore';
 import { unwrap } from './errors';
 import { isRequestId } from '../utils/requestForm';
+import { requestCreationPayload } from '../utils/requestCreation';
 
 export { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS } from './request-options';
 
@@ -99,39 +100,16 @@ export async function findSimilarRequest(userId, bloodGroup, cityId, now = new D
   );
 }
 
-export async function createRequest(userId, form, idempotencyKey) {
+export async function createRequest(userId, form, idempotencyKey, turnstileToken) {
   if (isMockDataMode) return mockStore.createRequest(userId, form, idempotencyKey);
-  const response = await supabase
-      .from('blood_requests')
-      .insert({
-        requester_id: userId,
-        hospital_name: form.hospital.trim(),
-        patient_reference: form.patientReference?.trim() || null,
-        blood_group: form.bloodGroup,
-        blood_component: form.bloodComponent || 'not_sure',
-        urgency: form.urgency,
-        city_id: Number(form.cityId),
-        units_needed: Number(form.units),
-        contact_phone: form.contactPhone,
-        notes: form.notes?.trim() || null,
-        hospital_address: form.address?.trim() || null,
-        needed_by: form.neededBy ? new Date(form.neededBy).toISOString() : null,
-        hospital_latitude: form.latitude?.trim() ? Number(form.latitude) : null,
-        hospital_longitude: form.longitude?.trim() ? Number(form.longitude) : null,
-        hospital_pin_confirmed: Boolean(form.pinConfirmed),
-        idempotency_key: idempotencyKey,
-      })
-      .select('id, expires_at')
-      .single();
-  if (response.error?.code === '23505') {
-    const existing = unwrap(
-      await supabase.from('blood_requests').select('id, expires_at')
-        .eq('requester_id', userId).eq('idempotency_key', idempotencyKey).maybeSingle(),
-      'Could not recover the original request.',
-    );
-    if (existing) return existing;
+  const result = await supabase.functions.invoke('create-blood-request', {
+    body: requestCreationPayload(form, idempotencyKey, turnstileToken),
+  });
+  if (result.error) {
+    const body = await result.error.context?.json?.().catch(() => null);
+    return unwrap({ data: null, error: { ...result.error, message: body?.error || result.error.message } }, 'Could not create the request.');
   }
-  return unwrap(response, 'Could not create the request.');
+  return unwrap(result, 'Could not create the request.');
 }
 
 export async function countMatchingDonors(requestId) {

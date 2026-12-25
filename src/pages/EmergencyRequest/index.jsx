@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Building2, Droplet, FileText, MapPin, Phone, Siren, User } from 'lucide-react';
@@ -11,6 +11,8 @@ import { CitySelect } from '../../components/forms/CitySelect';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { TurnstileChallenge } from '../../components/forms/TurnstileChallenge';
+import { isMockDataMode } from '../../lib/dataSource';
 import { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
 const newKey = () => crypto.randomUUID();
@@ -45,6 +47,9 @@ export default function EmergencyRequest() {
   // One key per form: a double submit or a retry cannot create a second request.
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const [result, setResult] = useState(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeKey, setChallengeKey] = useState(0);
+  const updateTurnstileToken = useCallback((token) => setTurnstileToken(token), []);
 
   useEffect(() => {
     listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
@@ -81,7 +86,11 @@ export default function EmergencyRequest() {
         }
       }
       const contactPhone = normalizePhone(f.contactPhone).e164;
-      const created = await createRequest(user.id, { ...f, contactPhone }, idempotencyKey);
+      if (!isMockDataMode && !turnstileToken) {
+        toast.error('Complete the request verification first.');
+        return;
+      }
+      const created = await createRequest(user.id, { ...f, contactPhone }, idempotencyKey, turnstileToken);
       let matches = null;
       try {
         matches = await countMatchingDonors(created.id);
@@ -93,6 +102,10 @@ export default function EmergencyRequest() {
     } catch (error) {
       toast.error(error.message);
     } finally {
+      if (!isMockDataMode) {
+        setTurnstileToken('');
+        setChallengeKey((key) => key + 1);
+      }
       inFlight.current = false;
       setSubmitting(false);
     }
@@ -210,7 +223,8 @@ export default function EmergencyRequest() {
               <button type="button" disabled={submitting} onClick={(e) => submit(e, true)} className="font-bold underline">Create anyway</button>
             </div>
           </div>}
-          <Button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length} className="w-full h-12 rounded-2xl font-bold">
+          {!isMockDataMode && <TurnstileChallenge key={challengeKey} onTokenChange={updateTurnstileToken} resetKey={challengeKey} />}
+          <Button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length || (!isMockDataMode && !turnstileToken)} className="w-full h-12 rounded-2xl font-bold">
             {submitting ? 'Creating request…' : 'Create request'}
           </Button>
         </Card>
