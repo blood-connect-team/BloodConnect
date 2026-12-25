@@ -33,3 +33,16 @@ test('verified password setup uses the authenticated update API', async () => {
   await auth.setVerifiedPassword('synthetic password');
   assert.deepEqual(received, { password: 'synthetic password' });
 });
+
+test('account deletion clears the browser session only after the server succeeds', async () => {
+  const calls = [];
+  client.rpc = async (name) => { calls.push(name); return { data: null, error: null }; };
+  client.auth.signOut = async (options) => { calls.push(options); return { error: null }; };
+  await auth.deleteMyAccount();
+  assert.deepEqual(calls, ['delete_my_account', { scope: 'local' }]);
+
+  calls.length = 0;
+  client.rpc = async () => ({ data: null, error: { message: 'Server rejected deletion' } });
+  await assert.rejects(auth.deleteMyAccount(), /Server rejected deletion/);
+  assert.deepEqual(calls, []);
+});
