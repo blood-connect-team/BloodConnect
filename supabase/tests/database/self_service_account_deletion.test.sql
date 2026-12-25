@@ -22,9 +22,16 @@ insert into public.blood_requests(id,requester_id,blood_group,city_id,hospital_n
  select '00000000-0000-4000-b030-000000000002','00000000-0000-4000-a030-000000000003',
    'O+',id,'Other Hospital','normal','+923000000003'
  from public.cities where name='Karachi';
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a030-000000000002","role":"authenticated"}',true);
+set local role authenticated;
 insert into public.request_responses(request_id,donor_id) values
- ('00000000-0000-4000-b030-000000000001','00000000-0000-4000-a030-000000000002'),
- ('00000000-0000-4000-b030-000000000002','00000000-0000-4000-a030-000000000001');
+ ('00000000-0000-4000-b030-000000000001',auth.uid());
+reset role;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a030-000000000001","role":"authenticated"}',true);
+set local role authenticated;
+insert into public.request_responses(request_id,donor_id) values
+ ('00000000-0000-4000-b030-000000000002',auth.uid());
+reset role;
 
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-a030-000000000001","role":"authenticated"}',true);
 set local role authenticated;
