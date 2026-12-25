@@ -62,6 +62,36 @@ insert into public.request_responses (request_id, donor_id) values
 reset role;
 select is((select count(*) from blood_mail_private.alerts where kind = 'accepted'
  and recipient_id = '00000000-0000-4000-a031-000000000002'), 1::bigint, 'response queues owner update');
+select is((select count(*) from public.notifications where kind = 'accepted' and channel = 'in_app'
+ and recipient_id = '00000000-0000-4000-a031-000000000002'), 1::bigint, 'acceptance reaches owner inbox');
+select is((select count(*) from public.notifications where kind = 'accepted' and channel = 'in_app'
+ and recipient_id = '00000000-0000-4000-a031-000000000001'), 0::bigint, 'donor is not notified about own acceptance');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a031-000000000002","role":"authenticated"}', true);
+set local role authenticated;
+select is((select count(*) from public.notifications where kind = 'accepted' and channel = 'in_app'),
+  1::bigint, 'owner can read their private acceptance event');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a031-000000000001","role":"authenticated"}', true);
+set local role authenticated;
+select is((select count(*) from public.notifications where kind = 'accepted' and channel = 'in_app'),
+  0::bigint, 'donor cannot read owner inbox');
+update public.request_responses set status = 'withdrawn' where request_id = '00000000-0000-4000-b031-000000000001' and donor_id = auth.uid();
+update public.request_responses set status = 'withdrawn' where request_id = '00000000-0000-4000-b031-000000000001' and donor_id = auth.uid();
+reset role;
+select is((select count(*) from public.notifications where kind = 'withdrawn' and channel = 'in_app'
+ and recipient_id = '00000000-0000-4000-a031-000000000002'), 1::bigint, 'withdrawal retry creates one owner event');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a031-000000000001","role":"authenticated"}', true);
+set local role authenticated;
+update public.request_responses set status = 'accepted' where request_id = '00000000-0000-4000-b031-000000000001' and donor_id = auth.uid();
+reset role;
+select is((select count(*) from public.notifications where kind = 'accepted' and channel = 'in_app'
+ and recipient_id = '00000000-0000-4000-a031-000000000002'), 2::bigint, 'fresh re-acceptance creates one new event');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a031-000000000002","role":"authenticated"}', true);
+set local role authenticated;
+update public.blood_requests set status = 'cancelled' where id = '00000000-0000-4000-b031-000000000001';
+reset role;
+select is((select count(*) from public.notifications where kind = 'cancelled' and channel = 'in_app'
+ and recipient_id = '00000000-0000-4000-a031-000000000001'), 1::bigint, 'accepted donor receives cancellation');
 select * from finish();
 rollback;
 rollback;
