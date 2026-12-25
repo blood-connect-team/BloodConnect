@@ -19,5 +19,12 @@ select throws_ok($$insert into public.blood_requests (requester_id, blood_group,
   '42501', null, 'direct PostgREST insert is denied');
 reset role;
 
+set local role service_role;
+select lives_ok($$insert into public.blood_requests (requester_id, blood_group, city_id, hospital_name, contact_phone, urgency)
+  values ('00000000-0000-4000-a032-000000000001', 'O+', (select id from public.cities where name='Karachi'),
+    'Synthetic Service Hospital', '+923000000000', 'normal')$$,
+  'verified service inserts successfully through all request triggers');
+reset role;
+
 select * from finish();
 rollback;
