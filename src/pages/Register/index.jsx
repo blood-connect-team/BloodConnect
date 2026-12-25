@@ -14,6 +14,7 @@ import { isFutureDay } from '../../utils/donorAvailability';
 import { saveDonor, saveProfile } from '../../services/profile';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
 import { DonorAreaPin } from './DonorAreaPin';
+import { DeleteAccount } from './DeleteAccount';
 
 const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
 
@@ -197,6 +198,7 @@ export default function Register() {
           </Button>
         </Card>
         {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
+        <DeleteAccount />
       </div>
     </div>
   );
