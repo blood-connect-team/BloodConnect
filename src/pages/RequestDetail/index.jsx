@@ -92,7 +92,7 @@ export default function RequestDetail() {
         ))}
       </dl>
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
-      {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" /></div>}
+      {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" targetUnits={request.units_needed} /></div>}
       {active && <DonationConfirmations requestId={request.id} unitsNeeded={request.units_needed} />}
       {active && <div className="mt-6 flex flex-wrap gap-3">
         <Button type="button" onClick={fulfill} disabled={busy} className="rounded-xl">Mark fulfilled</Button>
