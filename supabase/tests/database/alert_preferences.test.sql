@@ -85,5 +85,18 @@ reset role;
 select is((select reason from blood_mail_private.alerts where id = current_setting('test.owner_alert')::uuid),
   'preference', 'requester-only skip reason is preference');
 
+-- Use the current Karachi time so these checks do not depend on the CI clock.
+update public.donors set quiet_hours_enabled = true,
+  quiet_hours_start = (now() at time zone 'Asia/Karachi' - interval '1 hour')::time,
+  quiet_hours_end = (now() at time zone 'Asia/Karachi' + interval '1 hour')::time
+where profile_id = '00000000-0000-4000-a035-000000000002';
+insert into public.blood_requests (id, requester_id, blood_group, city_id, hospital_name, urgency, contact_phone) values
+ ('00000000-0000-4000-b035-000000000002', '00000000-0000-4000-a035-000000000003', 'O+', current_setting('test.city')::smallint, 'Synthetic Hospital', 'high', '+923000000000'),
+ ('00000000-0000-4000-b035-000000000003', '00000000-0000-4000-a035-000000000003', 'O+', current_setting('test.city')::smallint, 'Synthetic Hospital', 'critical', '+923000000000');
+select set_config('test.quiet_job', public.queue_new_request_email('00000000-0000-4000-b035-000000000002', '00000000-0000-4000-a035-000000000002')::text, true);
+select is(public.claim_blood_email(current_setting('test.quiet_job')::uuid), null::jsonb, 'high respects quiet hours');
+select is((select reason from blood_mail_private.alerts where id = current_setting('test.quiet_job')::uuid), 'quiet_hours', 'quiet hours skip is recorded');
+select set_config('test.critical_job', public.queue_new_request_email('00000000-0000-4000-b035-000000000003', '00000000-0000-4000-a035-000000000002')::text, true);
+select ok(public.claim_blood_email(current_setting('test.critical_job')::uuid) is not null, 'critical bypasses quiet hours');
 select * from finish();
 rollback;
