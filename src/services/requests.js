@@ -75,6 +75,15 @@ export async function extendRequest(requestId, hours) {
     'Could not extend the request.');
 }
 
+export async function editRequest(requestId, { units, neededBy, notes, contactPhone }) {
+  if (isMockDataMode) throw new Error('Request editing is unavailable in mock mode.');
+  return unwrap(await supabase.rpc('edit_my_blood_request', {
+    p_request_id: requestId, p_units: Number(units),
+    p_needed_by: neededBy ? new Date(neededBy).toISOString() : null,
+    p_notes: notes.trim() || null, p_contact_phone: contactPhone,
+  }), 'Could not save request changes.');
+}
+
 /** Check only the caller's recent active requests before creating another. */
 export async function findSimilarRequest(userId, bloodGroup, cityId, now = new Date()) {
   if (isMockDataMode) return mockStore.findSimilarRequest(userId, bloodGroup, cityId);

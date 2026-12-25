@@ -37,6 +37,6 @@ export async function markInboxRead(userId, id = null) {
 
 export const INBOX_TITLES = {
   new_request: 'A matching blood request is available', accepted: 'A donor accepted your request',
-  withdrawn: 'A donor withdrew', cancelled: 'A request was cancelled',
+  withdrawn: 'A donor withdrew', updated: 'An accepted request was updated', cancelled: 'A request was cancelled',
   fulfilled: 'A request was fulfilled', expired: 'A request expired',
 };
