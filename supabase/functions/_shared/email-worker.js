@@ -1,5 +1,13 @@
 import { deliverAlertEmail } from './email-delivery.js';
 
+// Gateway verification still needs a legacy public JWT. The runtime may inject
+// a modern publishable key in SUPABASE_ANON_KEY after key migration.
+export function gatewayJwtForSetup(runtimeKey, providedKey) {
+  const candidate = providedKey ?? runtimeKey;
+  return typeof candidate === 'string' && candidate.length <= 4096
+    && /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(candidate) ? candidate : null;
+}
+
 // Only call this from a trusted server. The queue enforces current consent and quotas.
 export async function drainEmailQueue(store, send, limit = 10) {
   const ids = await store.list(Math.max(1, Math.min(10, limit)));
@@ -11,11 +19,13 @@ export async function drainEmailQueue(store, send, limit = 10) {
   return counts;
 }
 
-export async function authorizedServiceRequest(header, serviceKey) {
-  if (!header || !serviceKey || !header.startsWith('Bearer ')) return false;
+export async function authorizedServiceRequest(header, serviceKey, apiKey) {
+  const credential = apiKey?.startsWith('sb_secret_') ? apiKey
+    : header?.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!credential || !serviceKey) return false;
   const encoder = new TextEncoder();
   const digest = (value) => crypto.subtle.digest('SHA-256', encoder.encode(value));
-  const [actual, expected] = await Promise.all([digest(header.slice(7)), digest(serviceKey)]);
+  const [actual, expected] = await Promise.all([digest(credential), digest(serviceKey)]);
   const a = new Uint8Array(actual);
   const b = new Uint8Array(expected);
   let difference = 0;
