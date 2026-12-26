@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue } from '../../supabase/functions/_shared/email-worker.js';
+import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue, gatewayJwtForSetup } from '../../supabase/functions/_shared/email-worker.js';
 import { createEmailStore } from '../../supabase/functions/_shared/email-delivery.js';
 
 test('only the exact server bearer key can invoke the worker', async () => {
@@ -8,6 +8,18 @@ test('only the exact server bearer key can invoke the worker', async () => {
   assert.equal(await authorizedServiceRequest('Bearer user-key', 'server-key'), false);
   assert.equal(await authorizedServiceRequest(null, 'server-key'), false);
   assert.equal(await authorizedServiceRequest('Bearer ', ''), false);
+  assert.equal(await authorizedServiceRequest('Bearer public-jwt', 'sb_secret_synthetic', 'sb_secret_synthetic'), true);
+  assert.equal(await authorizedServiceRequest('Bearer public-jwt', 'sb_secret_synthetic', 'sb_secret_wrong'), false);
+  assert.equal(await authorizedServiceRequest('Bearer public-jwt', 'sb_secret_synthetic', 'sb_publishable_synthetic'), false);
+});
+
+test('gateway setup handles modern runtime keys without using them as JWTs', () => {
+  const jwt = 'eyJ0ZXN0.eyJ0ZXN0.c2ln';
+  assert.equal(gatewayJwtForSetup(jwt), jwt);
+  assert.equal(gatewayJwtForSetup('sb_publishable_synthetic'), null);
+  assert.equal(gatewayJwtForSetup('sb_publishable_synthetic', jwt), jwt);
+  assert.equal(gatewayJwtForSetup(jwt, 'sb_secret_synthetic'), null);
+  assert.equal(gatewayJwtForSetup(jwt, {}), null);
 });
 
 test('scheduled wakeups require a fresh, valid signature', async () => {

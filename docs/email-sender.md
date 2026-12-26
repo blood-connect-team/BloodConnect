@@ -24,19 +24,35 @@ verified domain before a public launch.
 ## Automatic wakeups
 
 Queue inserts wake the worker through `pg_net`. Supabase Cron checks once per
-minute for missed wakeups and eligible retries. Both remain inactive until
-the following Vault values are configured after the staged dispatcher and
-quiet hours are integrated.
+minute for missed wakeups and eligible retries. The staged dispatcher also runs
+each minute. Apply migrations and deploy the current worker before setup.
 
-- `blood_email_project_ref` is the intended Supabase project reference.
-- `blood_email_gateway_jwt` is that project's public legacy anon JWT.
-- `blood_email_worker_token` is a random 32-byte hex token. Set the identical
-  value in Edge Function Secrets as `BLOOD_WORKER_TOKEN`.
-- `blood_email_enabled` must be `true` to enable wakeups. Set it last.
+The current migrations keep a generated signing token in the private worker
+table. The Edge runtime reads it through a service-only RPC. No separate
+`BLOOD_WORKER_TOKEN`, project-ref or enabled Vault setting is needed.
 
-Enter secret values through the respective secure dashboards. The dedicated
-token may be briefly visible to database administrators in the `pg_net` queue.
-The migration removes public queue access. Rotate the token if exposed.
+Configure `blood_email_gateway_jwt` through the protected runtime:
+
+```powershell
+./scripts/configure-email-gateway.ps1 -ProjectRef <project-reference>
+```
+
+Run from an authorized Supabase CLI session. The script captures keys in memory,
+sends the public legacy anon JWT on Authorization and the modern private server
+key on apikey, and calls the service-only setup route. It prints no credentials.
+The database validates the public JWT's role and project before storing it.
+Gateway JWT verification remains enabled; scheduled requests additionally need
+a fresh signed wakeup. Public and signed-in-user keys cannot configure it.
+
+After key migration, deprecated runtime variables may contain modern keys.
+Using a legacy service JWT against a runtime modern secret causes worker 401.
+Using a publishable key where the setup RPC needs a legacy public JWT causes
+configuration failure. Deploy the current source and rerun the setup script.
+
+Use `docs/email-gateway-diagnostics.sql` with a read-only CLI database query to
+check job and HTTP status without retrieving Vault values, request headers or
+recipient details. A successful cron run alone does not prove email delivery:
+verify the private queue outcome and the approved recipient's inbox separately.
 
 The queue rechecks matching, expiry, email preference and the rolling
 three-new-alert cap. An ambiguous SMTP outcome is never retried automatically.
