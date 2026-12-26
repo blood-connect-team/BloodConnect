@@ -8,12 +8,12 @@ import { useAuth } from '../../app/providers/auth-context';
 import { passwordLogin, requestPasswordReset } from '../../services/auth';
 import EmailVerification from './EmailVerification';
 import { SetPassword } from './SetPassword';
+import { safeNext } from '../../utils/safeNext';
 
 export default function Login() {
   const [params] = useSearchParams();
   const mode = params.get('mode');
-  const value = params.get('next');
-  const next = value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
+  const next = safeNext(params.get('next'));
   const { user, profile, loading, profileError, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');

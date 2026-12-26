@@ -6,6 +6,7 @@ import { Logo } from '../../components/common/Logo';
 import { useAuth } from '../../app/providers/auth-context';
 import { devCodeLogin, devLoginEnabled, sendLoginCode, verifyLoginCode } from '../../services/auth';
 import { SetPassword } from './SetPassword';
+import { safeNext } from '../../utils/safeNext';
 
 /** Preview/local builds only: log in to the shared synthetic dev account with its dev code. */
 function DevLogin() {
@@ -40,8 +41,6 @@ function DevLogin() {
     </form>
   );
 }
-
-const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
 
 export default function Login() {
   const [params] = useSearchParams();
