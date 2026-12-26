@@ -6,6 +6,15 @@ const id = '00000000-0000-4000-a000-000000000001';
 const event = { type: 'new_request', requestId: id, bloodGroup: 'O+', urgency: 'high', hospital: 'Test Hospital',
   phone: '03000000000', patientReference: 'Private reference' };
 
+test('deletion notices contain no request or deleted account fields', () => {
+  for (const type of ['cancelled', 'expired', 'withdrawn']) {
+    const message = renderAlertEmail({ ...event, type, deleted: true });
+    assert.match(message.text, /account involved in this request was deleted/);
+    assert.doesNotMatch(message.text, /O\+|high|Test Hospital|03000000000|Private reference/);
+  }
+  assert.throws(() => renderAlertEmail({ type: 'accepted', deleted: true }), /Invalid/);
+});
+
 test('request updates use generic content without private request fields', () => {
   const message = renderAlertEmail({ ...event, type: 'updated', notes: 'PRIVATE_NOTES' });
   assert.match(message.subject, /accepted blood request was updated/);
