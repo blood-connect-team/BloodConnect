@@ -1,5 +1,12 @@
 import { deliverAlertEmail } from './email-delivery.js';
 
+// A push outage must not prevent independent email attempts. Do not expose
+// provider exception messages, endpoints or device keys in the HTTP response.
+export async function runPushChannel(work) {
+  try { return await work(); }
+  catch { return { status: 'worker_failed' }; }
+}
+
 // Gateway verification still needs a legacy public JWT. The runtime may inject
 // a modern publishable key in SUPABASE_ANON_KEY after key migration.
 export function gatewayJwtForSetup(runtimeKey, providedKey) {
