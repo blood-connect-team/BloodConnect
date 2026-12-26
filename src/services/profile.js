@@ -25,16 +25,21 @@ export async function getMyDonor(userId) {
 
 /**
  * Creates or updates the caller's profile (name + E.164 phone). Role is never sent.
- * Insert and update are separate calls: the database only grants UPDATE on full_name/phone,
- * so an upsert (which would also "update" id) is rejected by design.
+ * Creation ignores an existing account ID, then updates only editable columns.
+ * Never use a conflict UPDATE that includes id or role: column grants deny it.
  */
 export async function saveProfile(userId, { fullName, phone }, exists) {
   if (isMockDataMode) return mockStore.saveProfile(userId, { fullName, phone });
   const values = { full_name: fullName.trim(), phone };
-  const query = exists
-    ? supabase.from('profiles').update(values).eq('id', userId)
-    : supabase.from('profiles').insert({ id: userId, ...values });
-  return unwrap(await query.select('id, full_name, phone, role').single(), 'Could not save your profile.');
+  const columns = 'id, full_name, phone, role';
+  if (!exists) {
+    const created = unwrap(await supabase.from('profiles')
+      .upsert({ id: userId, ...values }, { onConflict: 'id', ignoreDuplicates: true })
+      .select(columns).maybeSingle(), 'Could not save your profile.');
+    if (created) return created;
+  }
+  return unwrap(await supabase.from('profiles').update(values).eq('id', userId)
+    .select(columns).single(), 'Could not save your profile.');
 }
 
 export async function saveDonor(userId, { bloodGroup, cityId, area, available, availableFrom, neverDonated, lastDonation }) {
