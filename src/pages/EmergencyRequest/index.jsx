@@ -186,6 +186,11 @@ export default function EmergencyRequest() {
           </Field>
           <fieldset className="space-y-3 rounded-2xl border border-gray-200 p-4">
             <legend className="px-1 text-sm font-bold text-gray-700">Hospital map pin (optional)</legend>
+            <p className="text-sm text-amber-900 rounded-xl bg-amber-50 p-3">
+              Automatic email and device alerts need a confirmed hospital pin. Without it, matching donors can still
+              find your request in their dashboard and inbox, but automatic alerts will not start.
+              Alerts also depend on donor settings and sending limits.
+            </p>
             <p className="text-xs leading-relaxed text-gray-600">Copy the hospital or meeting-point coordinates from your map. Use the hospital location, not a donor’s home or live location.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id="req-latitude" label="Latitude" error={errors.latitude}>
