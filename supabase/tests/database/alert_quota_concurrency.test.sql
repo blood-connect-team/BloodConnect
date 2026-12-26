@@ -27,18 +27,28 @@ select ('00000000-0000-4000-c157-' || lpad(i::text, 12, '0'))::uuid,
 from generate_series(1, 4) i;
 
 -- Generate a disposable credential inside the test database; never print it.
+create temporary table quota_test_credential as select gen_random_uuid()::text as password;
 do $$
-declare test_password text := gen_random_uuid()::text;
+declare test_password text;
 begin
+  select password into test_password from quota_test_credential;
   execute format('create role quota_test_worker login password %L', test_password);
   grant usage on schema public to quota_test_worker;
   grant execute on function public.claim_blood_email(uuid) to quota_test_worker;
+end;
+$$;
+-- Commit the login before other connections can authenticate with it.
+do $$
+declare test_password text;
+begin
+  select password into test_password from quota_test_credential;
   perform extensions.dblink_connect('quota_first',
     'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
   perform extensions.dblink_connect('quota_second',
     'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
 end;
 $$;
+drop table quota_test_credential;
 select extensions.dblink_exec('quota_first', 'begin');
 select ok(result is not null, 'first worker reserves the final available slot')
 from extensions.dblink('quota_first',
