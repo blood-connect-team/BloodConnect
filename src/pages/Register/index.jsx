@@ -15,8 +15,7 @@ import { saveDonor, saveProfile } from '../../services/profile';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
 import { DonorAreaPin } from './DonorAreaPin';
 import { DeleteAccount } from './DeleteAccount';
-
-const safeNext = (value) => (value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard');
+import { safeNext } from '../../utils/safeNext';
 
 function validate(f, cities) {
   const e = {};
