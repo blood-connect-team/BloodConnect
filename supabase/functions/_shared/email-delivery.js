@@ -33,6 +33,16 @@ export function createEmailStore(client) {
 }
 
 export function renderAlertEmail(event, { unsubscribeToken } = {}) {
+  if (event?.deleted === true) {
+    if (!['cancelled', 'expired', 'withdrawn'].includes(event.type)) throw new Error('Invalid alert event.');
+    const lines = [eventTitles[event.type], 'An account involved in this request was deleted.',
+      'Open your BloodConnect dashboard for the latest status. Previously shared contacts are no longer available in the app.',
+      'https://blood-connect-65z.pages.dev/dashboard'];
+    if (unsubscribeToken && idPattern.test(unsubscribeToken)) {
+      lines.push(`Unsubscribe from email alerts: https://blood-connect-65z.pages.dev/unsubscribe?token=${unsubscribeToken}`);
+    }
+    return { subject: `BloodConnect: ${eventTitles[event.type]}`, text: lines.join('\n') };
+  }
   if (!event || !Object.hasOwn(eventTitles, event.type) || !idPattern.test(event.requestId)
     || !groups.has(event.bloodGroup) || !urgencyLevels.has(event.urgency)) {
     throw new Error('Invalid alert event.');

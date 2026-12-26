@@ -56,3 +56,15 @@ verify the private queue outcome and the approved recipient's inbox separately.
 
 The queue rechecks matching, expiry, email preference and the rolling
 three-new-alert cap. An ambiguous SMTP outcome is never retried automatically.
+
+Account deletion keeps generic cancellation/expiry/withdrawal deliveries for
+remaining recipients. These notices contain only the status and a dashboard
+link, without the deleted request's hospital, group, contact or patient reference.
+Donor email opt-out and quiet hours still apply; status notices do not consume
+the new-request cap. Push still requires a surviving device subscription.
+Account deletion and contact revocation commit independently of delivery results.
+
+Deployment order for migration `20261227010000_deletion_status_delivery`:
+deploy the updated `send-blood-email` function first (the renderer accepts both
+existing events and generic deletion events), then apply the migration.
+This avoids old workers rejecting the new generic event format.
