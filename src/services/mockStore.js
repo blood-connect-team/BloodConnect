@@ -1,3 +1,5 @@
+import { DEFAULT_QUIET_HOURS_START, DEFAULT_QUIET_HOURS_END, validateQuietHours, normalizeTimeHHMM } from '../utils/alertPreferences.js';
+
 const SYNTHETIC_CITY = { id: 1, name: 'Karachi', province: 'Sindh' };
 
 const DONOR_USER_ID = '00000000-0000-4000-a047-000000000001';
@@ -28,6 +30,9 @@ function initialState() {
         available: true,
         available_from: null,
         notify_email: true,
+        quiet_hours_enabled: false,
+        quiet_hours_start: DEFAULT_QUIET_HOURS_START,
+        quiet_hours_end: DEFAULT_QUIET_HOURS_END,
         never_donated: true,
         last_donation_date: null,
         cities: { name: 'Karachi' },
@@ -185,6 +190,9 @@ export function createMockStore() {
         never_donated: neverDonated ?? null,
         last_donation_date: lastDonation || null,
         notify_email: existing.notify_email ?? true,
+        quiet_hours_enabled: existing.quiet_hours_enabled ?? false,
+        quiet_hours_start: existing.quiet_hours_start ?? DEFAULT_QUIET_HOURS_START,
+        quiet_hours_end: existing.quiet_hours_end ?? DEFAULT_QUIET_HOURS_END,
         cities: { name: SYNTHETIC_CITY.name },
       };
       state.donors[userId] = updated;
@@ -201,6 +209,18 @@ export function createMockStore() {
       if (!state.donors[userId]) throw new Error('Donor profile not found.');
       state.donors[userId].notify_email = enabled;
       return { notify_email: enabled };
+    },
+    setQuietHours(userId, { enabled, start, end }) {
+      assertNotError();
+      const donor = state.donors[userId];
+      if (!donor) throw new Error('Donor profile not found.');
+      // The database requires valid distinct times even when the window is off.
+      const error = validateQuietHours({ enabled: true, start, end });
+      if (error) throw new Error(error);
+      const values = { quiet_hours_enabled: Boolean(enabled),
+        quiet_hours_start: normalizeTimeHHMM(start), quiet_hours_end: normalizeTimeHHMM(end) };
+      Object.assign(donor, values);
+      return { ...values };
     },
     getMyDonorAreaPin(userId) {
       assertNotError();

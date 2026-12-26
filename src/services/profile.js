@@ -73,6 +73,7 @@ export async function setEmailPreference(userId, enabled) {
 }
 
 export async function setQuietHours(userId, { enabled, start, end }) {
+  if (isMockDataMode) return mockStore.setQuietHours(userId, { enabled, start, end });
   return unwrap(
     await supabase
       .from('donors')
