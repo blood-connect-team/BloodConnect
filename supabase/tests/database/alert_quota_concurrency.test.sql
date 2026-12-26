@@ -26,9 +26,19 @@ select ('00000000-0000-4000-c157-' || lpad(i::text, 12, '0'))::uuid,
   case when i <= 2 then now() else null end
 from generate_series(1, 4) i;
 
--- Use the local server socket; no hosted connection or credentials.
-select extensions.dblink_connect('quota_first', 'dbname=' || current_database());
-select extensions.dblink_connect('quota_second', 'dbname=' || current_database());
+-- Generate a disposable credential inside the test database; never print it.
+do $$
+declare test_password text := gen_random_uuid()::text;
+begin
+  execute format('create role quota_test_worker login password %L', test_password);
+  grant usage on schema public to quota_test_worker;
+  grant execute on function public.claim_blood_email(uuid) to quota_test_worker;
+  perform extensions.dblink_connect('quota_first',
+    'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
+  perform extensions.dblink_connect('quota_second',
+    'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
+end;
+$$;
 select extensions.dblink_exec('quota_first', 'begin');
 select ok(result is not null, 'first worker reserves the final available slot')
 from extensions.dblink('quota_first',
@@ -44,5 +54,7 @@ select is((select reason from blood_mail_private.alerts
   where id = '00000000-0000-4000-c157-000000000004'), 'quota', 'concurrent skip records quota reason');
 select extensions.dblink_disconnect('quota_first');
 select extensions.dblink_disconnect('quota_second');
+drop owned by quota_test_worker;
+drop role quota_test_worker;
 delete from auth.users where id::text like '00000000-0000-4000-a157-%';
 select * from finish();
