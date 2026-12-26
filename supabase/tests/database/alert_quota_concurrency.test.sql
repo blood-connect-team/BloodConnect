@@ -64,7 +64,8 @@ select is((select reason from blood_mail_private.alerts
   where id = '00000000-0000-4000-c157-000000000004'), 'quota', 'concurrent skip records quota reason');
 select extensions.dblink_disconnect('quota_first');
 select extensions.dblink_disconnect('quota_second');
-drop owned by quota_test_worker;
+revoke execute on function public.claim_blood_email(uuid) from quota_test_worker;
+revoke usage on schema public from quota_test_worker;
 drop role quota_test_worker;
 delete from auth.users where id::text like '00000000-0000-4000-a157-%';
 select * from finish();
