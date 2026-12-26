@@ -43,9 +43,9 @@ declare test_password text;
 begin
   select password into test_password from quota_test_credential;
   perform extensions.dblink_connect('quota_first',
-    'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
+    'host=' || host(inet_server_addr()) || ' dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
   perform extensions.dblink_connect('quota_second',
-    'host=127.0.0.1 dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
+    'host=' || host(inet_server_addr()) || ' dbname=' || current_database() || ' user=quota_test_worker password=' || test_password);
 end;
 $$;
 drop table quota_test_credential;
