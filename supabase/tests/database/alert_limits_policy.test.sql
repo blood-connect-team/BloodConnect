@@ -85,5 +85,33 @@ select set_config('test.j5', public.queue_new_request_email('00000000-0000-4000-
 select ok((public.claim_blood_email(current_setting('test.j5')::uuid)->>'token') is not null, '5th claimed after 24h boundary');
 reset role;
 
+-- Exactly 24 hours is outside the rolling window (not just 24h + 1m).
+update blood_mail_private.alerts set reserved_at = now() - interval '24 hours'
+  where id = current_setting('test.j2')::uuid;
+select is((select count(*) from blood_mail_private.alerts
+  where recipient_id = '00000000-0000-4000-a057-000000000001' and kind = 'new_request'
+    and reserved_at > now() - interval '24 hours' and status in ('leased', 'accepted')),
+  2::bigint, 'exactly 24-hour-old reservation frees its quota slot');
+
+-- In-flight leases consume quota before the provider finishes. Critical does not bypass it.
+update blood_mail_private.alerts set reserved_at = now()
+  where id = current_setting('test.j2')::uuid;
+update public.blood_requests set urgency = 'critical'
+  where id = '00000000-0000-4000-b057-000000000004';
+-- Reset only the previously skipped fixture to check the independent Critical path.
+update blood_mail_private.alerts set status = 'queued', reason = null
+  where id = current_setting('test.j4')::uuid;
+select is(public.claim_blood_email(current_setting('test.j4')::uuid), null::jsonb,
+  'critical request cannot bypass quota including an in-flight lease');
+select is((select reason from blood_mail_private.alerts where id = current_setting('test.j4')::uuid),
+  'quota', 'critical quota skip has accurate reason');
+select is(public.queue_new_request_email('00000000-0000-4000-b057-000000000005',
+  '00000000-0000-4000-a057-000000000001'), current_setting('test.j5')::uuid,
+  'queue retry retains the original notification identity');
+select is((select count(*) from public.notifications where channel = 'in_app' and kind = 'new_request'
+  and request_id = '00000000-0000-4000-b057-000000000004'
+  and recipient_id = '00000000-0000-4000-a057-000000000001'), 1::bigint,
+  'email quota skip leaves exactly one inbox entry');
+
 select * from finish();
 rollback;
