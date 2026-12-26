@@ -1,6 +1,7 @@
 import { isMockDataMode } from '../lib/dataSource';
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
+import { pushSubscriptionValues } from '../utils/pushSubscription';
 
 export function pushSupported() {
   if (isMockDataMode) return false;
@@ -37,9 +38,7 @@ export async function enablePush() {
     ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const json = subscription.toJSON();
   try {
-    unwrap(await supabase.rpc('save_my_push_subscription', {
-      p_endpoint: subscription.endpoint, p_p256dh: json.keys.p256dh, p_auth: json.keys.auth,
-    }), 'Could not save notifications.');
+    unwrap(await supabase.rpc('save_my_push_subscription', pushSubscriptionValues(json)), 'Could not save notifications.');
   } catch (failure) {
     await subscription.unsubscribe();
     throw failure;
