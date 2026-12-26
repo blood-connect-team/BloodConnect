@@ -46,7 +46,10 @@ export default function Register() {
   const [cities, setCities] = useState([]);
   const [citiesError, setCitiesError] = useState(null);
   const [citiesLoading, setCitiesLoading] = useState(true);
-  const [f, setF] = useState(() => readRegisterDraft?.() ?? ({
+  const [f, setF] = useState(() => {
+    const draft = readRegisterDraft?.();
+    if (draft) return { ...draft, donate: Boolean(donor) || draft.donate };
+    return ({
     name: profile?.full_name ?? '',
     phone: profile?.phone ?? '',
     donate: donor ? true : !profile,
@@ -58,7 +61,8 @@ export default function Register() {
     history: donor?.never_donated ? 'never' : donor?.last_donation_date ? 'dated' : 'unknown',
     lastDonation: donor?.last_donation_date ?? '',
     consent: Boolean(profile),
-  }));
+    });
+  });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -127,13 +131,16 @@ export default function Register() {
             <input id="reg-phone" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0300 1234567" className={box(errors.phone)} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'reg-phone-error' : undefined} />
           </Field>
 
-          <label className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50/60 p-4 cursor-pointer">
+          {donor ? <div className="rounded-2xl border border-red-100 bg-red-50/60 p-4">
+            <p className="text-sm font-bold text-gray-900">You are registered as a donor</p>
+            <p className="mt-1 text-xs text-gray-600">To pause new matching requests, turn off Available for emergencies below and save. Your existing accepted requests stay active.</p>
+          </div> : <label className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50/60 p-4 cursor-pointer">
             <input type="checkbox" checked={f.donate} onChange={(e) => set('donate', e.target.checked)} className="mt-1 h-4 w-4 accent-red-600" />
             <span>
               <span className="block text-sm font-bold text-gray-900">I want to register as a blood donor</span>
               <span className="block text-xs text-gray-600">Untick if you only want to request blood for someone.</span>
             </span>
-          </label>
+          </label>}
 
           {f.donate && (
             <div className="space-y-5">
