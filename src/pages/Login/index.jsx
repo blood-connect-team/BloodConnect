@@ -14,13 +14,14 @@ export default function Login() {
   const mode = params.get('mode');
   const value = params.get('next');
   const next = value?.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
-  const { user, profile, loading, profileError } = useAuth();
+  const { user, profile, loading, profileError, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [retryingProfile, setRetryingProfile] = useState(false);
   const setup = mode === 'setup' || mode === 'signup';
   const recovery = mode === 'recovery';
   const forgot = mode === 'forgot';
@@ -55,6 +56,25 @@ export default function Login() {
   if (loading) return <p role="status" className="p-8">Checking your session…</p>;
   if (recovery && user) return <SetPassword next={next} />;
   if (recovery) return <div className="p-8"><p>Open the latest recovery link from your email.</p><Link to="/login?mode=forgot">Request a new link</Link></div>;
+
+  if (user && profileError && !forgot) return (
+    <div className="min-h-[calc(100vh-4rem)] bg-red-50/40 px-4 py-10">
+      <Card as="section" className="mx-auto max-w-md space-y-5 rounded-3xl border-gray-100 p-8">
+        <Logo variant="compact" />
+        <h1 className="text-2xl font-extrabold">Could not load your profile</h1>
+        <p className="text-sm text-gray-600">You are logged in. Retry loading your profile to continue; you do not need to enter your password again.</p>
+        <p role="alert" className="text-sm text-red-700">{profileError}</p>
+        <Button type="button" isLoading={retryingProfile} onClick={async () => {
+          setRetryingProfile(true);
+          try { await refreshProfile(); }
+          catch (failure) { toast.error(failure.message); }
+          finally { setRetryingProfile(false); }
+        }} className="h-12 w-full rounded-xl font-bold">
+          {retryingProfile ? 'Loading profile…' : 'Retry profile'}
+        </Button>
+      </Card>
+    </div>
+  );
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-red-50/40 px-4 py-10">
