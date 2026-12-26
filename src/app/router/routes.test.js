@@ -116,6 +116,8 @@ test('requester without a donor profile reaches the request form with no urgency
     assert.doesNotMatch(html, /value="medium"/);
     assert.match(html, /No patient medical details or contact numbers/);
     assert.match(html, /req-neededBy/);
+    assert.match(html, /Automatic email and device alerts need a confirmed hospital pin/);
+    assert.match(html, /automatic alerts will not start/);
   } finally { router.dispose(); }
 });
 
