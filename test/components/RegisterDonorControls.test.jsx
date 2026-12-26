@@ -48,3 +48,23 @@ it('requester without donor enrollment can still opt into donation', async () =>
   fireEvent.click(enrollment);
   expect(await screen.findByLabelText('Blood group')).toBeTruthy();
 });
+
+it('retains a new registration after donor failure and completes on retry', async () => {
+  vi.mocked(saveDonor).mockRejectedValueOnce(new Error('Synthetic donor save failure')).mockResolvedValueOnce({});
+  const refreshProfile = vi.fn().mockResolvedValue();
+  const clearRegisterDraft = vi.fn();
+  mount({ profile: null, donor: null, refreshProfile, clearRegisterDraft,
+    readRegisterDraft: () => ({ name: 'Synthetic New Donor', phone: '+923000000001', donate: true,
+      blood: 'O+', cityId: '1', area: '', available: true, availableFrom: '', history: 'never', lastDonation: '', consent: true }) });
+  await screen.findByRole('option', { name: 'Karachi' });
+  fireEvent.click(screen.getByRole('button', { name: 'Complete registration' }));
+  await waitFor(() => expect(saveDonor).toHaveBeenCalledTimes(1));
+  expect(clearRegisterDraft).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Full name').value).toBe('Synthetic New Donor');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Complete registration' }).disabled).toBe(false));
+  fireEvent.click(screen.getByRole('button', { name: 'Complete registration' }));
+  await waitFor(() => expect(clearRegisterDraft).toHaveBeenCalledOnce());
+  expect(saveProfile).toHaveBeenCalledTimes(2);
+  expect(saveDonor).toHaveBeenCalledTimes(2);
+  expect(refreshProfile).toHaveBeenCalledOnce();
+});

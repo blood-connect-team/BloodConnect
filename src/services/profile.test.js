@@ -12,6 +12,42 @@ before(async () => {
 });
 after(async () => { await server?.close(); });
 
+test('stale new-profile retry updates only the same account after the first insert committed', async () => {
+  const original = supabase.from;
+  const uid = '00000000-0000-4000-a210-000000000001';
+  let stored = null;
+  let mode;
+  let payload;
+  let updates = 0;
+  const query = {
+    insert(value) { mode = 'insert'; payload = value; return query; },
+    upsert(value, options) {
+      assert.deepEqual(options, { onConflict: 'id', ignoreDuplicates: true });
+      mode = 'ignore'; payload = value; return query;
+    },
+    update(value) { mode = 'update'; payload = value; updates++; return query; },
+    eq(column, value) { assert.equal(column, 'id'); assert.equal(value, uid); return query; },
+    select() { return query; },
+    async maybeSingle() {
+      if (stored && mode === 'ignore') return { data: null, error: null };
+      return query.single();
+    },
+    async single() {
+      if (stored && mode === 'insert') return { data: null, error: { code: '23505', message: 'duplicate profiles primary key' } };
+      if (mode === 'update') assert.deepEqual(Object.keys(payload).sort(), ['full_name', 'phone']);
+      stored = { ...stored, id: uid, ...payload };
+      return { data: stored, error: null };
+    },
+  };
+  supabase.from = (table) => { assert.equal(table, 'profiles'); return query; };
+  try {
+    await services.saveProfile(uid, { fullName: 'Synthetic First', phone: '+923000000001' }, false);
+    const retried = await services.saveProfile(uid, { fullName: 'Synthetic Retried', phone: '+923000000001' }, false);
+    assert.equal(retried.full_name, 'Synthetic Retried');
+    assert.equal(updates, 1);
+  } finally { supabase.from = original; }
+});
+
 test('donor save persists or clears the optional pause date', async () => {
   const original = supabase.from;
   const payloads = [];
