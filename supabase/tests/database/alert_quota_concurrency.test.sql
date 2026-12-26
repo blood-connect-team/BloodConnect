@@ -16,12 +16,13 @@ select ('00000000-0000-4000-b157-' || lpad(i::text, 12, '0'))::uuid,
   ('00000000-0000-4000-a157-' || lpad((2 + i / 3)::text, 12, '0'))::uuid,
   'AB-', c.id, 'Synthetic Quota Hospital', 'normal', '+923000000000'
 from generate_series(1, 4) i cross join public.cities c where c.name = 'Karachi';
-insert into blood_mail_private.alerts(id, request_id, recipient_id, kind, event_key, status, reserved_at)
+insert into blood_mail_private.alerts(id, request_id, recipient_id, kind, event_key, status, reserved_at, accepted_at)
 select ('00000000-0000-4000-c157-' || lpad(i::text, 12, '0'))::uuid,
   ('00000000-0000-4000-b157-' || lpad(i::text, 12, '0'))::uuid,
   '00000000-0000-4000-a157-000000000001', 'new_request',
   ('00000000-0000-4000-b157-' || lpad(i::text, 12, '0'))::uuid,
   case when i <= 2 then 'accepted' else 'queued' end,
+  case when i <= 2 then now() else null end,
   case when i <= 2 then now() else null end
 from generate_series(1, 4) i;
 
