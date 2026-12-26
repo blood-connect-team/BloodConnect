@@ -6,6 +6,12 @@ const id = '00000000-0000-4000-a000-000000000001';
 const event = { type: 'new_request', requestId: id, bloodGroup: 'O+', urgency: 'high', hospital: 'Test Hospital',
   phone: '03000000000', patientReference: 'Private reference' };
 
+test('request updates use generic content without private request fields', () => {
+  const message = renderAlertEmail({ ...event, type: 'updated', notes: 'PRIVATE_NOTES' });
+  assert.match(message.subject, /accepted blood request was updated/);
+  assert.doesNotMatch(message.text, /03000000000|Private reference|PRIVATE_NOTES/);
+});
+
 test('renders only approved fields and a fixed app link', () => {
   const message = renderAlertEmail({ ...event, hospital: 'Test Hospital\nInjected header' });
   assert.match(message.text, /O\+/);

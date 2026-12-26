@@ -4,6 +4,7 @@ const eventTitles = {
   new_request: 'New matching blood request',
   accepted: 'A request response was accepted',
   withdrawn: 'A request response was withdrawn',
+  updated: 'An accepted blood request was updated',
   cancelled: 'A blood request was cancelled',
   fulfilled: 'A blood request was marked fulfilled',
   expired: 'A blood request expired',
