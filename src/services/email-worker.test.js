@@ -1,7 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue, gatewayJwtForSetup } from '../../supabase/functions/_shared/email-worker.js';
+import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue, gatewayJwtForSetup, runPushChannel } from '../../supabase/functions/_shared/email-worker.js';
 import { createEmailStore } from '../../supabase/functions/_shared/email-delivery.js';
+
+test('push outage preserves independent email attempts and safe channel outcomes', async () => {
+  const push = await runPushChannel(async () => { throw new Error('PRIVATE_DEVICE_ENDPOINT'); });
+  assert.deepEqual(push, { status: 'worker_failed' });
+  const outcomes = [];
+  let attempts = 0;
+  const eventId = '00000000-0000-4000-a031-000000000001';
+  const store = {
+    list: async () => [eventId],
+    reserve: async () => ({ token: 'synthetic-lease', address: 'donor@example.test',
+      event: { type: 'new_request', requestId: eventId, bloodGroup: 'O+', urgency: 'high', hospital: 'Synthetic Hospital' } }),
+    finish: async (id, token, outcome) => outcomes.push(outcome),
+  };
+  const email = await drainEmailQueue(store, async () => { attempts++; return { accepted: true }; });
+  assert.equal(attempts, 1);
+  assert.deepEqual(email, { accepted: 1, failed: 0, skipped: 0 });
+  assert.equal(outcomes[0].reason, 'provider_accepted');
+  assert.doesNotMatch(JSON.stringify({ ...email, push }), /PRIVATE_DEVICE_ENDPOINT|donor@example.test/);
+});
+
+test('successful push result is preserved independently of email setup', async () => {
+  assert.deepEqual(await runPushChannel(async () => ({ accepted: 2, failed: 1 })), { accepted: 2, failed: 1 });
+});
 
 test('only the exact server bearer key can invoke the worker', async () => {
   assert.equal(await authorizedServiceRequest('Bearer server-key', 'server-key'), true);

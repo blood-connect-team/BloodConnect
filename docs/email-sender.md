@@ -57,6 +57,32 @@ verify the private queue outcome and the approved recipient's inbox separately.
 The queue rechecks matching, expiry, email preference and the rolling
 three-new-alert cap. An ambiguous SMTP outcome is never retried automatically.
 
+Push and email are independent channels. If the push worker fails, the response
+records `push.status = worker_failed` and still attempts the email queue. This
+marker is a channel failure, not a per-message acceptance count. Provider errors
+and private device endpoints are not returned. Leased push jobs retain their
+existing timeout/reconciliation behavior; emails keep their own recorded results.
+
+## Verification record for the initial Gmail pilot (#31)
+
+Gmail SMTP is the approved initial provider; the older provider-deferred ticket
+text is superseded for this pilot. The automatic synthetic test under #135
+recorded provider acceptance without manually invoking the worker, and the
+approved inbox owner separately confirmed receipt. This is evidence for the
+initial route, not a guarantee of future delivery or public-beta readiness.
+
+The integrated policy is covered by database tests for email reservations,
+concurrent quota claims, quiet hours, retry identity, dispatch timing/targets,
+inbox isolation, request updates and deletion delivery. JavaScript tests cover
+the SMTP adapter outcomes, safe templates and push-failure independence.
+The browser calls only user-scoped app services; sending credentials, recipient
+addresses and privileged outbox claims remain on the backend.
+
+Gmail applies its own account sending allowance and can reject or delay mail.
+Explicit temporary SMTP rejection may be retried once; ambiguous delivery is
+not retried. Review a domain-backed sender and provider retention before a
+larger launch. Gmail cannot recall mail already accepted or delivered.
+
 Account deletion keeps generic cancellation/expiry/withdrawal deliveries for
 remaining recipients. These notices contain only the status and a dashboard
 link, without the deleted request's hospital, group, contact or patient reference.

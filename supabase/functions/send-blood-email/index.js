@@ -2,7 +2,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import nodemailer from 'npm:nodemailer@10.6.8';
 import { createEmailStore } from '../_shared/email-delivery.js';
-import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue, gatewayJwtForSetup } from '../_shared/email-worker.js';
+import { authorizedServiceRequest, authorizedWakeup, drainEmailQueue, gatewayJwtForSetup, runPushChannel } from '../_shared/email-worker.js';
 import { drainPushQueue } from '../_shared/push-delivery.js';
 
 Deno.serve(async (request) => {
@@ -47,18 +47,18 @@ Deno.serve(async (request) => {
   const vapidPrivate = Deno.env.get('BLOOD_VAPID_PRIVATE_KEY');
   let push = null;
   if (url && vapidPublic && vapidPrivate) {
-    try {
+    push = await runPushChannel(async () => {
       const client = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
       const { default: webpush } = await import('npm:web-push@3.6.7');
-      push = await drainPushQueue(client, (subscription, payload) => webpush.sendNotification(subscription, payload, {
+      return drainPushQueue(client, (subscription, payload) => webpush.sendNotification(subscription, payload, {
         vapidDetails: { subject: 'https://blood-connect-65z.pages.dev/', publicKey: vapidPublic, privateKey: vapidPrivate },
         TTL: 300, timeout: 15000,
       }));
-    } catch {
-      return new Response('Push worker failed', { status: 500 });
-    }
+    });
   }
-  if (!url || !user || !password) return Response.json({ push }, { status: push ? 200 : 503 });
+  if (!url || !user || !password) return Response.json({ push }, {
+    status: push && push.status !== 'worker_failed' ? 200 : 503,
+  });
 
   const transport = nodemailer.createTransport({
     host: 'smtp.gmail.com', port: 465, secure: true,
