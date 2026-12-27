@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
 import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requests';
 import { formatBloodComponent } from '../../services/request-options';
 import { hospitalMapLink } from '../../utils/requestForm';
-import { RequestContacts } from '../Dashboard/RequestContacts';
 import { DonationConfirmations } from './DonationConfirmations';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
+import { RequestTracking } from './RequestTracking';
 import NotFound from '../NotFound';
 import { ExtendRequest } from './ExtendRequest';
 import { EditRequest } from './EditRequest';
@@ -79,9 +78,9 @@ export default function RequestDetail() {
   ];
 
   return (
-    <Card as="section" className="mx-auto max-w-3xl rounded-3xl border-gray-100 p-5 sm:p-8">
-      <Link to="/dashboard/requests" className="text-sm font-bold text-red-700 underline">Back to My requests</Link>
-      <h1 className="mt-5 break-words text-2xl font-extrabold text-gray-900">{request.hospital_name}</h1>
+    <RequestTracking key={request.id} request={request} active={active}>
+      <details className="tracking-more">
+      <summary>Request details and actions</summary>
       <p className="mt-2 text-sm text-gray-600">This is your request. Your private reference is visible only to you.</p>
       <div className="mt-4"><SafetyNotice /></div>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -93,7 +92,6 @@ export default function RequestDetail() {
         ))}
       </dl>
       {mapLink && <a href={mapLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-bold text-red-700 underline">Check hospital location</a>}
-      {active && <div className="mt-6"><RequestContacts key={request.id} requestId={request.id} intro="Donors who accepted:" targetUnits={request.units_needed} /></div>}
       {active && <DonationConfirmations requestId={request.id} unitsNeeded={request.units_needed} />}
       {active && <div className="mt-6 flex flex-wrap gap-3">
         <Button type="button" onClick={fulfill} disabled={busy} className="rounded-xl">Mark fulfilled</Button>
@@ -101,6 +99,7 @@ export default function RequestDetail() {
       </div>}
       {active && !request.extension_used && <ExtendRequest requestId={request.id} onExtended={refresh} />}
       {active && <EditRequest key={request.id} request={request} onSaved={refresh} />}
-    </Card>
+      </details>
+    </RequestTracking>
   );
 }

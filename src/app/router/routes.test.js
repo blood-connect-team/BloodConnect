@@ -195,7 +195,7 @@ test('admin moderation route blocks normal users and renders for admins', async 
       loading: false,
       isAdmin: false,
     });
-    assert.doesNotMatch(html, /Moderation queue/);
+    assert.doesNotMatch(html, /Admin Moderation/);
   } finally {
     normalRouter.dispose();
   }
@@ -209,7 +209,7 @@ test('admin moderation route blocks normal users and renders for admins', async 
       loading: false,
       isAdmin: true,
     });
-    assert.match(html, /Moderation queue/);
+    assert.match(html, /Admin Moderation/);
   } finally {
     adminRouter.dispose();
   }
