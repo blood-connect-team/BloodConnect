@@ -8,10 +8,11 @@ export function MainLayout() {
   const launch = pathname === '/';
   const request = pathname === '/request';
   const register = pathname === '/register';
+  const profile = pathname === '/profile';
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {!launch && <MockModeBanner />}
-      {!launch && !request && !register && <Navbar />}
+      {!launch && !request && !register && !profile && <Navbar />}
       <main className="flex-1 w-full">
         <Outlet />
       </main>

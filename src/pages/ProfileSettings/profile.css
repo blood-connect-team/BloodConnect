@@ -1,0 +1,73 @@
+@font-face {
+  font-family: 'Profile Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+.profile-screen { min-height: 100dvh; background: #f1edea; color: #242122; padding-bottom: 48px; }
+.profile-header { border-bottom: 1px solid #ded9d5; }
+.profile-header-inner { max-width: 1160px; margin: auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-logo img { height: 40px; }
+.profile-nav { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #ded9d5; background: #faf9f8; border-radius: 999px; }
+.profile-nav a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; color: #514b48; font-size: .875rem; font-weight: 650; }
+.profile-nav a[aria-current] { background: #b91c1c; color: white; }
+.profile-mode, .profile-edit { background: #faf9f8; border: 1px solid #ded9d5; border-radius: 999px; padding: 10px 15px; font-size: .75rem; font-weight: 700; }
+.profile-content { max-width: 1024px; margin: auto; padding: 24px 16px; }
+.profile-title { margin-bottom: 18px; }
+.profile-title h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 750; line-height: 1.2; }
+.profile-urdu { display: block; width: fit-content; font-family: 'Profile Nastaliq', serif; font-size: .8rem; font-weight: 500; line-height: 2.2; color: #625e5b; }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
+.profile-main { grid-column: 1; grid-row: 1; display: grid; gap: 20px; }
+.profile-card, .profile-panel { background: #faf9f8; border: 1px solid #ded9d5; border-radius: 24px; padding: 20px; box-shadow: 0 5px 12px #3322170a; min-width: 0; }
+.profile-identity { display: flex; align-items: center; gap: 16px; }
+.profile-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-identity h2, .profile-donor-title h2 { font-size: 1.2rem; font-weight: 700; }
+.profile-identity p, .profile-identity small { color: #625e5b; font-size: .8rem; }
+.profile-avatar, .profile-blood { display: grid; place-items: center; flex: 0 0 56px; height: 56px; border-radius: 50%; color: #b91c1c; background: #f9e7e4; border: 1px solid #ffa9a0; font-size: 1.25rem; font-weight: 750; }
+.profile-edit { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; background: #efebe8; min-height: 40px; }
+.profile-donor { grid-column: 1; grid-row: 2; }
+.profile-donor-title, .profile-availability, .profile-panel summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.profile-blood { flex-basis: 48px; height: 48px; border-radius: 16px; color: white; background: #b91c1c; border: 0; }
+.profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0; margin-top: 12px; border-top: 1px solid #ded9d5; border-bottom: 1px solid #ded9d5; }
+.profile-stats > div { padding: 12px; border-radius: 16px; background: #efebe8; overflow-wrap: anywhere; }
+.profile-stats small, .profile-availability small, .profile-field small { display: block; color: #625e5b; font-size: .75rem; }
+.profile-stats strong { display: block; margin-top: 4px; font-size: .95rem; }
+.profile-availability { padding: 16px 0; cursor: pointer; }
+.profile-availability strong { font-size: 1rem; }
+.profile-availability input { appearance: none; width: 48px; height: 28px; border-radius: 20px; background: #918985; position: relative; cursor: pointer; flex-shrink: 0; }
+.profile-availability input:checked { background: #b91c1c; }
+.profile-availability input::after { content: ''; position: absolute; width: 20px; height: 20px; top: 4px; left: 4px; border-radius: 50%; background: white; }
+.profile-availability input:checked::after { left: 24px; }
+.profile-field { display: block; border-top: 1px solid #ded9d5; padding-top: 12px; margin-top: 4px; font-size: .8rem; font-weight: 650; }
+.profile-field input { display: block; width: 100%; min-height: 48px; margin: 4px 0 8px; padding: 10px 12px; border: 1px solid #ded9d5; border-radius: 16px; background: #efebe8; font-weight: 400; }
+.profile-error { color: #a51c1c; margin-top: 8px; font-size: .875rem; }
+.profile-side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: 20px; }
+.profile-panel summary { cursor: pointer; list-style: none; }
+.profile-panel summary::-webkit-details-marker { display: none; }
+.profile-panel[open] summary > svg { transform: rotate(180deg); }
+.profile-panel summary strong { font-size: 1.1rem; }
+.profile-panel-body { margin-top: 14px; font-size: .875rem; }
+.profile-panel-body > a { color: #a51c1c; text-decoration: underline; font-weight: 700; }
+.profile-save button { width: 100%; min-height: 56px; border-radius: 24px; background: #b91c1c; color: white; font-weight: 700; }
+.profile-account-actions { margin-top: 20px; }
+.profile-screen :focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .profile-screen { padding-bottom: 90px; }
+  .profile-header-inner { padding: 14px 16px; }
+  .profile-nav { position: fixed; z-index: 20; bottom: 12px; left: 16px; right: 16px; justify-content: space-around; border-radius: 24px; box-shadow: 0 6px 20px #450a0a18; }
+  .profile-nav a { flex: 1; flex-direction: column; gap: 2px; min-height: 48px; padding: 4px; border-radius: 18px; font-size: .75rem; }
+  .profile-content { padding-top: 8px; }
+  .profile-grid { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .profile-main, .profile-side { gap: 16px; }
+  .profile-card, .profile-panel { padding: 16px; }
+  .profile-identity { gap: 10px; flex-wrap: wrap; }
+  .profile-avatar { flex-basis: 48px; height: 48px; }
+  .profile-edit { padding: 8px 10px; }
+  .profile-stats { gap: 8px; }
+}
+
+.profile-delete { margin-top: 12px; }
+.profile-delete summary { cursor: pointer; list-style: none; text-align: center; border: 1px solid #ded9d5; border-radius: 999px; padding: 12px; color: #b91c1c; font-size: .875rem; font-weight: 700; }
+.profile-delete summary::-webkit-details-marker { display: none; }
+.profile-delete section { margin-top: 12px; }
