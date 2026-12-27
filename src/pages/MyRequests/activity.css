@@ -1,0 +1,68 @@
+@font-face {
+  font-family: 'Activity Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.activity-screen { min-height: 100vh; background: #f2eeeb; color: #242122; padding-bottom: 3rem; }
+.activity-header { border-bottom: 1px solid #ded8d4; }
+.activity-header-inner { max-width: 1200px; margin: auto; padding: .8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; position: relative; }
+.activity-logo img { height: 2.6rem; }
+.activity-nav, .activity-tabs { display: flex; align-items: center; gap: .25rem; background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.6rem; padding: .25rem; }
+.activity-nav { position: absolute; left: 50%; transform: translateX(-50%); }
+.activity-nav a, .activity-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 38px; padding: .45rem .9rem; border-radius: 1.25rem; font-size: .88rem; font-weight: 650; color: #5c5450; cursor: pointer; white-space: nowrap; }
+.activity-nav a[aria-current="page"], .activity-tabs button[aria-pressed="true"] { background: #b91c1c; color: white; }
+.activity-profile { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #ded8d4; border-radius: 50%; background: #fffdfb; }
+.activity-container { max-width: 1040px; margin: auto; padding: 1.5rem; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; }
+.activity-title h1 { font-size: clamp(1.65rem, 3vw, 2.3rem); font-weight: 750; line-height: 1.2; }
+.activity-urdu { display: block; width: fit-content; font-family: 'Activity Nastaliq', serif; font-size: .85rem; font-weight: 500; line-height: 2.3; color: #6e625d; }
+.activity-tabs button { min-height: 42px; }
+.activity-tabs button span { background: #eee9e5; color: #534944; border-radius: 50%; min-width: 21px; height: 21px; display: grid; place-items: center; font-size: .7rem; }
+.activity-tabs button[aria-pressed="true"] span { background: #ffffff35; color: white; }
+.activity-content { grid-column: 1 / -1; display: grid; gap: 1.5rem; margin-top: 1rem; min-width: 0; }
+.activity-section-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+.activity-section-title h2 { display: flex; align-items: baseline; gap: .6rem; font-size: 1.25rem; font-weight: 700; flex-wrap: wrap; }
+.activity-section-title .activity-urdu { font-size: .78rem; }
+.activity-active-count, .activity-pill { display: inline-flex; align-items: center; gap: .3rem; border-radius: 1rem; background: #efeae6; padding: .3rem .65rem; font-size: .75rem; font-weight: 650; white-space: nowrap; }
+.activity-active-count { color: #b91c1c; background: #fbe7e4; border: 1px solid #f5aaa2; }
+.activity-active-count::before { content: ''; width: 7px; height: 7px; background: #b91c1c; border-radius: 50%; }
+.activity-active-list, .activity-past-grid { display: grid; gap: 1rem; }
+.activity-past-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.activity-card { background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 4px 14px #450a0a08; min-width: 0; }
+.activity-card-active { border-color: #f5a49b; }
+.activity-card-main { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+.activity-group { width: 48px; height: 48px; border-radius: 1rem; display: grid; place-items: center; background: #efeae6; color: #5c5450; font-size: 1.05rem; font-weight: 700; flex-shrink: 0; }
+.activity-card-active .activity-group { color: #b91c1c; background: #fbe7e4; border: 1px solid #f5aaa2; }
+.activity-card-copy { flex: 1; min-width: 0; }
+.activity-card-copy h3 { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.activity-card-copy p { font-size: .86rem; color: #6e625d; margin-top: .2rem; }
+.activity-urgency-critical, .activity-urgency-high { background: #fbe7e4; color: #a51c1c; border: 1px solid #f5aaa2; }
+.activity-urgency-normal { background: #f8ebc5; color: #754b11; }
+.activity-card-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; border-top: 1px solid #e3dcd7; margin-top: 1rem; padding-top: .8rem; }
+.activity-detail { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem 1rem; border-radius: 1rem; font-size: .82rem; font-weight: 700; background: #efeae6; }
+.activity-card-active .activity-detail { background: #b91c1c; color: white; }
+.activity-card-active .activity-pill { background: #fbe7e4; color: #751414; }
+.activity-card-active { display: flex; align-items: center; gap: 1rem; }
+.activity-card-active .activity-card-main { flex: 1; }
+.activity-card-active .activity-card-footer { margin: 0; padding: 0; border: 0; }
+.activity-state { border: 1px solid #ded8d4; border-radius: 1rem; padding: 1rem; background: #fffdfb; color: #655b57; font-size: .9rem; }
+.activity-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.activity-actions a, .activity-actions button, .activity-state button { font-size: .85rem; font-weight: 700; color: #a51c1c; text-decoration: underline; cursor: pointer; }
+.activity-note { font-size: .85rem; color: #655b57; }
+.activity-screen a:focus-visible, .activity-screen button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .activity-screen { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .activity-header-inner { padding: .75rem 1rem; }
+  .activity-nav { position: fixed; z-index: 10; left: 1rem; right: 1rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); transform: none; justify-content: space-around; box-shadow: 0 5px 18px #450a0a20; }
+  .activity-nav a { flex: 1; flex-direction: column; gap: .1rem; min-height: 48px; padding: .3rem; font-size: .72rem; }
+  .activity-container { padding: 1rem; grid-template-columns: 1fr; }
+  .activity-tabs { width: 100%; margin-top: .75rem; }
+  .activity-tabs button { flex: 1; padding: .4rem .35rem; font-size: .8rem; }
+  .activity-content { margin-top: .85rem; gap: 1.25rem; }
+  .activity-section-title h2 { font-size: 1.05rem; }
+  .activity-past-grid { grid-template-columns: 1fr; gap: .75rem; }
+  .activity-card { padding: 1rem; }
+  .activity-card-active { display: block; }
+  .activity-card-main { flex-wrap: wrap; gap: .65rem; }
+  .activity-card-copy { flex-basis: 40%; }
+  .activity-card-active .activity-card-footer { border-top: 1px solid #e3dcd7; margin-top: .85rem; padding-top: .75rem; }
+}

@@ -127,8 +127,8 @@ test('requester without a donor profile reaches My Requests', async () => {
   const router = createMemoryRouter(routes, { initialEntries: ['/dashboard/requests'] });
   try {
     const html = await renderRouterReady(router, { user: { id: 'test-requester' }, profile: { full_name: 'Test Requester' }, donor: null, loading: false });
-    assert.match(html, /My requests/);
-    assert.match(html, /Loading your requests/);
+    assert.match(html, /My Activity/);
+    assert.match(html, /Loading activity/);
   } finally { router.dispose(); }
 });
 
