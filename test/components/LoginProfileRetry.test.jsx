@@ -17,7 +17,8 @@ it.each([
   ['/\\example.test', 'Home screen'],
   ['//example.test', 'Home screen'],
   ['/request', 'Requested page'],
-  ['/dashboard', 'Safe dashboard'],
+  ['/dashboard', 'Home screen'],
+  ['/dashboard/', 'Home screen'],
 ])('authenticated login handles next=%s without getting stuck', async (next, heading) => {
   render(<AuthContext.Provider value={{ user: { id: 'synthetic-donor' }, profile: { full_name: 'Synthetic' },
     profileError: null, loading: false, refreshProfile: vi.fn() }}>
