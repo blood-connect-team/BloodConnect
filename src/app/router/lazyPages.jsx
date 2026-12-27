@@ -8,6 +8,7 @@ export const EmergencyRequest = lazy(() => import('../../pages/EmergencyRequest'
 export const MyRequests = lazy(() => import('../../pages/MyRequests'));
 export const RequestDetail = lazy(() => import('../../pages/RequestDetail'));
 export const RequestDetailsScreen = lazy(() => import('../../pages/RequestDetails'));
+export const IncomingRequest = lazy(() => import('../../pages/IncomingRequest'));
 export const Inbox = lazy(() => import('../../pages/Inbox'));
 export const DonorHistory = lazy(() => import('../../pages/DonorHistory'));
 
