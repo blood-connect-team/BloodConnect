@@ -189,6 +189,7 @@ export default function Dashboard() {
                         </div>
                         <p className="flex items-center gap-1 text-sm text-gray-700"><Building2 size={14} aria-hidden="true" /> {req.hospital_name}</p>
                         <p className="flex items-center gap-1 text-xs text-gray-500"><MapPin size={12} aria-hidden="true" /> {req.city} · <Clock size={12} aria-hidden="true" /> expires {formatDate(req.expires_at)}</p>
+                        <Link to={`/dashboard/incoming/${req.id}`} className="inline-block text-sm font-bold text-red-700 underline">View request details</Link>
                       </div>
                       {accepted ? (
                         <button type="button" disabled={busyId === req.id} onClick={() => respond(req, 'withdrawn')} className="rounded-xl border border-gray-200 px-3 py-2 text-sm font-bold text-gray-700">

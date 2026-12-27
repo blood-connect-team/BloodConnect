@@ -6,6 +6,7 @@ import { getMyRequests } from '../../services/requests';
 import { Card } from '../../components/common/Card';
 import { formatBloodComponent } from '../../services/request-options';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
+import { MyActivity } from './MyActivity';
 
 export default function MyRequests({ embedded = false }) {
   const { user } = useAuth();
@@ -17,6 +18,8 @@ export default function MyRequests({ embedded = false }) {
   const fetchRequests = useCallback(() => getMyRequests(user.id), [user.id]);
   const { data: rows, error, refresh } = useAsyncResource(user.id, fetchRequests);
   const Heading = embedded ? 'h2' : 'h1';
+
+  if (!embedded) return <MyActivity rows={rows} error={error} refresh={refresh} now={now} userId={user.id} />;
 
   return (
     <Card as="section" className="rounded-3xl border-gray-100 p-5 sm:p-6">
