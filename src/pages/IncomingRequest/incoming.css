@@ -1,0 +1,52 @@
+@font-face {
+  font-family: 'Incoming Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.incoming-screen { min-height: 100vh; background: #f2eeeb; color: #242122; padding-bottom: 3rem; }
+.incoming-header { border-bottom: 1px solid #ded8d4; }
+.incoming-header-inner { max-width: 1040px; margin: auto; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.incoming-header h1 { font-size: 1.55rem; line-height: 1.2; font-weight: 750; }
+.incoming-back { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; background: #fffdfb; border: 1px solid #ded8d4; border-radius: 50%; }
+.incoming-urdu { display: block; width: fit-content; font-family: 'Incoming Nastaliq', serif; font-size: .8rem; line-height: 2.3; font-weight: 500; }
+.incoming-header .incoming-urdu { color: #a51c1c; }
+.incoming-logo { margin-left: auto; }
+.incoming-logo img { height: 2.5rem; }
+.incoming-container { max-width: 1040px; margin: auto; padding: 1.5rem; }
+.incoming-grid { display: grid; grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.incoming-primary { display: grid; gap: 1.25rem; min-width: 0; }
+.incoming-card { background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 4px 14px #450a0a08; min-width: 0; }
+.incoming-summary { display: flex; align-items: center; gap: .9rem; }
+.incoming-group { width: 64px; height: 64px; border-radius: 1rem; background: #b91c1c; color: white; display: grid; place-items: center; font-size: 1.4rem; font-weight: 750; flex-shrink: 0; }
+.incoming-summary > div { flex: 1; min-width: 0; }
+.incoming-screen h2 { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.incoming-summary p, .incoming-actions p, .incoming-shared > p { font-size: .88rem; color: #655b57; margin-top: .25rem; }
+.incoming-pill { border-radius: 1rem; background: #fbe7e4; color: #a51c1c; border: 1px solid #f5aaa2; padding: .28rem .65rem; font-size: .74rem; font-weight: 700; text-transform: capitalize; white-space: nowrap; }
+.incoming-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; border-top: 1px solid #ded8d4; margin-top: 1rem; padding-top: 1rem; }
+.incoming-facts > div, .incoming-notes { background: #efeae6; border-radius: 1rem; padding: .8rem; }
+.incoming-facts dt, .incoming-notes strong { font-size: .75rem; font-weight: 650; color: #655b57; }
+.incoming-facts dd { font-size: .94rem; font-weight: 700; margin-top: .35rem; overflow-wrap: anywhere; }
+.incoming-notes { margin-top: 1rem; font-size: .88rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.incoming-safety { display: flex; align-items: start; gap: .75rem; border-radius: 1.5rem; background: #f7edcf; border: 1px solid #eadbb4; color: #754312; padding: 1rem; }
+.incoming-safety > svg { flex-shrink: 0; }
+.incoming-safety > div { flex: 1; }
+.incoming-safety p { font-size: .86rem; margin-top: .2rem; }
+.incoming-safety .incoming-urdu { margin-left: auto; }
+.incoming-actions { display: grid; gap: .65rem; }
+.incoming-actions .incoming-urdu { color: #655b57; }
+.incoming-accept { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: .5rem; background: #b91c1c; color: white; border-radius: 1.5rem; font-weight: 700; cursor: pointer; }
+.incoming-accept:disabled { opacity: .65; }
+.incoming-report > button { width: 100%; min-height: 48px; background: #efeae6; border-radius: 1.5rem; margin: 0; color: #5c5450; text-decoration: none; }
+.incoming-screen a:focus-visible, .incoming-screen button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .incoming-header-inner, .incoming-container { padding: 1rem; }
+  .incoming-header h1 { font-size: 1.2rem; }
+  .incoming-logo { display: none; }
+  .incoming-grid { display: flex; flex-direction: column; gap: 1rem; }
+  .incoming-primary, .incoming-side { width: 100%; }
+  .incoming-primary { gap: 1rem; }
+  .incoming-card { padding: 1rem; }
+  .incoming-group { width: 52px; height: 52px; }
+  .incoming-summary { flex-wrap: wrap; gap: .65rem; }
+  .incoming-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+}
