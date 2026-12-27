@@ -9,6 +9,7 @@ import { AdminRoute } from './AdminRoute';
 
 // Pages
 import Landing from '../../pages/Landing';
+import Launch from '../../pages/Launch';
 import NotFound from '../../pages/NotFound';
 import ErrorPage from '../../pages/ErrorPage';
 
@@ -18,7 +19,8 @@ export const routes = [
     element: <MainLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <Landing /> },
+      { index: true, element: <Launch /> },
+      { path: 'home', element: <Landing /> },
       { path: 'unsubscribe', element: <Page><Unsubscribe /></Page> },
       { path: 'login', element: <Page><Login /></Page> },
       { path: 'privacy', element: <Page><Policy type="privacy" /></Page> },
