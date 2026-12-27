@@ -127,7 +127,18 @@ export default function EmergencyRequest() {
       } catch {
         // The request exists; the count is only informative.
       }
-      setResult({ id: created.id, matching: matches === null ? { status: 'failed' } : { status: 'counted', count: matches }, channels: [] });
+      setResult({
+        id: created.id,
+        summary: {
+          bloodGroup: f.bloodGroup,
+          units: f.units,
+          hospital: f.hospital,
+          city: cities.find((city) => String(city.id) === String(f.cityId))?.name,
+          urgency: f.urgency,
+        },
+        matching: matches === null ? { status: 'failed' } : { status: 'counted', count: matches },
+        channels: [],
+      });
       toast.success('Request created.');
     } catch (error) {
       toast.error(error.message);

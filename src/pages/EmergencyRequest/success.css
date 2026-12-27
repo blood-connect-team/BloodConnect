@@ -1,0 +1,129 @@
+.success-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f1eeeb;
+  color: #202124;
+}
+.success-header { border-bottom: 1px solid #ded9d5; }
+.success-header-inner { max-width: 1040px; margin: auto; padding: .75rem 1.5rem; }
+.success-header-inner a { display: inline-flex; }
+.success-header-inner img { height: 40px; width: auto; }
+.success-header-inner span { font-size: 1.2rem; }
+.success-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+.success-content { width: 100%; max-width: 552px; }
+.success-hero { text-align: center; margin-bottom: 1.25rem; }
+.success-check {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 1rem;
+  border: 1px solid #fca5a5;
+  border-radius: 50%;
+  background: #fce8e5;
+  color: white;
+}
+.success-check svg {
+  box-sizing: content-box;
+  padding: 21px;
+  border-radius: 50%;
+  background: #b91c1c;
+  box-shadow: 0 4px 10px #b91c1c26;
+}
+.success-hero h1 { font-size: clamp(1.55rem, 4vw, 2.25rem); font-weight: 750; line-height: 1.2; }
+.success-hero p {
+  font-family: 'Request Nastaliq', serif;
+  color: #b91c1c;
+  font-size: 1.1rem;
+  line-height: 2.4;
+}
+.success-card {
+  padding: 1.5rem;
+  border: 1px solid #dedbd8;
+  border-radius: 1.5rem;
+  background: #fafafa;
+  box-shadow: 0 5px 14px #450a0a0a;
+}
+.success-card-top { display: flex; align-items: center; gap: 1rem; }
+.success-group {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  height: 56px;
+  border-radius: 1rem;
+  background: #b91c1c;
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+.success-card-description { min-width: 0; overflow-wrap: anywhere; }
+.success-card-description h2 { font-size: 1.1rem; font-weight: 700; }
+.success-card-description p, .success-id { color: #626262; font-size: .85rem; }
+.success-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dedbd8;
+}
+.success-urgency {
+  padding: .2rem .7rem;
+  border: 1px solid #fca5a5;
+  border-radius: 2rem;
+  background: #fce8e5;
+  color: #701414;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.success-id strong { color: #202124; font-size: .95rem; margin-left: .3rem; }
+.success-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1.5rem; }
+.success-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 56px;
+  padding: .75rem;
+  border-radius: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+}
+.success-home { background: #fce8e5; color: #450a0a; border: 1px solid #fca5a5; }
+.success-track { background: #b91c1c; color: white; box-shadow: 0 8px 18px #b91c1c33; }
+.success-status { margin-top: 1rem; font-size: .85rem; color: #555; }
+.success-full-id { overflow-wrap: anywhere; }
+.success-details { margin-top: 1rem; font-size: .85rem; color: #555; }
+.success-details summary { cursor: pointer; font-weight: 650; }
+.success-details p, .success-details aside { margin-top: .65rem; }
+.success-extra-actions { display: flex; gap: 1rem; margin-top: .75rem; color: #991b1b; text-decoration: underline; }
+.success-screen a:focus-visible, .success-screen button:focus-visible, .success-details summary:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .success-header { border: 0; }
+  .success-header-inner { display: flex; justify-content: center; padding: 1rem; }
+  .success-header-inner img { height: 32px; }
+  .success-header-inner span { font-size: 1rem; }
+  .success-main { padding: 1rem 1rem 1.5rem; align-items: stretch; }
+  .success-content { display: flex; flex-direction: column; }
+  .success-hero { margin: auto 0 1.25rem; padding-top: 1rem; }
+  .success-check { width: 96px; height: 96px; }
+  .success-check svg { padding: 16px; }
+  .success-card { padding: 1rem; }
+  .success-card-top { gap: .75rem; }
+  .success-group { flex-basis: 48px; height: 48px; }
+  .success-card-description h2 { font-size: .95rem; }
+  .success-actions { grid-template-columns: minmax(0, 1fr); margin-top: auto; padding-top: 1.5rem; }
+  .success-track { grid-row: 1; }
+}

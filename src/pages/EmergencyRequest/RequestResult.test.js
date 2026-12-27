@@ -24,7 +24,8 @@ test('request success never renders donor identity fields from a synthetic resul
   const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(RequestResult, { result })));
   assert.match(html, /2 matching donors found/);
   assert.match(html, /2 accepted by the provider/);
-  assert.match(html, /View your request/);
+  assert.match(html, /Track Request/);
+  assert.match(html, /Back to Home/);
   assert.match(html, /Never pay or send money for a blood donation/);
   assert.doesNotMatch(html, /Test Donor|Test Area|donor@example\.test|0300 0000000/);
 });
