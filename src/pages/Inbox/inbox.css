@@ -1,0 +1,61 @@
+@font-face {
+  font-family: 'Inbox Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.inbox-screen { min-height: 100vh; background: #f2eeeb; color: #242122; padding-bottom: 3rem; }
+.inbox-header { border-bottom: 1px solid #ded8d4; }
+.inbox-header-inner { max-width: 1040px; margin: auto; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.inbox-back { width: 44px; height: 44px; border: 1px solid #ded8d4; border-radius: 50%; background: #fffdfb; display: grid; place-items: center; flex-shrink: 0; }
+.inbox-heading > div { display: flex; align-items: center; gap: .6rem; }
+.inbox-heading h1 { font-size: 1.55rem; font-weight: 750; line-height: 1.2; }
+.inbox-urdu { display: block; width: fit-content; font-family: 'Inbox Nastaliq', serif; color: #a51c1c; font-size: .8rem; font-weight: 500; line-height: 2.3; }
+.inbox-logo { margin-left: auto; }
+.inbox-logo img { height: 2.5rem; }
+.inbox-tag { display: inline-flex; align-items: center; border: 1px solid #f5aaa2; background: #fbe7e4; color: #a51c1c; border-radius: 1rem; padding: .25rem .65rem; font-size: .73rem; font-weight: 700; white-space: nowrap; }
+.inbox-container { max-width: 840px; margin: auto; padding: 1.5rem; }
+.inbox-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+.inbox-privacy { display: flex; align-items: center; gap: .5rem; width: fit-content; border: 1px solid #ded8d4; border-radius: 1.5rem; padding: .5rem .8rem; font-size: .77rem; color: #655b57; font-weight: 650; }
+.inbox-privacy svg { color: #a51c1c; flex-shrink: 0; }
+.inbox-mark-all, .inbox-item-actions button, .inbox-item-actions a { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border-radius: 1rem; padding: .5rem .9rem; min-height: 40px; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.inbox-mark-all { background: #fffdfb; border: 1px solid #ded8d4; white-space: nowrap; }
+.inbox-mark-all:disabled, .inbox-item-actions button:disabled { opacity: .55; cursor: default; }
+.inbox-header .inbox-mark-all { display: none; }
+.inbox-list { display: grid; gap: .8rem; }
+.inbox-card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 1.5rem; border: 1px solid #ded8d4; background: #fffdfb; box-shadow: 0 4px 14px #450a0a08; }
+.inbox-unread { border-color: #f5aaa2; }
+.inbox-icon { width: 48px; height: 48px; border-radius: 1rem; display: grid; place-items: center; flex-shrink: 0; color: #655b57; background: #efeae6; }
+.inbox-unread .inbox-icon { background: #fbe7e4; color: #b91c1c; }
+.inbox-item-content { flex: 1; min-width: 0; }
+.inbox-item-title { line-height: 1.45; }
+.inbox-item-title h2 { display: inline; font-size: 1.05rem; font-weight: 700; }
+.inbox-item-title .inbox-tag { margin-left: .45rem; }
+.inbox-dot { display: inline-block; width: 9px; height: 9px; margin-right: .4rem; vertical-align: middle; background: #b91c1c; border-radius: 50%; }
+.inbox-item-content p { color: #655b57; font-size: .87rem; margin: .3rem 0; }
+.inbox-item-content time { color: #655b57; font-size: .75rem; font-weight: 650; }
+.inbox-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.inbox-item-actions button, .inbox-item-actions a { background: #efeae6; color: #5c5450; }
+.inbox-unread .inbox-item-actions a { background: #b91c1c; color: white; }
+.inbox-state { background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.5rem; padding: 1.25rem; color: #655b57; }
+.inbox-state button { color: #a51c1c; font-weight: 700; text-decoration: underline; }
+.inbox-screen a:focus-visible, .inbox-screen button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .inbox-header-inner, .inbox-container { padding: 1rem; }
+  .inbox-header-inner { gap: .65rem; }
+  .inbox-heading h1 { font-size: 1.25rem; }
+  .inbox-heading { flex: 1; }
+  .inbox-logo, .inbox-toolbar .inbox-mark-all { display: none; }
+  .inbox-header .inbox-mark-all { display: inline-flex; }
+  .inbox-back { width: 40px; height: 40px; }
+  .inbox-toolbar { margin-bottom: .8rem; }
+  .inbox-privacy { width: 100%; }
+  .inbox-card { display: grid; align-items: start; grid-template-columns: 40px minmax(0, 1fr); gap: .75rem; padding: 1rem; }
+  .inbox-icon { width: 40px; height: 40px; }
+  .inbox-item-actions { grid-column: 1 / -1; justify-content: flex-end; border-top: 1px solid #ded8d4; padding-top: .75rem; }
+  .inbox-item-actions button { margin-right: auto; }
+}
+@media (max-width: 380px) {
+  .inbox-header-inner { gap: .4rem; padding: .85rem; }
+  .inbox-mark-all { padding: .45rem .6rem; font-size: .72rem; }
+  .inbox-tag { font-size: .68rem; padding: .2rem .4rem; }
+}
