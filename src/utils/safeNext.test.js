@@ -13,6 +13,6 @@ test('malformed or external destinations safely fall back', () => {
   for (const value of [null, undefined, 42, {}, '', 'request', '//example.test', '/\\example.test',
     '\\example.test', 'https://example.test/', 'javascript:void(0)', '/\n/example.test',
     '/\t/example.test', '/request\r', '/request ', '/request\u007f', '/..//example.test']) {
-    assert.equal(safeNext(value), '/dashboard', String(value));
+    assert.equal(safeNext(value), '/home', String(value));
   }
 });

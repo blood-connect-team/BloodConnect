@@ -13,14 +13,17 @@ vi.mock('../../src/services/auth', () => ({
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 it.each([
-  ['/\\example.test', 'Safe dashboard'],
-  ['//example.test', 'Safe dashboard'],
+  [null, 'Home screen'],
+  ['/\\example.test', 'Home screen'],
+  ['//example.test', 'Home screen'],
   ['/request', 'Requested page'],
+  ['/dashboard', 'Safe dashboard'],
 ])('authenticated login handles next=%s without getting stuck', async (next, heading) => {
   render(<AuthContext.Provider value={{ user: { id: 'synthetic-donor' }, profile: { full_name: 'Synthetic' },
     profileError: null, loading: false, refreshProfile: vi.fn() }}>
-    <MemoryRouter initialEntries={[`/login?next=${encodeURIComponent(next)}`]}>
+    <MemoryRouter initialEntries={[next === null ? '/login' : `/login?next=${encodeURIComponent(next)}`]}>
       <Routes><Route path="/login" element={<Login />} />
+        <Route path="/home" element={<h1>Home screen</h1>} />
         <Route path="/dashboard" element={<h1>Safe dashboard</h1>} />
         <Route path="/request" element={<h1>Requested page</h1>} />
       </Routes>
