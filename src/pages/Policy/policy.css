@@ -1,0 +1,53 @@
+@font-face {
+  font-family: 'Trust Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.trust-screen { min-height: 100dvh; background: #f1edea; color: #242122; }
+.trust-header { border-bottom: 1px solid #ded9d5; }
+.trust-header-inner { max-width: 1120px; margin: auto; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.trust-brand img { height: 40px; }
+.trust-header-links { display: flex; align-items: center; gap: 10px; }
+.trust-header-links a { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border: 1px solid #ded9d5; border-radius: 999px; background: #faf9f8; font-size: .75rem; font-weight: 700; }
+.trust-layout { max-width: 1120px; margin: auto; padding: 24px; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.08fr); gap: 24px; align-items: start; }
+.trust-sidebar, .trust-card, .trust-next { background: #faf9f8; border: 1px solid #ded9d5; border-radius: 20px; padding: 20px; box-shadow: 0 5px 12px #3322170a; min-width: 0; }
+.trust-sidebar h2, .trust-next h2 { font-size: 1.05rem; font-weight: 700; }
+.trust-urdu { display: block; width: fit-content; font: 500 .8rem/2.2 'Trust Nastaliq', serif; color: #625e5b; }
+.trust-sidebar nav { display: grid; gap: 4px; }
+.trust-sidebar nav a { min-height: 48px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 999px; font-size: .875rem; font-weight: 700; color: #514b48; }
+.trust-sidebar nav a[aria-current] { background: #b91c1c; color: white; }
+.trust-short { display: none; }
+.trust-main { min-width: 0; display: grid; gap: 16px; }
+.trust-title, .trust-next { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.trust-title h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.2; font-weight: 750; }
+.trust-draft { border-radius: 999px; background: #f9edc3; color: #713f12; padding: 8px 14px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.trust-card { padding: 24px; }
+.trust-card h2 { font-size: 1.125rem; font-weight: 700; }
+.trust-card p, .trust-next p { color: #625e5b; font-size: .875rem; line-height: 1.65; }
+.trust-sections section + section { border-top: 1px solid #ded9d5; margin-top: 16px; padding-top: 16px; }
+.trust-sections section p { margin-top: 4px; }
+.trust-intro { margin-bottom: 16px; }
+.trust-next { align-items: center; border-radius: 24px; }
+.trust-next p, .trust-footer { font-size: .75rem; font-weight: 650; }
+.trust-action { display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 40px; padding: 8px 16px; border-radius: 999px; background: #f9e7e4; color: #a51c1c; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.trust-card .trust-action { margin-top: 12px; }
+.trust-card > .space-y-3 { margin-top: 16px; }
+.trust-footer { grid-column: 1 / -1; display: flex; justify-content: center; gap: 12px; color: #625e5b; padding: 8px; }
+.trust-screen :focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .trust-header-inner { padding: 12px 16px; }
+  .trust-brand { display: none; }
+  .trust-header-links { width: 100%; justify-content: space-between; }
+  .trust-layout { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .trust-sidebar { width: 100%; background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .trust-side-heading { display: none; }
+  .trust-sidebar nav { display: flex; border-radius: 999px; background: #faf9f8; border: 1px solid #ded9d5; padding: 4px; }
+  .trust-sidebar nav a { justify-content: center; flex: 1; min-height: 40px; padding: 6px; font-size: .75rem; }
+  .trust-sidebar nav svg, .trust-full { display: none; }
+  .trust-short { display: inline; }
+  .trust-main { width: 100%; gap: 12px; }
+  .trust-card, .trust-next { padding: 16px; }
+  .trust-card h2 { font-size: 1rem; }
+  .trust-draft { padding: 6px 10px; font-size: .65rem; }
+  .trust-footer { width: 100%; }
+}

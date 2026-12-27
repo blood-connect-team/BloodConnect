@@ -9,10 +9,11 @@ export function MainLayout() {
   const request = pathname === '/request';
   const register = pathname === '/register';
   const admin = pathname === '/admin';
+  const legal = ['/privacy', '/terms', '/unsubscribe'].includes(pathname);
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {!launch && <MockModeBanner />}
-      {!launch && !request && !register && !admin && <Navbar />}
+      {!launch && !request && !register && !admin && !legal && <Navbar />}
       <main className="flex-1 w-full">
         <Outlet />
       </main>

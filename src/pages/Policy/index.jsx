@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../app/providers/auth-context';
+import { EmailSettings } from '../Dashboard/EmailSettings';
+import { TrustLayout } from './TrustLayout';
 
 const privacy = [
   ['Information you provide', 'Your account uses an email address and password. We verify your email when you first register. Your profile includes your name and phone number. A donor profile can also include blood group, city, area, availability and self-reported donation history. A request includes hospital, city, blood group, urgency, units and a contact number. Optional notes, address, map pin and private reference may also be entered. Avoid patient medical details in notes or references.'],
@@ -18,26 +21,43 @@ const terms = [
   ['Service limits', 'The service is being developed and may be unavailable or incomplete. Matching donors can report a suspicious request for admin review. A report does not automatically hide the request. These draft terms need review before public use.'],
 ];
 
+
+function EmailPreferences() {
+  const { user, donor, loading, refreshProfile } = useAuth();
+  if (loading) return <p role="status">Checking your session…</p>;
+  if (!user) return <section className="trust-card"><h2>Email preferences</h2>
+    <p>Sign in to manage your donor email alerts.</p>
+    <Link className="trust-action" to="/login?next=%2Fprivacy%3Fsection%3Demail">Sign In</Link></section>;
+  if (!donor) return <section className="trust-card"><h2>Email preferences</h2>
+    <p>Donor email alerts are available after donor registration.</p><Link className="trust-action" to="/register">Manage profile</Link></section>;
+  return <section className="trust-card"><h2>Email and quiet hours</h2>
+    <p>These preferences are separate from donor availability and device notifications.</p>
+    <EmailSettings userId={user.id} enabled={donor.notify_email} quietHoursEnabled={donor.quiet_hours_enabled}
+      quietHoursStart={donor.quiet_hours_start} quietHoursEnd={donor.quiet_hours_end} refreshProfile={refreshProfile} />
+  </section>;
+}
+
 export default function Policy({ type }) {
+  const [params] = useSearchParams();
+  const email = type === 'privacy' && params.get('section') === 'email';
   const isPrivacy = type === 'privacy';
-  const title = isPrivacy ? 'Privacy' : 'Terms';
-  return (
-    <article className="mx-auto max-w-3xl space-y-6 px-5 py-12 text-gray-800 sm:px-8">
-      <header>
-        <p className="text-sm font-bold text-red-700">Draft · Pending review</p>
-        <h1 className="mt-2 text-3xl font-extrabold text-gray-900">{title}</h1>
-        <p className="mt-2 text-sm text-gray-600">This page describes the current app and clearly marks planned features. The team must review it before public launch.</p>
-      </header>
-      {(isPrivacy ? privacy : terms).map(([heading, body]) => (
-        <section key={heading}>
-          <h2 className="text-xl font-bold text-gray-900">{heading}</h2>
-          <p className="mt-2 leading-relaxed">{body}</p>
-        </section>
-      ))}
-      <nav aria-label="Policy links" className="flex flex-wrap gap-4 text-sm font-bold text-red-700 underline">
-        <Link to="/">Home</Link>
-        <Link to={isPrivacy ? '/terms' : '/privacy'}>{isPrivacy ? 'Terms' : 'Privacy'}</Link>
-      </nav>
-    </article>
-  );
+  const active = email ? 'email' : type;
+  const title = email ? 'Email Preferences' : isPrivacy ? 'Privacy Policy' : 'Terms of Use';
+  const subtitle = email ? 'ای میل کی ترجیحات' : isPrivacy ? 'رازداری پالیسی' : 'استعمال کی شرائط';
+  return <TrustLayout active={active}>
+    <header className="trust-title"><div><h1>{title}</h1><span className="trust-urdu" lang="ur" dir="rtl" aria-hidden="true">{subtitle}</span></div>
+      {!email && <span className="trust-draft">Draft · Pending review</span>}</header>
+    {email ? <EmailPreferences /> : <>
+      <article className="trust-card trust-sections">
+        <p className="trust-intro">This page describes the current app and clearly marks planned features. The team must review it before public launch.</p>
+        {(isPrivacy ? privacy : terms).map(([heading, body], index) => <section key={heading}>
+          <h2>{index + 1}. {heading}</h2><p>{body}</p>
+        </section>)}
+      </article>
+      <aside className="trust-next"><div><h2>{isPrivacy ? 'Also review our Terms of Use' : 'Review our Privacy Policy'}</h2>
+        <p>{isPrivacy ? 'Voluntary donation rules and platform responsibilities' : 'How your information is handled'}</p></div>
+        <Link className="trust-action" to={isPrivacy ? '/terms' : '/privacy'}>{isPrivacy ? 'Read Terms' : 'Read Privacy'}</Link>
+      </aside>
+    </>}
+  </TrustLayout>;
 }
