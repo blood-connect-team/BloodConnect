@@ -82,3 +82,7 @@
   .details-complete h2, .details-complete p { display: none; }
   .details-location { flex-wrap: wrap; }
 }
+
+@media (max-width: 760px) {
+  .details-secondary > .confirmations-card { order: 4; width: 100%; }
+}

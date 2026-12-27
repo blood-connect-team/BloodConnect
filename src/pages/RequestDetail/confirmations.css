@@ -1,0 +1,32 @@
+.confirmations-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ded8d4;
+  border-radius: 24px;
+  background: #fffdfb;
+  box-shadow: 0 4px 14px #450a0a08;
+}
+.confirmations-card h2 { font-size: 1.15rem; font-weight: 700; }
+.confirmations-count { color: #a51c1c; font-size: .85rem; font-weight: 700; margin-top: 4px; }
+.confirmations-note, .confirmations-card > p:not(.confirmations-count) { font-size: .8rem; color: #655b57; margin-top: 8px; }
+.confirmations-card ul { display: grid; gap: 8px; margin-top: 12px; }
+.confirmations-card li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 16px; background: #efeae6; }
+.confirmations-card li strong { font-size: .9rem; overflow-wrap: anywhere; }
+.confirmations-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.confirmations-actions button, .confirmations-outcome {
+  border: 1px solid #ded8d4;
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-height: 36px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: #fffdfb;
+  color: #514b48;
+}
+.confirmations-actions button:first-child { background: #b91c1c; border-color: #b91c1c; color: white; }
+.confirmations-actions button:disabled { opacity: .55; }
+.confirmations-outcome { color: #751414; background: #fbe7e4; }
+.confirmations-card .confirmations-error { color: #a51c1c; }
+.confirmations-error button { text-decoration: underline; font-weight: 700; }
+.confirmations-card button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) { .confirmations-card { padding: 16px; } }
