@@ -5,7 +5,7 @@ import { whatsAppLink } from '../../utils/phone';
 import { contactTarget } from '../../utils/contactTarget';
 
 /** Contact list returned by get_request_contacts: the database decides who sees what. */
-export function RequestContacts({ requestId, intro, targetUnits }) {
+export function RequestContacts({ requestId, intro, targetUnits, tracking = false, onCountChange }) {
   const [contacts, setContacts] = useState(null);
   const [error, setError] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -13,15 +13,40 @@ export function RequestContacts({ requestId, intro, targetUnits }) {
   useEffect(() => {
     let active = true;
     const refresh = () => getRequestContacts(requestId)
-      .then((data) => { if (active) { setContacts(data); setError(null); } })
-      .catch((e) => { if (active) { setContacts([]); setError(e.message); } });
+      .then((data) => {
+        if (active) {
+          setContacts(data);
+          setError(null);
+          onCountChange?.(data.filter((contact) => contact.party === 'donor').length);
+        }
+      })
+      .catch((e) => { if (active) { setContacts([]); setError(e.message); onCountChange?.(null); } });
     refresh();
     const timer = setInterval(refresh, 10000);
     return () => { active = false; clearInterval(timer); };
-  }, [requestId, retry]);
+  }, [requestId, retry, onCountChange]);
 
   if (error) return <p role="alert" className="text-xs text-red-600">{error} <button type="button" onClick={() => setRetry((value) => value + 1)} className="font-bold underline">Retry contacts</button></p>;
   if (!contacts) return <p className="text-xs text-gray-500">Loading contacts…</p>;
+  if (tracking) {
+    const donors = contacts.filter((contact) => contact.party === 'donor');
+    if (!donors.length) return <p className="tracking-empty">No donor contacts are shared yet. Contacts appear after a donor accepts this request.</p>;
+    return <div className="tracking-contacts">
+      {donors.map((contact, index) => {
+        const wa = whatsAppLink(contact.phone, 'Hi, this is about the Blood Connect request.');
+        const initials = (contact.full_name || 'Donor').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('');
+        return <article className="tracking-contact" key={`${contact.phone}-${index}`}>
+          <div className="tracking-contact-person"><span className="tracking-initials">{initials}</span>
+            <div><strong>{contact.full_name || 'Donor'}</strong><p>Accepted this request</p></div>
+          </div>
+          <div className="tracking-contact-actions">
+            {wa && <a className="tracking-whatsapp" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> WhatsApp</a>}
+            {contact.phone && <a className="tracking-call" href={`tel:${contact.phone}`}><Phone size={15} /> Call Donor</a>}
+          </div>
+        </article>;
+      })}
+    </div>;
+  }
   const progress = contactTarget(contacts, targetUnits);
   const target = progress ? (
     <p className="text-sm text-gray-700">
