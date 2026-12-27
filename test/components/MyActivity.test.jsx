@@ -24,7 +24,7 @@ it('separates active and effectively expired requests and links to owned details
   mount([request('active', 'active', now + 100000), request('expired', 'active', now - 1000)]);
   expect(screen.getByText('1 Active Now')).toBeTruthy();
   expect(screen.getByText('Expired')).toBeTruthy();
-  expect(screen.getAllByRole('link', { name: 'View Details' })[0].getAttribute('href')).toBe('/dashboard/requests/active');
+  expect(screen.getAllByRole('link', { name: 'View Details' })[0].getAttribute('href')).toBe('/dashboard/requests/active/details');
   fireEvent.click(screen.getByRole('button', { name: /Donor Responses/ }));
   expect(await screen.findByText('You have no response history yet.')).toBeTruthy();
 });

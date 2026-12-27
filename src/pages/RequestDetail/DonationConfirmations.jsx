@@ -4,7 +4,7 @@ import { confirmDonation, getMyRequestDonationStatus } from '../../services/requ
 import { Button } from '../../components/common/Button';
 
 /** Owner-only donation confirmations. Acceptance is never treated as a donation. */
-export function DonationConfirmations({ requestId, unitsNeeded }) {
+export function DonationConfirmations({ requestId, unitsNeeded, onChanged }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
   const [retry, setRetry] = useState(0);
@@ -27,6 +27,7 @@ export function DonationConfirmations({ requestId, unitsNeeded }) {
     try {
       await confirmDonation(responseId, outcome);
       toast.success(`Saved: ${outcome === 'donated' ? 'Donated' : 'Did not come'}.`);
+      onChanged?.();
       setRetry((value) => value + 1);
     } catch (e) {
       toast.error(e.message);
