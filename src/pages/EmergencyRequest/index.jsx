@@ -8,10 +8,10 @@ import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { hospitalMapLink, validateRequest } from '../../utils/requestForm';
 import { RequestResult } from './RequestResult';
+import { RequestReview } from './RequestReview';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { SafetyNotice } from '../../components/common/SafetyNotice';
 import { Button } from '../../components/common/Button';
-import { TurnstileChallenge } from '../../components/forms/TurnstileChallenge';
 import { isMockDataMode } from '../../lib/dataSource';
 import { BLOOD_COMPONENTS, BLOOD_GROUPS, URGENCY_LEVELS, countMatchingDonors, createRequest, findSimilarRequest, listCities } from '../../services/requests';
 
@@ -48,6 +48,7 @@ export default function EmergencyRequest() {
   // One key per form: a double submit or a retry cannot create a second request.
   const [idempotencyKey, setIdempotencyKey] = useState(newKey);
   const [result, setResult] = useState(null);
+  const [reviewing, setReviewing] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [challengeKey, setChallengeKey] = useState(0);
   const updateTurnstileToken = useCallback((token) => setTurnstileToken(token), []);
@@ -67,16 +68,43 @@ export default function EmergencyRequest() {
     setF((p) => ({ ...p, [k]: v }));
   };
 
-  const submit = async (e, confirmed = false) => {
-    e.preventDefault();
-    if (inFlight.current) return;
+  const validate = () => {
     const errs = validateRequest(f, cities);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      if (['patientReference', 'address', 'latitude', 'longitude', 'pinConfirmed', 'notes'].some((key) => errs[key]) && additionalRef.current) additionalRef.current.open = true;
-      document.getElementById(`req-${Object.keys(errs)[0]}`)?.focus();
-      return;
+      const focusError = () => {
+        if (['patientReference', 'address', 'latitude', 'longitude', 'pinConfirmed', 'notes'].some((key) => errs[key]) && additionalRef.current) additionalRef.current.open = true;
+        document.getElementById(`req-${Object.keys(errs)[0]}`)?.focus();
+      };
+      if (reviewing) {
+        setReviewing(false);
+        requestAnimationFrame(focusError);
+      } else focusError();
+      return false;
     }
+    return true;
+  };
+
+  const openReview = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSimilar(null);
+    setReviewing(true);
+    window.scrollTo(0, 0);
+  };
+
+  const editDetails = () => {
+    if (inFlight.current) return;
+    setReviewing(false);
+    setSimilar(null);
+    setTurnstileToken('');
+    setChallengeKey((key) => key + 1);
+    window.scrollTo(0, 0);
+  };
+
+  const submit = async (e, confirmed = false) => {
+    e.preventDefault();
+    if (inFlight.current || !reviewing || !validate()) return;
     inFlight.current = true;
     setSubmitting(true);
     try {
@@ -119,10 +147,17 @@ export default function EmergencyRequest() {
     setSimilar(null);
     setIdempotencyKey(newKey());
     setResult(null);
+    setReviewing(false);
   };
 
   if (result) {
     return <RequestResult result={result} onNewRequest={startOver} />;
+  }
+
+  if (reviewing) {
+    return <RequestReview form={f} cities={cities} onEdit={editDetails} onConfirm={submit}
+      similar={similar} submitting={submitting} turnstileToken={turnstileToken}
+      challengeKey={challengeKey} onTokenChange={updateTurnstileToken} />;
   }
 
   const label = (english, urdu) => <span className="request-label">{english}<span lang="ur" dir="rtl">{urdu}</span></span>;
@@ -137,7 +172,7 @@ export default function EmergencyRequest() {
           <div><h1>Need Blood</h1><span lang="ur" dir="rtl">خون کی ضرورت</span></div>
         </div>
       </header>
-      <form className="request-form" onSubmit={submit} noValidate>
+      <form className="request-form" onSubmit={openReview} noValidate>
         <div className="request-column request-primary">
           <section className="request-card">
             <fieldset id="req-bloodGroup" tabIndex={-1} aria-describedby={errors.bloodGroup ? 'req-bloodGroup-error' : undefined}>
@@ -222,14 +257,8 @@ export default function EmergencyRequest() {
           </details>
           <SafetyNotice />
           <p className="request-help">Only matching, available donors in the selected city see this request. Your phone is shared only with donors who accept.</p>
-          {similar && <div role="alert" className="request-card request-stack">
-            <p>You already have an active {similar.blood_group} request in this city from the last 12 hours.</p>
-            <Link to={`/dashboard/requests/${similar.id}`} className="text-red-700 underline">View it</Link>
-            <button type="button" disabled={submitting} onClick={(e) => submit(e, true)} className="text-red-700 underline">Create anyway</button>
-          </div>}
-          {!isMockDataMode && <TurnstileChallenge key={challengeKey} onTokenChange={updateTurnstileToken} resetKey={challengeKey} />}
-          <Button type="submit" disabled={submitting || citiesLoading || Boolean(citiesError) || !cities.length || (!isMockDataMode && !turnstileToken)} className="request-submit">
-            {submitting ? 'Creating request…' : 'Create request'}
+          <Button type="submit" disabled={citiesLoading || Boolean(citiesError) || !cities.length} className="request-submit">
+            Review request
           </Button>
         </div>
       </form>
