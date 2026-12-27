@@ -100,7 +100,7 @@ export default function Login() {
   if (user) return <SetPassword next={next} />;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-b from-red-50 to-white flex items-center justify-center px-4 py-10">
+    <div className="auth-verify">
       <div className="w-full max-w-md bg-white border border-gray-100 rounded-3xl shadow-xl overflow-hidden">
         <div className="px-8 pt-8 pb-6 text-center bg-gradient-to-br from-red-600 to-red-800">
           <div className="mx-auto mb-4 flex justify-center brightness-0 invert">

@@ -7,7 +7,7 @@ export function MainLayout() {
   const { pathname } = useLocation();
   const launch = pathname === '/';
   const request = pathname === '/request';
-  const register = pathname === '/register';
+  const register = pathname === '/register' || pathname === '/login';
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {!launch && <MockModeBanner />}
