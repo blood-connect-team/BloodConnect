@@ -13,7 +13,8 @@ import { safeNext } from '../../utils/safeNext';
 export default function Login() {
   const [params] = useSearchParams();
   const mode = params.get('mode');
-  const next = safeNext(params.get('next'));
+  const requestedNext = safeNext(params.get('next'));
+  const next = requestedNext === '/dashboard' || requestedNext === '/dashboard/' ? '/home' : requestedNext;
   const { user, profile, loading, profileError, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
