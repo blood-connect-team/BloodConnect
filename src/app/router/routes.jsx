@@ -51,7 +51,7 @@ export const routes = [
         children: [
           { index: true, element: <Page><Dashboard /></Page> },
           { path: 'requests', element: <Page><MyRequests /></Page> },
-          { path: 'requests/:requestId', element: <Page><RequestDetail /></Page> },
+          { path: 'requests/:requestId', handle: { dashboardScreen: 'tracking' }, element: <Page><RequestDetail /></Page> },
           { path: 'requests/:requestId/details', element: <Page><RequestDetailsScreen /></Page> },
           { path: 'incoming/:requestId', element: <Page><IncomingRequest /></Page> },
           { path: 'inbox', element: <Page><Inbox /></Page> },
