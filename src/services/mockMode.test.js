@@ -53,3 +53,25 @@ test('mock store supports requester-only flow, empty scenario, and error scenari
   store.setScenario('error');
   assert.throws(() => store.getMyRequests(requesterId), /Mock error/);
 });
+
+test('mock quiet hours persist independently and respect validation/error cases', () => {
+  const store = createMockStore();
+  const uid = store.getUser().id;
+  const before = store.getMyDonor(uid);
+  assert.equal(before.quiet_hours_enabled, false);
+  store.setQuietHours(uid, { enabled: true, start: '23:00', end: '08:00' });
+  const saved = store.getMyDonor(uid);
+  assert.equal(saved.quiet_hours_enabled, true);
+  assert.equal(saved.quiet_hours_start, '23:00');
+  assert.equal(saved.quiet_hours_end, '08:00');
+  assert.equal(saved.available, before.available);
+  assert.equal(saved.notify_email, before.notify_email);
+  assert.throws(() => store.setQuietHours(uid, { enabled: true, start: '23:00', end: '23:00' }), /different/);
+  store.setQuietHours(uid, { enabled: false, start: '23:00', end: '08:00' });
+  assert.equal(store.getMyDonor(uid).quiet_hours_enabled, false);
+  store.setScenario('error');
+  assert.throws(() => store.setQuietHours(uid, { enabled: true, start: '23:00', end: '08:00' }), /Mock error/);
+  store.setScenario('success');
+  store.setPreset('requester');
+  assert.throws(() => store.setQuietHours(store.getUser().id, { enabled: true, start: '23:00', end: '08:00' }), /Donor profile not found/);
+});
