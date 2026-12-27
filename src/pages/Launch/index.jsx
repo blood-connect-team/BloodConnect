@@ -36,11 +36,11 @@ export default function Launch() {
           <button type="button" className={urdu ? 'active' : ''} onClick={() => setLanguage('ur')} aria-pressed={urdu}>اردو</button>
         </div>
       </header>
-      <main className="launch-center">
+      <div className="launch-center">
         <div className="launch-mark" aria-hidden="true"><Droplet fill="currentColor" /></div>
         <h1 lang="ur" dir="rtl">ایک قطرہ، ایک نئی زندگی</h1>
         <p>{urdu ? 'خون کا عطیہ، زندگی کا تحفہ' : 'One drop. A new life.'}</p>
-      </main>
+      </div>
       <footer className="launch-footer">
         {authenticated ? <div className="launch-progress" role="status" aria-label="Opening Home"><span /></div> : (
           <div className="launch-actions">
