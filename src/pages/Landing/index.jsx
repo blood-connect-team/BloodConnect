@@ -1,118 +1,73 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, Droplet, HeartHandshake, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { useCallback } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight, Droplet, HeartHandshake, Home, UserRound } from 'lucide-react';
+import { useAuth } from '../../app/providers/auth-context';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
+import { getMatchingRequests } from '../../services/requests';
+import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { Logo } from '../../components/common/Logo';
-import { PublicStats } from './PublicStats';
-import { Card } from '../../components/common/Card';
+import './home.css';
 
-
-const steps = [
-  { title: 'Create your account', description: 'Log in and complete your profile. Becoming a donor is optional.' },
-  { title: 'Post a blood request', description: 'Add the hospital, city, blood group, urgency and units needed.' },
-  { title: 'A donor accepts', description: 'Available donors see requests for their exact blood group in the same city.' },
-  { title: 'Arrange the donation', description: 'After acceptance, the requester and donor can view each other’s contact details.' },
-];
-
-const features = [
-  { icon: Droplet, title: 'Matching requests', description: 'Donors see open requests for their blood group and city. Matching does not confirm medical suitability.' },
-  { icon: LayoutDashboard, title: 'Your dashboard', description: 'View your own requests. Donors can also accept matching requests and manage their availability.' },
-  { icon: ShieldCheck, title: 'Private contacts', description: 'There is no public donor directory. Contact details are shared with the other person after a donor accepts a request.' },
-];
-
-const primaryLink = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600';
-const secondaryLink = 'inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600';
+const copy = {
+  en: { heading: 'How can we help today?', nearby: 'Nearby Blood Requests', need: 'Need Blood', donate: 'Donate Blood',
+    needHint: 'Find help for a blood request.', donateHint: 'Help someone nearby.', view: 'View Request',
+    guest: 'Log in and create a donor profile to see requests matched to your city and blood group.',
+    noDonor: 'Create a donor profile to see matching requests.', loading: 'Loading nearby requests…',
+    empty: 'No matching requests in your city right now.', error: 'Could not load requests.', retry: 'Retry',
+    disclaimer: 'Donor responses are not guaranteed. Contact your hospital directly for urgent medical care.',
+    activity: 'My Activity', profile: 'Profile', home: 'Home' },
+  ur: { heading: 'آج ہم آپ کی کیسے مدد کر سکتے ہیں؟', nearby: 'قریبی خون کی درخواستیں', need: 'خون چاہیے', donate: 'خون عطیہ کریں',
+    needHint: 'خون کی درخواست کے لیے مدد حاصل کریں۔', donateHint: 'اپنے شہر میں کسی کی مدد کریں۔', view: 'درخواست دیکھیں',
+    guest: 'اپنے شہر اور خون کے گروپ سے ملتی درخواستیں دیکھنے کے لیے لاگ اِن کریں اور ڈونر پروفائل بنائیں۔',
+    noDonor: 'ملتی درخواستیں دیکھنے کے لیے ڈونر پروفائل بنائیں۔', loading: 'قریبی درخواستیں لوڈ ہو رہی ہیں…',
+    empty: 'اس وقت آپ کے شہر میں کوئی ملتی درخواست نہیں ہے۔', error: 'درخواستیں لوڈ نہیں ہو سکیں۔', retry: 'دوبارہ کوشش کریں',
+    disclaimer: 'ڈونر کا جواب یقینی نہیں ہے۔ فوری طبی مدد کے لیے براہِ راست ہسپتال سے رابطہ کریں۔',
+    activity: 'میری سرگرمی', profile: 'پروفائل', home: 'ہوم' },
+};
 
 export default function Landing() {
-  return (
-    <div className="bg-white text-gray-900">
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-2">
-        <div>
-          <p className="mb-4 text-sm font-bold uppercase tracking-wide text-red-700">Starting with Karachi</p>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Connect a blood request with <span className="text-red-600">someone who can help.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">
-            Request blood for yourself or someone you care about, or register as a voluntary donor.
-            Our initial launch is focused on Karachi.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/request" className={primaryLink}>Request blood <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/register" className={secondaryLink}>Become a donor</Link>
-          </div>
-          <p className="mt-5 text-sm leading-relaxed text-gray-600">
-            Donor responses and arrival times are not guaranteed. Contact your hospital directly for urgent medical care.
-          </p>
+  const { user, donor } = useAuth();
+  const location = useLocation();
+  const t = copy.en;
+  const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
+  const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
+
+  return <div className="home-shell min-h-screen bg-[#F7F3F0] text-[#18181B]" lang="en" dir="ltr">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-7 sm:px-8 md:gap-6 md:pb-12 lg:grid-cols-[5fr_7fr] lg:pt-10">
+      <section aria-label="Choose how to help">
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-extrabold text-[#450A0A] sm:text-3xl">{t.heading}</h1>
         </div>
-        <div className="rounded-3xl border border-red-100 bg-red-50 p-6 sm:p-8">
-          <HeartHandshake size={40} className="mb-5 text-red-600" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold">One account. Two ways to help.</h2>
-          <div className="mt-6 space-y-5">
-            <Card className="border-0 p-5 shadow-none">
-              <h3 className="font-bold">Need blood?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">Create a request and follow it in My requests. You do not need a donor profile.</p>
-            </Card>
-            <Card className="border-0 p-5 shadow-none">
-              <h3 className="font-bold">Want to donate?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">Add your donor profile to see matching requests. You can still create requests with the same account.</p>
-            </Card>
-          </div>
+        <div className="grid gap-3">
+          <Link to="/request" className="flex min-h-24 items-center gap-3 rounded-3xl bg-[#B91C1C] p-4 text-white shadow-[0_12px_28px_-6px_#B91C1C55] transition-colors hover:bg-[#991B1B] sm:p-5">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><Droplet aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="block text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} aria-hidden="true" /></span>
+          </Link>
+          <Link to="/register" className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong><span lang="ur" dir="rtl" className="block text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
+          </Link>
         </div>
       </section>
-
-      <PublicStats />
-      <section className="border-y border-gray-100 bg-gray-50 px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="how-it-works">
-        <div className="mx-auto max-w-6xl">
-          <h2 id="how-it-works" className="text-3xl font-extrabold">How it works</h2>
-          <p className="mt-3 text-gray-600">From a blood request to a conversation with a donor.</p>
-          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map(({ title, description }, index) => (
-              <Card as="li" key={title} className="border-gray-100 p-5 shadow-none">
-                <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-red-600 font-bold text-white" aria-hidden="true">{index + 1}</span>
-                <h3 className="font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>
-              </Card>
-            ))}
-          </ol>
+      <section aria-labelledby="nearby-title">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="nearby-title" className="text-2xl font-extrabold text-[#450A0A]">{t.nearby}</h2>
+          {donor?.cities?.name && <span className="rounded-full border border-[#E5E2DF] bg-white px-4 py-2 text-sm font-semibold text-[#450A0A]">{donor.cities.name}</span>}
         </div>
+        {!user ? <p className="rounded-2xl bg-white p-5">{t.guest}</p> : !donor ? <p className="rounded-2xl bg-white p-5">{t.noDonor}</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">{t.error} {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>{t.retry}</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">{t.loading}</p> : data.length === 0 ? <p className="rounded-2xl bg-white p-5">{t.empty}</p> : <ul className="grid gap-3">{data.slice(0, 6).map((request) => <li key={request.id} className="rounded-2xl border border-[#E5E2DF] bg-white p-4 shadow-sm">
+          <div className="flex items-start gap-3"><strong className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#FFB4AB] bg-[#FFEDEA] text-[#450A0A]">{request.blood_group}</strong><div className="min-w-0 flex-1"><h3 className="font-bold" dir="auto">{request.hospital_name}</h3><p className="mt-1 text-sm text-gray-600" dir="auto">{request.city} · {request.units_needed} {request.units_needed === 1 ? 'unit' : 'units'}</p></div><UrgencyBadge urgency={request.urgency} /></div>
+          <div className="mt-3 flex justify-end border-t border-[#E5E2DF] pt-3"><Link to="/dashboard" className="inline-flex min-h-11 items-center rounded-xl bg-[#FFEDEA] px-4 text-sm font-bold text-[#450A0A] hover:bg-[#FCE8E5]">{t.view}</Link></div>
+        </li>)}</ul>}
+        <p className="mt-5 text-sm text-gray-600">{t.disclaimer}</p>
       </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="features">
-        <h2 id="features" className="text-3xl font-extrabold">Built around requests and donors</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {features.map(({ icon: Icon, title, description }) => (
-            <Card key={title} className="border-gray-100 p-6 shadow-none">
-              <Icon size={24} className="mb-4 text-red-600" aria-hidden="true" />
-              <h3 className="font-bold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">{description}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="px-5 pb-12 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl bg-red-700 p-6 text-white sm:p-10 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-2xl font-extrabold">Ready to get started?</h2>
-            <p className="mt-2 text-red-50">Use your account to request blood or become a donor.</p>
-          </div>
-          <Link to="/login" className={secondaryLink}>Log in / Sign up <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-      </section>
-
-      <footer className="border-t border-gray-100 bg-gray-50 px-5 py-10 text-gray-600 sm:px-8">
-        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2">
-          <div>
-            <Logo variant="compact" />
-            <p className="mt-4 max-w-md text-sm leading-relaxed">Connecting people who need blood with voluntary donors. Initial launch focus: Karachi.</p>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap items-start gap-x-6 gap-y-3 text-sm">
-            <Link to="/" className="hover:text-red-700">Home</Link>
-            <Link to="/request" className="hover:text-red-700">Request blood</Link>
-            <Link to="/register" className="hover:text-red-700">Become a donor</Link>
-            <Link to="/privacy" className="hover:text-red-700">Privacy</Link>
-            <Link to="/terms" className="hover:text-red-700">Terms</Link>
-          </nav>
-        </div>
-      </footer>
     </div>
-  );
+    <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p lang="ur" dir="rtl" className="text-lg">ایک قطرہ، ایک نئی زندگی</p></div></footer>
+    <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
+      <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
+      <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
+      <Link to="/register" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
+    </nav>
+  </div>;
 }
