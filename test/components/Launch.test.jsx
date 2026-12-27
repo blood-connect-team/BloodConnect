@@ -16,6 +16,7 @@ function renderLaunch(session) {
 
 it('offers login and signup in English and Urdu when signed out', () => {
   const { container } = renderLaunch(null);
+  expect(screen.getByRole('img', { name: 'BloodConnect logo' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Log In' }).getAttribute('href')).toBe('/login');
   expect(screen.getByRole('link', { name: 'Sign Up' }).getAttribute('href')).toBe('/login?mode=signup');
   fireEvent.click(screen.getByRole('button', { name: 'اردو' }));

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Droplet } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { isMockDataMode } from '../../lib/dataSource';
+import LogoImage from '../../assets/BloodConnectLogo.png';
 import './launch.css';
 
 let splashShown = false;
@@ -30,14 +30,14 @@ export default function Launch() {
   return (
     <div className="launch" lang={urdu ? 'ur' : 'en'} dir={urdu ? 'rtl' : 'ltr'}>
       <header className="launch-header">
-        <div className="launch-brand"><Droplet aria-hidden="true" fill="currentColor" /> BloodConnect</div>
+        <div className="launch-brand"><span className="launch-brand-icon"><img src={LogoImage} alt="" /></span> BloodConnect</div>
         <div className="launch-language" aria-label="Language">
           <button type="button" className={!urdu ? 'active' : ''} onClick={() => setLanguage('en')} aria-pressed={!urdu}>EN</button>
           <button type="button" className={urdu ? 'active' : ''} onClick={() => setLanguage('ur')} aria-pressed={urdu}>اردو</button>
         </div>
       </header>
       <div className="launch-center">
-        <div className="launch-mark" aria-hidden="true"><Droplet fill="currentColor" /></div>
+        <div className="launch-mark"><img src={LogoImage} alt="BloodConnect logo" /></div>
         <h1 lang="ur" dir="rtl">ایک قطرہ، ایک نئی زندگی</h1>
         <p>{urdu ? 'خون کا عطیہ، زندگی کا تحفہ' : 'One drop. A new life.'}</p>
       </div>
