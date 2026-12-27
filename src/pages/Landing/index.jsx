@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Droplet, HeartHandshake, Home, UserRound } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
@@ -6,7 +6,6 @@ import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMatchingRequests } from '../../services/requests';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { Logo } from '../../components/common/Logo';
-import { cn } from '../../utils/cn';
 import './home.css';
 
 const copy = {
@@ -29,31 +28,26 @@ const copy = {
 export default function Landing() {
   const { user, donor } = useAuth();
   const location = useLocation();
-  const [language, setLanguage] = useState('en');
-  const t = copy[language];
+  const t = copy.en;
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
   const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
 
-  return <div className={cn('home-shell min-h-screen bg-[#F7F3F0] text-[#18181B]', language === 'ur' && 'home-urdu')} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+  return <div className="home-shell min-h-screen bg-[#F7F3F0] text-[#18181B]" lang="en" dir="ltr">
     <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-7 sm:px-8 md:gap-6 md:pb-12 lg:grid-cols-[5fr_7fr] lg:pt-10">
       <section aria-label="Choose how to help">
         <div className="mb-5 flex items-start justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-[#450A0A] sm:text-3xl">{t.heading}</h1>
-          <div className="flex shrink-0 rounded-full border border-[#E5E2DF] bg-white p-1 text-xs font-bold" aria-label="Language">
-            <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')} className={cn('min-h-9 min-w-9 rounded-full px-2', language === 'en' && 'bg-[#B91C1C] text-white')}>EN</button>
-            <button type="button" aria-pressed={language === 'ur'} onClick={() => setLanguage('ur')} className={cn('min-h-9 min-w-9 rounded-full px-2', language === 'ur' && 'bg-[#B91C1C] text-white')}>اردو</button>
-          </div>
         </div>
         <div className="grid gap-3">
           <Link to="/request" className="flex min-h-24 items-center gap-3 rounded-3xl bg-[#B91C1C] p-4 text-white shadow-[0_12px_28px_-6px_#B91C1C55] transition-colors hover:bg-[#991B1B] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><Droplet aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong>{language === 'en' && <span lang="ur" dir="rtl" className="block text-sm">مجھے خون چاہیے</span>}<span className="block text-sm text-red-50">{t.needHint}</span></span>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} className={language === 'ur' ? 'rotate-180' : ''} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="block text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} aria-hidden="true" /></span>
           </Link>
           <Link to="/register" className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong>{language === 'en' && <span lang="ur" dir="rtl" className="block text-sm">میں خون دینا چاہتا ہوں</span>}<span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} className={language === 'ur' ? 'rotate-180' : ''} aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong><span lang="ur" dir="rtl" className="block text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
           </Link>
         </div>
       </section>
@@ -69,7 +63,7 @@ export default function Landing() {
         <p className="mt-5 text-sm text-gray-600">{t.disclaimer}</p>
       </section>
     </div>
-    <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p className="text-sm">Connecting people who need blood with voluntary donors.</p></div></footer>
+    <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p lang="ur" dir="rtl" className="text-lg">ایک قطرہ، ایک نئی زندگی</p></div></footer>
     <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
       <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
       <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>

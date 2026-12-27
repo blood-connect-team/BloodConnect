@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import Landing from '../../src/pages/Landing';
@@ -20,12 +20,12 @@ it('keeps both primary actions visible and explains guest request access', () =>
   expect(getMatchingRequests).not.toHaveBeenCalled();
 });
 
-it('switches Home copy and direction for Urdu', () => {
-  const { container } = renderHome();
-  fireEvent.click(screen.getByRole('button', { name: 'اردو' }));
-  expect(container.firstChild.getAttribute('dir')).toBe('rtl');
-  expect(screen.getByRole('heading', { name: 'قریبی خون کی درخواستیں' })).toBeTruthy();
+it('shows Urdu action labels without a language switch', () => {
+  renderHome();
+  expect(screen.queryByRole('button', { name: 'اردو' })).toBeNull();
   expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /میں خون دینا چاہتا ہوں/ })).toBeTruthy();
+  expect(screen.getByText('ایک قطرہ، ایک نئی زندگی')).toBeTruthy();
 });
 
 it('keeps mobile Home navigation on the Home route after launch is added', () => {
