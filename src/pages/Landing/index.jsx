@@ -1,5 +1,9 @@
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Droplet, HeartHandshake, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../app/providers/auth-context';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
+import { getMatchingRequests } from '../../services/requests';
+import { ArrowRight, Droplet, HeartHandshake, Home, LayoutDashboard, ShieldCheck, UserRound } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
 import { PublicStats } from './PublicStats';
 import { Card } from '../../components/common/Card';
@@ -18,46 +22,25 @@ const features = [
   { icon: ShieldCheck, title: 'Private contacts', description: 'There is no public donor directory. Contact details are shared with the other person after a donor accepts a request.' },
 ];
 
-const primaryLink = 'inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600';
 const secondaryLink = 'inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-3 text-sm font-bold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600';
 
 export default function Landing() {
+  const { user, donor } = useAuth();
+  const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
+  const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
   return (
-    <div className="bg-white text-gray-900">
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-2">
-        <div>
-          <p className="mb-4 text-sm font-bold uppercase tracking-wide text-red-700">Starting with Karachi</p>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Connect a blood request with <span className="text-red-600">someone who can help.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">
-            Request blood for yourself or someone you care about, or register as a voluntary donor.
-            Our initial launch is focused on Karachi.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/request" className={primaryLink}>Request blood <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/register" className={secondaryLink}>Become a donor</Link>
-          </div>
-          <p className="mt-5 text-sm leading-relaxed text-gray-600">
-            Donor responses and arrival times are not guaranteed. Contact your hospital directly for urgent medical care.
-          </p>
-        </div>
-        <div className="rounded-3xl border border-red-100 bg-red-50 p-6 sm:p-8">
-          <HeartHandshake size={40} className="mb-5 text-red-600" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold">One account. Two ways to help.</h2>
-          <div className="mt-6 space-y-5">
-            <Card className="border-0 p-5 shadow-none">
-              <h3 className="font-bold">Need blood?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">Create a request and follow it in My requests. You do not need a donor profile.</p>
-            </Card>
-            <Card className="border-0 p-5 shadow-none">
-              <h3 className="font-bold">Want to donate?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-gray-600">Add your donor profile to see matching requests. You can still create requests with the same account.</p>
-            </Card>
-          </div>
+    <div className="bg-[#F7F3F0] text-gray-900">
+      <section className="mx-auto max-w-6xl px-5 pt-9 sm:px-8" aria-label="Choose how to help">
+        <h1 className="mb-5 text-3xl font-extrabold text-[#450A0A]">How can we help today?</h1>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link to="/request" className="flex min-h-40 flex-col justify-between rounded-3xl bg-gradient-to-br from-[#B91C1C] to-[#450A0A] p-6 text-white shadow-lg"><Droplet size={30} aria-hidden="true" /><span><strong className="block text-2xl">Need Blood</strong><span>Find help for a blood request.</span></span></Link>
+          <Link to="/register" className="flex min-h-40 flex-col justify-between rounded-3xl bg-[#FCE8E5] p-6 text-[#450A0A] shadow-sm"><HeartHandshake size={30} aria-hidden="true" /><span><strong className="block text-2xl">Donate Blood</strong><span>Help someone in your city.</span></span></Link>
         </div>
       </section>
-
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8" aria-labelledby="nearby-title">
+        <h2 id="nearby-title" className="mb-4 text-2xl font-extrabold">Nearby blood requests</h2>
+        {!user ? <p className="rounded-2xl bg-white p-5">Log in and create a donor profile to see requests matched to your city and blood group.</p> : !donor ? <p className="rounded-2xl bg-white p-5">Create a donor profile to see matching requests.</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">Could not load requests. {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>Retry</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">Loading nearby requests…</p> : data.length === 0 ? <p className="rounded-2xl bg-white p-5">No matching requests in your city right now.</p> : <ul className="grid gap-4 md:grid-cols-2">{data.slice(0, 6).map((request) => <li key={request.id} className="rounded-2xl bg-white p-5 shadow-sm"><strong className="text-xl text-[#B91C1C]">{request.blood_group}</strong><p className="mt-2 font-bold">{request.hospital_name}</p><p className="text-sm text-gray-600">{request.city} · {request.urgency}</p><Link to="/dashboard" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#B91C1C]">View request <ArrowRight size={16} className="ml-2" aria-hidden="true" /></Link></li>)}</ul>}
+      </section>
       <PublicStats />
       <section className="border-y border-gray-100 bg-gray-50 px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="how-it-works">
         <div className="mx-auto max-w-6xl">
@@ -113,6 +96,11 @@ export default function Landing() {
           </nav>
         </div>
       </footer>
+      <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-2 shadow-xl md:hidden">
+        <Link to="/" className="flex min-h-12 flex-col items-center justify-center px-3 text-xs font-bold text-[#B91C1C]"><Home size={20} aria-hidden="true" />Home</Link>
+        <Link to="/dashboard" className="flex min-h-12 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />My Activity</Link>
+        <Link to="/register" className="flex min-h-12 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />Profile</Link>
+      </nav>
     </div>
   );
 }
