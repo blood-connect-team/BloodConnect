@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import Landing from '../../src/pages/Landing';
@@ -20,8 +20,16 @@ it('keeps both primary actions visible and explains guest request access', () =>
   expect(getMatchingRequests).not.toHaveBeenCalled();
 });
 
+it('switches Home copy and direction for Urdu', () => {
+  const { container } = renderHome();
+  fireEvent.click(screen.getByRole('button', { name: 'اردو' }));
+  expect(container.firstChild.getAttribute('dir')).toBe('rtl');
+  expect(screen.getByRole('heading', { name: 'قریبی خون کی درخواستیں' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
+});
+
 it('shows only approved request fields from the donor matching service', async () => {
-  getMatchingRequests.mockResolvedValue([{ id: 'synthetic-request', blood_group: 'O+', hospital_name: 'Synthetic Hospital',
+  getMatchingRequests.mockResolvedValue([{ id: 'synthetic-request', blood_group: 'O+', units_needed: 2, hospital_name: 'Synthetic Hospital',
     city: 'Karachi', urgency: 'critical', contact_phone: '+923000000000', patient_reference: 'Private Patient' }]);
   const { container } = renderHome({ user: { id: 'synthetic-donor' }, donor: { id: 'synthetic-donor', cities: { name: 'Karachi' } } });
   expect(screen.getByRole('status').textContent).toContain('Loading nearby requests');
