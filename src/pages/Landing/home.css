@@ -1,0 +1,17 @@
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+.home-shell [lang='ur'],
+.home-shell.home-urdu h1,
+.home-shell.home-urdu h2,
+.home-shell.home-urdu strong,
+.home-shell.home-urdu button,
+.home-shell.home-urdu nav {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 1.9;
+}

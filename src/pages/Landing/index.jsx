@@ -6,6 +6,8 @@ import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMatchingRequests } from '../../services/requests';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { Logo } from '../../components/common/Logo';
+import { cn } from '../../utils/cn';
+import './home.css';
 
 const copy = {
   en: { heading: 'How can we help today?', nearby: 'Nearby Blood Requests', need: 'Need Blood', donate: 'Donate Blood',
@@ -32,14 +34,14 @@ export default function Landing() {
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
   const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
 
-  return <div className="min-h-screen bg-[#F7F3F0] text-[#18181B]" lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+  return <div className={cn('home-shell min-h-screen bg-[#F7F3F0] text-[#18181B]', language === 'ur' && 'home-urdu')} lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
     <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-7 sm:px-8 md:gap-6 md:pb-12 lg:grid-cols-[5fr_7fr] lg:pt-10">
       <section aria-label="Choose how to help">
         <div className="mb-5 flex items-start justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-[#450A0A] sm:text-3xl">{t.heading}</h1>
           <div className="flex shrink-0 rounded-full border border-[#E5E2DF] bg-white p-1 text-xs font-bold" aria-label="Language">
-            <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')} className={`min-h-9 min-w-9 rounded-full px-2 ${language === 'en' ? 'bg-[#B91C1C] text-white' : ''}`}>EN</button>
-            <button type="button" aria-pressed={language === 'ur'} onClick={() => setLanguage('ur')} className={`min-h-9 min-w-9 rounded-full px-2 ${language === 'ur' ? 'bg-[#B91C1C] text-white' : ''}`}>اردو</button>
+            <button type="button" aria-pressed={language === 'en'} onClick={() => setLanguage('en')} className={cn('min-h-9 min-w-9 rounded-full px-2', language === 'en' && 'bg-[#B91C1C] text-white')}>EN</button>
+            <button type="button" aria-pressed={language === 'ur'} onClick={() => setLanguage('ur')} className={cn('min-h-9 min-w-9 rounded-full px-2', language === 'ur' && 'bg-[#B91C1C] text-white')}>اردو</button>
           </div>
         </div>
         <div className="grid gap-3">
