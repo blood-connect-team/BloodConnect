@@ -39,7 +39,10 @@ it('never submits until the valid request is confirmed', async () => {
   expect(screen.getByText('Example Hospital')).toBeTruthy();
   expect(createRequest).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /Confirm & Find Donors/ }));
-  await screen.findByText('Your request is live');
+  await screen.findByRole('heading', { name: 'Blood Request Submitted' });
+  expect(screen.getByRole('link', { name: /Track Request/ }).getAttribute('href')).toBe('/dashboard/requests/synthetic-request');
+  expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/home');
+  expect(screen.getByText('Example Hospital')).toBeTruthy();
   expect(createRequest).toHaveBeenCalledOnce();
   expect(createRequest.mock.calls[0][1]).toMatchObject({ hospital: 'Example Hospital', bloodGroup: 'A+', contactPhone: '+923000000000' });
 });
@@ -66,6 +69,6 @@ it('returns to the populated form and handles a similar request without creating
   await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/active A\+/));
   expect(createRequest).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Create anyway' }));
-  await screen.findByText('Your request is live');
+  await screen.findByRole('heading', { name: 'Blood Request Submitted' });
   expect(createRequest).toHaveBeenCalledOnce();
 });
