@@ -1,0 +1,63 @@
+@font-face {
+  font-family: 'Admin Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.admin-screen { min-height: 100dvh; background: #f1edea; color: #242122; }
+.admin-header { border-bottom: 1px solid #ded9d5; }
+.admin-header-inner { max-width: 1200px; margin: auto; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+.admin-mark { width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: #450a0a; color: white; display: grid; place-items: center; }
+.admin-header-inner strong { display: block; font-size: 1.2rem; font-weight: 750; }
+.admin-header-inner small, .admin-section-title small { color: #625e5b; font-weight: 650; font-size: .75rem; }
+.admin-restricted { display: flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #ffa9a0; border-radius: 999px; padding: 8px 14px; background: #f9e7e4; color: #651414; font-size: .75rem; font-weight: 700; }
+.admin-content { max-width: 1200px; margin: auto; padding: 24px; }
+.admin-title h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 750; line-height: 1.2; }
+.admin-urdu { display: block; width: fit-content; font: 500 .8rem/2.2 'Admin Nastaliq', serif; color: #625e5b; }
+.admin-notice { display: flex; align-items: center; gap: 8px; padding: 13px 20px; border: 1px solid #ffa9a0; border-radius: 24px; background: #f9e7e4; color: #451414; font-size: .875rem; }
+.admin-notice svg { color: #b91c1c; flex-shrink: 0; }
+.admin-filters { display: flex; gap: 8px; margin: 20px 0; overflow-x: auto; padding-bottom: 2px; }
+.admin-filters button { flex-shrink: 0; border: 1px solid #ded9d5; border-radius: 999px; background: #faf9f8; padding: 10px 16px; min-height: 40px; color: #514b48; font-size: .8rem; font-weight: 700; }
+.admin-filters button[aria-pressed=true] { background: #b91c1c; color: white; border-color: #b91c1c; }
+.admin-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, .97fr); gap: 24px; align-items: start; }
+.admin-reports { display: grid; gap: 16px; min-width: 0; }
+.admin-section-title { display: flex; align-items: center; justify-content: space-between; }
+.admin-section-title h2, .admin-audit h2 { font-size: 1.15rem; font-weight: 700; }
+.admin-section-title .admin-urdu { display: none; }
+.admin-report, .admin-audit, .admin-state { min-width: 0; padding: 20px; background: #faf9f8; border: 1px solid #ded9d5; border-radius: 24px; box-shadow: 0 5px 12px #3322170a; }
+.admin-report-heading { display: flex; align-items: center; gap: 12px; }
+.admin-report-heading > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.admin-report-heading h3 { font-weight: 700; font-size: 1.1rem; }
+.admin-report-heading p, .admin-audit small, .admin-audit p { color: #625e5b; font-size: .75rem; font-weight: 600; }
+.admin-group { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px; background: #b91c1c; color: white; font-size: 1.15rem; font-weight: 700; }
+.admin-badges, .admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin-pill { border-radius: 999px; padding: 4px 12px; background: #efebe8; color: #45403e; font-size: .75rem; font-weight: 700; }
+.admin-status, .admin-urgency-critical { background: #f9e7e4; color: #8e1717; }
+.admin-urgency-high { background: #f9edc3; color: #713f12; }
+.admin-reason { padding: 12px; background: #efebe8; border-radius: 16px; margin-top: 12px; overflow-wrap: anywhere; }
+.admin-reason p { color: #625e5b; font-size: .875rem; white-space: pre-wrap; }
+.admin-note { display: block; color: #625e5b; font-size: .75rem; font-weight: 700; margin-top: 12px; }
+.admin-note input { display: block; width: 100%; min-height: 40px; margin-top: 4px; padding: 8px 12px; border-radius: 16px; background: #efebe8; border: 1px solid #ded9d5; font-size: .875rem; font-weight: 400; }
+.admin-actions button { flex: 1; min-height: 40px; padding: 8px; border-radius: 16px; border: 1px solid #ded9d5; background: #efebe8; font-size: .75rem; font-weight: 700; }
+.admin-actions .admin-action-hide_request { background: #f9e7e4; border-color: #ffa9a0; color: #a51c1c; }
+.admin-actions .admin-action-close_request { background: #b91c1c; color: white; border-color: #b91c1c; }
+.admin-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-audit-title { display: flex; align-items: center; justify-content: space-between; }
+.admin-audit li { padding: 12px 0; border-top: 1px solid #ded9d5; overflow-wrap: anywhere; }
+.admin-audit li strong, .admin-audit li small { display: block; }
+.admin-state button { color: #a51c1c; text-decoration: underline; font-weight: 700; }
+.admin-screen :focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .admin-header-inner { padding: 12px 16px; gap: 8px; }
+  .admin-header-inner strong { font-size: 1rem; }
+  .admin-header-inner small { font-size: .7rem; }
+  .admin-restricted { padding: 6px 9px; font-size: .65rem; }
+  .admin-content { padding: 16px; }
+  .admin-notice { padding: 10px 12px; font-size: .75rem; }
+  .admin-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .admin-section-title .admin-urdu { display: block; }
+  .admin-report, .admin-audit, .admin-state { padding: 16px; }
+  .admin-report-heading { gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .admin-report-heading h3 { font-size: 1rem; }
+  .admin-group { width: 44px; height: 44px; }
+  .admin-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
