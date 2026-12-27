@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Droplet, Heart, MapPin, Phone, Shield, User } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarDays, Heart, MapPin, Phone, Shield, ToggleRight, User } from 'lucide-react';
 import { Field } from '../../components/forms/Field';
 import { Logo } from '../../components/common/Logo';
 import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
+import './register.css';
 import { CitySelect } from '../../components/forms/CitySelect';
 import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
@@ -110,101 +110,113 @@ export default function Register() {
     }
   };
 
-  const box = (err) => `w-full h-12 pl-11 pr-4 rounded-xl border ${err ? 'border-red-300 bg-red-50' : 'border-gray-200'} focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-red-500 text-sm text-gray-800 bg-white`;
+
+  const box = (err) => `donor-input ${err ? 'donor-input-error' : ''}`;
+  const subtitle = (text) => <span className="donor-urdu" lang="ur" dir="rtl" aria-hidden="true">{text}</span>;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FFFBFB] px-4 py-10">
-      <div className="mx-auto max-w-xl">
-        <div className="flex flex-col items-center text-center mb-8">
-          <Logo variant="compact" />
-          <h1 className="mt-4 text-3xl font-extrabold text-gray-900">{profile ? 'Your profile' : 'Complete your profile'}</h1>
-          <p className="mt-2 text-gray-600 text-sm">Logged in as <span className="font-semibold">{user?.email}</span></p>
+    <div className="donor-screen">
+      <header className="donor-header">
+        <div className="donor-header-inner">
+          <Link to="/home" className="donor-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
+          <div><h1>{f.donate && !donor ? 'Donor Registration' : profile ? 'Your profile' : 'Complete your profile'}</h1>{f.donate && subtitle('خون دینے والے کی رجسٹریشن')}</div>
+          <div className="donor-logo"><Logo variant="compact" /></div>
         </div>
-
-        <Card as="form" onSubmit={submit} noValidate className="rounded-3xl border-gray-100 p-6 sm:p-8 space-y-5">
-          <Field id="reg-name" label="Full name" icon={User} error={errors.name}>
-            <input id="reg-name" autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} className={box(errors.name)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'reg-name-error' : undefined} />
-          </Field>
-
-          <Field id="reg-phone" label="Mobile number" icon={Phone} error={errors.phone} hint="Pakistani numbers like 0300 1234567 are fine. Shared only with people whose request you accept.">
-            <input id="reg-phone" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0300 1234567" className={box(errors.phone)} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'reg-phone-error' : undefined} />
-          </Field>
-
-          {donor ? <div className="rounded-2xl border border-red-100 bg-red-50/60 p-4">
-            <p className="text-sm font-bold text-gray-900">You are registered as a donor</p>
-            <p className="mt-1 text-xs text-gray-600">To pause new matching requests, turn off Available for emergencies below and save. Your existing accepted requests stay active.</p>
-          </div> : <label className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50/60 p-4 cursor-pointer">
-            <input type="checkbox" checked={f.donate} onChange={(e) => set('donate', e.target.checked)} className="mt-1 h-4 w-4 accent-red-600" />
-            <span>
-              <span className="block text-sm font-bold text-gray-900">I want to register as a blood donor</span>
-              <span className="block text-xs text-gray-600">Untick if you only want to request blood for someone.</span>
-            </span>
-          </label>}
-
-          {f.donate && (
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <Field id="reg-blood" label="Blood group" icon={Droplet} error={errors.blood}>
-                  <select id="reg-blood" value={f.blood} onChange={(e) => set('blood', e.target.value)} className={box(errors.blood)} aria-invalid={Boolean(errors.blood)} aria-describedby={errors.blood ? 'reg-blood-error' : undefined}>
-                    <option value="" disabled>Select group</option>
-                    {BLOOD_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+      </header>
+      <div className="donor-container">
+        <p className="donor-account">Logged in as <strong>{user?.email}</strong></p>
+        <form onSubmit={submit} noValidate className="donor-form">
+          <div className="donor-fields">
+            <section className="donor-card">
+              <Field id="reg-name" label="Full name" icon={User} error={errors.name}>
+                {subtitle('پورا نام')}
+                <input id="reg-name" autoComplete="name" value={f.name} onChange={(e) => set('name', e.target.value)} className={box(errors.name)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'reg-name-error' : undefined} />
+              </Field>
+            </section>
+            <section className="donor-card">
+              <Field id="reg-phone" label="Mobile number" icon={Phone} error={errors.phone} hint="Pakistani numbers like 0300 1234567 are fine. Shared only after you accept a request.">
+                {subtitle('موبائل نمبر')}
+                <input id="reg-phone" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="0300 1234567" className={box(errors.phone)} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'reg-phone-error' : undefined} />
+              </Field>
+            </section>
+            {donor ? <div className="donor-enrollment"><span><strong>You are registered as a donor</strong><small>Turn off availability to pause new matches. Existing accepted requests stay active.</small></span></div>
+              : <label className="donor-enrollment"><input type="checkbox" checked={f.donate} onChange={(e) => set('donate', e.target.checked)} />
+                <span>I want to register as a blood donor <small>Optional. Untick if you only want to request blood.</small></span>
+              </label>}
+            {f.donate && <>
+              <section className="donor-card">
+                <h2 id="reg-blood-label">Blood group</h2>{subtitle('خون کا گروپ')}
+                <div className="donor-groups" role="group" aria-labelledby="reg-blood-label" aria-describedby={errors.blood ? 'reg-blood-error' : undefined}>
+                  {BLOOD_GROUPS.map((g, index) => <button key={g} id={index === 0 ? 'reg-blood' : undefined} type="button" aria-pressed={f.blood === g} onClick={() => set('blood', g)}>{g}</button>)}
+                </div>
+                {errors.blood && <p id="reg-blood-error" role="alert" className="donor-error">{errors.blood}</p>}
+              </section>
+              <section className="donor-card">
+                <h2>City &amp; area</h2>{subtitle('شہر اور علاقہ')}
+                <div className="donor-city">
+                  <Field id="reg-cityId" label="City" icon={MapPin} error={errors.cityId}>
+                    <CitySelect id="reg-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} aria-invalid={Boolean(errors.cityId)} aria-describedby={errors.cityId ? 'reg-cityId-error' : undefined} />
+                  </Field>
+                  <Field id="reg-area" label="Neighborhood / area (optional)" icon={MapPin} error={errors.area} hint="Matching uses your city, not this text.">
+                    <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
+                  </Field>
+                </div>
+              </section>
+              <section className="donor-card">
+                <Field id="reg-history" label="Donation history" hint="Self-reported information is used only to order alerts. A blood bank decides eligibility.">
+                  <select id="reg-history" value={f.history} onChange={(e) => set('history', e.target.value)} className="donor-input donor-plain">
+                    <option value="unknown">Unknown / prefer not to say</option>
+                    <option value="never">Never donated</option>
+                    <option value="dated">Donated before, date known</option>
                   </select>
                 </Field>
-                <Field id="reg-cityId" label="City" icon={MapPin} error={errors.cityId}>
-                  <CitySelect id="reg-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} aria-invalid={Boolean(errors.cityId)} aria-describedby={errors.cityId ? 'reg-cityId-error' : undefined} />
-                </Field>
-              </div>
-              <Field id="reg-area" label="Area (optional)" icon={MapPin} error={errors.area} hint="Optional area or nearby landmark. Matching uses your city, not this text.">
-                <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
-              </Field>
-              <Field id="reg-history" label="Donation history" hint="Self-reported information is used only to order alerts. A blood bank decides eligibility.">
-                <select id="reg-history" value={f.history} onChange={(e) => set('history', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3">
-                  <option value="unknown">Unknown / prefer not to say</option>
-                  <option value="never">Never donated</option>
-                  <option value="dated">Donated before, date known</option>
-                </select>
-              </Field>
-              {f.history === 'dated' && <Field id="reg-lastDonation" label="Last donation date" error={errors.lastDonation}>
-                <input id="reg-lastDonation" type="date" value={f.lastDonation} max={new Date().toISOString().slice(0, 10)}
-                  onChange={(e) => set('lastDonation', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3" />
-              </Field>}
-              <Field id="reg-availableFrom" label="Pause new requests until (optional)" error={errors.availableFrom} hint="Choose when matching may resume. Clear the date to end the pause. Availability must also be on.">
-                <input id="reg-availableFrom" type="date" value={f.availableFrom ?? ''}
-                  onChange={(e) => set('availableFrom', e.target.value)} className="w-full rounded-xl border border-gray-200 p-3"
-                  aria-invalid={Boolean(errors.availableFrom)} aria-describedby={errors.availableFrom ? 'reg-availableFrom-error' : undefined} />
-              </Field>
-              <label className="flex items-center justify-between rounded-2xl border border-gray-100 p-4 cursor-pointer">
-                <span>
-                  <span className="block text-sm font-bold text-gray-900">Available for emergencies</span>
-                  <span className="block text-xs text-gray-500">Turn off any time to stop seeing new requests.</span>
-                </span>
-                <input type="checkbox" role="switch" checked={f.available} onChange={(e) => set('available', e.target.checked)} className="h-5 w-5 accent-red-600" />
-              </label>
-            </div>
-          )}
-
-          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 flex gap-3">
-            <Shield size={20} className="text-blue-600 shrink-0" aria-hidden="true" />
-            <label className="text-xs text-blue-900 leading-relaxed flex gap-2 cursor-pointer">
-              <input id="reg-consent" type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'reg-consent-error' : undefined} className="mt-0.5 h-4 w-4 accent-red-600 shrink-0" />
-              <span>
-                I agree that my name and phone number are shown <strong>only</strong> to people whose blood request I accept (and to them only for that request). Nobody can browse donors.
-                {errors.consent && <span id="reg-consent-error" role="alert" className="block mt-1 text-red-700 font-medium">{errors.consent}</span>}
-              </span>
-            </label>
+                {f.history === 'dated' && <Field id="reg-lastDonation" label="Last donation date" icon={CalendarDays} error={errors.lastDonation}>
+                  {subtitle('آخری بار خون دینے کی تاریخ')}
+                  <input id="reg-lastDonation" type="date" value={f.lastDonation} max={new Date().toISOString().slice(0, 10)} onChange={(e) => set('lastDonation', e.target.value)} className={box(errors.lastDonation)} aria-invalid={Boolean(errors.lastDonation)} aria-describedby={errors.lastDonation ? 'reg-lastDonation-error' : undefined} />
+                </Field>}
+              </section>
+            </>}
           </div>
-          <p className="text-xs text-gray-600">
-            Read the draft <Link to="/privacy" className="font-bold text-red-700 underline">Privacy</Link> and{' '}
-            <Link to="/terms" className="font-bold text-red-700 underline">Terms</Link> pages.
-          </p>
-
-          <Button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="w-full h-13 rounded-2xl font-bold gap-2">
-            <Heart size={18} fill="currentColor" aria-hidden="true" />
-            {submitting ? 'Saving…' : profile ? 'Save changes' : 'Complete registration'}
-          </Button>
-        </Card>
-        {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
-        <DeleteAccount />
+          <aside className="donor-sidebar">
+          <section className="donor-intro">
+            <div className="donor-intro-title"><span className="donor-intro-icon"><Heart size={21} /></span>
+              <div><h2>{donor ? 'Your donor profile' : 'Become a Blood Donor'}</h2>{subtitle('خون دینے والے بنیں')}</div>
+            </div>
+            <ul>
+              <li><Bell size={16} /> Only notified for matching requests</li>
+              <li><Shield size={16} /> Contact details stay private until you respond</li>
+              <li><ToggleRight size={16} /> Pause or resume availability anytime</li>
+            </ul>
+          </section>
+          <div className="donor-controls">
+            {f.donate && <section className="donor-card">
+              <label className="donor-availability">
+                <span><strong>Available to donate</strong>{subtitle('خون دینے کے لیے دستیاب')}<small>Receive alerts for matching requests</small></span>
+                <input type="checkbox" role="switch" aria-label="Available for emergencies" checked={f.available} onChange={(e) => set('available', e.target.checked)} />
+              </label>
+              <Field id="reg-availableFrom" label="Pause new requests until (optional)" error={errors.availableFrom} hint="Clear the date to end the pause. Availability must also be on.">
+                <input id="reg-availableFrom" type="date" value={f.availableFrom ?? ''} onChange={(e) => set('availableFrom', e.target.value)} className="donor-input donor-plain" aria-invalid={Boolean(errors.availableFrom)} aria-describedby={errors.availableFrom ? 'reg-availableFrom-error' : undefined} />
+              </Field>
+            </section>}
+            <section className="donor-card donor-consent">
+              <label>
+                <input id="reg-consent" type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'reg-consent-error' : undefined} />
+                <span>I agree that my name and phone number are shown <strong>only</strong> to people whose blood request I accept (and to them only for that request). Nobody can browse donors.</span>
+              </label>
+              {errors.consent && <p id="reg-consent-error" role="alert" className="donor-error">{errors.consent}</p>}
+              <p>Read the draft <Link to="/privacy">Privacy</Link> and <Link to="/terms">Terms</Link> pages.</p>
+            </section>
+            <Button type="submit" disabled={submitting || (f.donate && (citiesLoading || Boolean(citiesError) || !cities.length))} className="donor-submit">
+              {submitting ? 'Saving…' : profile && f.donate && !donor ? 'Register as Donor' : profile ? 'Save changes' : 'Complete registration'}
+              {(!profile || (f.donate && !donor)) && subtitle('رجسٹریشن مکمل کریں')}
+            </Button>
+          </div>
+          </aside>
+        </form>
+        <div className="donor-extra">
+          {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
+          <DeleteAccount />
+        </div>
       </div>
     </div>
   );

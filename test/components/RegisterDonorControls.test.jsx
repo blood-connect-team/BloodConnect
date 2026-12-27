@@ -49,6 +49,23 @@ it('requester without donor enrollment can still opt into donation', async () =>
   expect(await screen.findByLabelText('Blood group')).toBeTruthy();
 });
 
+it('selects a blood group and saves it through the existing donor service', async () => {
+  mount({ donor: null, readRegisterDraft: () => ({
+    name: profile.full_name, phone: profile.phone, donate: true, blood: '', cityId: '1',
+    area: '', available: true, availableFrom: '', history: 'unknown', lastDonation: '', consent: true,
+  }) });
+  await screen.findByRole('option', { name: 'Karachi' });
+  fireEvent.click(screen.getByRole('button', { name: 'Register as Donor' }));
+  expect(await screen.findByRole('alert', { name: '' })).toBeTruthy();
+  const group = screen.getByRole('group', { name: 'Blood group' });
+  const option = screen.getByRole('button', { name: 'O+' });
+  expect(group.contains(option)).toBe(true);
+  fireEvent.click(option);
+  expect(option.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Register as Donor' }));
+  await waitFor(() => expect(saveDonor).toHaveBeenCalledWith('synthetic', expect.objectContaining({ bloodGroup: 'O+' })));
+});
+
 it('retains a new registration after donor failure and completes on retry', async () => {
   vi.mocked(saveDonor).mockRejectedValueOnce(new Error('Synthetic donor save failure')).mockResolvedValueOnce({});
   const refreshProfile = vi.fn().mockResolvedValue();

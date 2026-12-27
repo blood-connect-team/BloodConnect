@@ -7,10 +7,11 @@ export function MainLayout() {
   const { pathname } = useLocation();
   const launch = pathname === '/';
   const request = pathname === '/request';
+  const register = pathname === '/register';
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {!launch && <MockModeBanner />}
-      {!launch && !request && <Navbar />}
+      {!launch && !request && !register && <Navbar />}
       <main className="flex-1 w-full">
         <Outlet />
       </main>

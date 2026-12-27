@@ -1,0 +1,76 @@
+@font-face {
+  font-family: 'Donor Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
+.donor-screen { min-height: 100vh; background: #f2eeeb; color: #242122; padding-bottom: 3rem; }
+.donor-header { border-bottom: 1px solid #ded8d4; }
+.donor-header-inner { max-width: 1040px; margin: auto; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.donor-header h1 { font-size: 1.55rem; font-weight: 750; line-height: 1.2; }
+.donor-back { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fffdfb; border: 1px solid #ded8d4; flex-shrink: 0; }
+.donor-logo { margin-left: auto; }
+.donor-logo img { height: 2.5rem; }
+.donor-urdu { display: block; width: fit-content; font-family: 'Donor Nastaliq', serif; font-size: .79rem; font-weight: 500; line-height: 2.2; color: #79534f; }
+.donor-header .donor-urdu, .donor-intro .donor-urdu { color: #a51c1c; }
+.donor-container { max-width: 1040px; margin: auto; padding: 1.5rem; }
+.donor-account { font-size: .78rem; color: #655b57; margin-bottom: .8rem; overflow-wrap: anywhere; }
+.donor-form { display: grid; grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.donor-fields { grid-column: 1; grid-row: 1; display: grid; gap: 1.25rem; min-width: 0; }
+.donor-sidebar { grid-column: 2; grid-row: 1; display: grid; gap: 1.25rem; min-width: 0; }
+.donor-intro { background: #fbe7e4; border: 1px solid #f5a49b; border-radius: 1.5rem; padding: 1.5rem; color: #450a0a; }
+.donor-intro-title { display: flex; align-items: center; gap: .8rem; }
+.donor-intro-icon { display: grid; place-items: center; width: 46px; height: 46px; background: #b91c1c; color: white; border-radius: 50%; flex-shrink: 0; }
+.donor-intro h2, .donor-card h2 { font-size: 1.1rem; font-weight: 700; }
+.donor-intro ul { display: grid; gap: .65rem; margin-top: 1rem; font-size: .83rem; }
+.donor-intro li { display: flex; gap: .55rem; align-items: center; }
+.donor-intro li svg { color: #b91c1c; flex-shrink: 0; }
+.donor-card, .donor-enrollment { min-width: 0; padding: 1.5rem; background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.5rem; box-shadow: 0 5px 15px #450a0a08; }
+.donor-card label { color: #242122; }
+.donor-card .relative > .donor-urdu { margin-bottom: .4rem; }
+.donor-card .relative > svg { color: #b91c1c; }
+.donor-card .relative:has(> .donor-urdu) > svg { top: auto; bottom: 15px; }
+.donor-input { width: 100%; min-height: 48px; border: 1px solid #ded8d4; border-radius: 1rem; background: #efebe8; padding: .65rem .85rem .65rem 2.7rem; color: #242122; font-size: .9rem; }
+.donor-plain { padding-left: .85rem; }
+.donor-input:focus, .donor-groups button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 2px; }
+.donor-input-error { border-color: #b91c1c; }
+.donor-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-top: .65rem; }
+.donor-groups button { min-height: 48px; border-radius: 1rem; border: 1px solid #ded8d4; background: #efebe8; font-weight: 650; cursor: pointer; }
+.donor-groups button[aria-pressed="true"] { background: #b91c1c; color: white; border-color: #b91c1c; }
+.donor-city { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .7rem; }
+.donor-enrollment { display: flex; align-items: start; gap: .7rem; font-size: .9rem; }
+.donor-enrollment input, .donor-consent input { accent-color: #b91c1c; flex-shrink: 0; }
+.donor-enrollment small, .donor-availability small { display: block; color: #655b57; font-size: .76rem; }
+.donor-controls { display: grid; gap: 1.25rem; min-width: 0; }
+.donor-controls .donor-card > .space-y-1\.5 { margin-top: .9rem; }
+.donor-availability { display: flex; align-items: center; justify-content: space-between; gap: .6rem; cursor: pointer; }
+.donor-availability strong { font-size: 1rem; }
+.donor-availability input { appearance: none; width: 56px; height: 32px; background: #a49b96; border-radius: 20px; position: relative; cursor: pointer; flex-shrink: 0; }
+.donor-availability input:checked { background: #b91c1c; }
+.donor-availability input::after { content: ''; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: white; top: 4px; left: 4px; }
+.donor-availability input:checked::after { left: 28px; }
+.donor-consent { font-size: .83rem; line-height: 1.5; }
+.donor-consent label { display: flex; align-items: start; gap: .65rem; }
+.donor-consent input { margin-top: .2rem; }
+.donor-consent p { margin-top: .7rem; }
+.donor-consent a, .donor-error { color: #991b1b; }
+.donor-consent a { text-decoration: underline; }
+.donor-error { font-size: .8rem; margin-top: .4rem; }
+.donor-submit { width: 100%; min-height: 56px; border-radius: 1.5rem; background: #b91c1c; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .7rem; box-shadow: 0 8px 18px #b91c1c30; }
+.donor-submit .donor-urdu { color: white; }
+.donor-extra { margin-top: 1.25rem; }
+@media (max-width: 760px) {
+  .donor-header-inner { padding: .8rem 1rem; gap: .8rem; }
+  .donor-header h1 { font-size: 1.2rem; }
+  .donor-logo { display: none; }
+  .donor-container { padding: 1rem; }
+  .donor-form { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+  .donor-form > * { width: 100%; }
+  .donor-fields, .donor-controls { gap: 1rem; }
+  .donor-card, .donor-intro, .donor-enrollment { padding: 1rem; }
+  .donor-city { grid-template-columns: 1fr; }
+  .donor-groups { gap: .5rem; }
+  .donor-intro ul { font-size: .78rem; }
+}
+
+@media (max-width: 760px) { .donor-sidebar { display: contents; } .donor-intro { order: -1; } .donor-fields { order: 0; } .donor-controls { order: 1; } }
+
