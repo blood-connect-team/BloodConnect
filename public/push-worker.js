@@ -40,7 +40,7 @@ self.addEventListener('push', (event) => {
     }
     await self.registration.showNotification('BloodConnect', {
       body: 'You have an update. Open BloodConnect to view it.',
-      tag: data.id, icon: '/favicon.svg', data: { url: '/dashboard' },
+      tag: data.id, icon: '/favicon.png', data: { url: '/dashboard' },
     });
   })());
 });
