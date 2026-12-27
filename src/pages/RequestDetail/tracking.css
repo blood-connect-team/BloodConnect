@@ -1,0 +1,140 @@
+.tracking-layout, .tracking-screen { min-height: 100vh; background: #f1eeeb; color: #202124; }
+.tracking-header { border-bottom: 1px solid #ded9d5; }
+.tracking-header-inner {
+  max-width: 1040px;
+  margin: auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.tracking-header h1 { font-size: 1.55rem; font-weight: 750; line-height: 1.2; }
+.tracking-urdu {
+  display: block;
+  width: fit-content;
+  font-family: 'Tracking Nastaliq', serif;
+  font-size: .78rem;
+  font-weight: 500;
+  line-height: 2.3;
+  color: #a51d1d;
+}
+.tracking-back, .tracking-match-icon, .tracking-step-icon, .tracking-initials, .tracking-group {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.tracking-back { width: 44px; height: 44px; border: 1px solid #ded9d5; border-radius: 50%; background: #fafafa; }
+.tracking-brand { margin-left: auto; }
+.tracking-brand img { width: 40px; height: 40px; object-fit: contain; }
+.tracking-grid {
+  max-width: 1040px;
+  margin: auto;
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.tracking-primary, .tracking-secondary, .tracking-contacts { display: grid; gap: 1rem; min-width: 0; }
+.tracking-card, .tracking-contact, .tracking-more {
+  background: #fafafa;
+  border: 1px solid #dedbd8;
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 14px #450a0a0a;
+  padding: 1.5rem;
+  min-width: 0;
+}
+.tracking-summary-top, .tracking-match-banner, .tracking-section-title, .tracking-contact-person {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.tracking-group { width: 60px; height: 60px; border-radius: 1rem; background: #b91c1c; color: white; font-size: 1.4rem; font-weight: 750; }
+.tracking-summary-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.tracking-summary-text h2 { font-size: 1.25rem; font-weight: 750; }
+.tracking-summary-text p, .tracking-step-text p { font-size: .85rem; color: #626262; }
+.tracking-badge, .tracking-match-banner > span:last-child {
+  white-space: nowrap;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #701414;
+}
+.tracking-badge { padding: .25rem .65rem; border: 1px solid #fca5a5; border-radius: 2rem; background: #fce8e5; }
+.tracking-match-banner {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #fca5a5;
+  border-radius: 1rem;
+  background: #fce8e5;
+  color: #701414;
+}
+.tracking-match-icon { width: 44px; height: 44px; border-radius: 50%; background: #b91c1c; color: white; }
+.tracking-match-banner > div { flex: 1; }
+.tracking-match-banner strong, .tracking-section-title h2 { font-weight: 750; }
+.tracking-section-title { justify-content: space-between; }
+.tracking-section-title h2 { font-size: 1.15rem; }
+.tracking-section-title > span:not(.tracking-badge), .tracking-step-state { color: #626262; font-size: .75rem; font-weight: 650; }
+.tracking-timeline ol { margin-top: 1rem; }
+.tracking-step { position: relative; display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; }
+.tracking-step:last-child { padding-bottom: 0; }
+.tracking-step:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: #e4d5ce; }
+.tracking-step.done:not(:last-child)::before { background: #b91c1c; }
+.tracking-step-icon { width: 36px; height: 36px; border: 1px solid #dedbd8; border-radius: 50%; background: #efebe8; color: #626262; }
+.tracking-step.done .tracking-step-icon { background: #b91c1c; color: white; border-color: #b91c1c; }
+.tracking-step.current .tracking-step-icon { background: #fce8e5; color: #b91c1c; border-color: #b91c1c; }
+.tracking-step.current strong { color: #b91c1c; }
+.tracking-step-text { flex: 1; min-width: 0; }
+.tracking-step-text strong { font-size: .95rem; }
+.tracking-step-state { align-self: center; }
+.tracking-secondary > .tracking-section-title { align-items: center; }
+.tracking-contact { padding: 1rem; }
+.tracking-contact-person { gap: .75rem; }
+.tracking-initials { width: 44px; height: 44px; border-radius: 50%; background: #fce8e5; border: 1px solid #fca5a5; color: #701414; font-weight: 700; }
+.tracking-contact-person p, .tracking-empty { font-size: .85rem; color: #626262; }
+.tracking-contact-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; border-top: 1px solid #dedbd8; margin-top: .75rem; padding-top: .75rem; }
+.tracking-contact-actions a, .tracking-home, .tracking-support summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  border-radius: 2rem;
+  font-weight: 700;
+  text-align: center;
+}
+.tracking-contact-actions a { font-size: .8rem; }
+.tracking-whatsapp { background: #e5f6ec; border: 1px solid #86efac; color: #166534; }
+.tracking-call { background: #b91c1c; color: white; }
+.tracking-support summary { min-height: 52px; background: #fce8e5; border: 1px solid #fca5a5; color: #701414; cursor: pointer; list-style: none; }
+.tracking-support p, .tracking-support > a { display: block; margin: .6rem; font-size: .85rem; }
+.tracking-support > a { color: #991b1b; text-decoration: underline; }
+.tracking-home { min-height: 52px; border: 1px solid #dedbd8; background: #fafafa; }
+.tracking-more { padding: 1rem 1.5rem; }
+.tracking-more summary { cursor: pointer; font-weight: 700; }
+.tracking-screen a:focus-visible, .tracking-screen summary:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .tracking-header-inner { padding: .75rem 1rem; gap: .75rem; }
+  .tracking-header h1 { font-size: 1.25rem; }
+  .tracking-back { width: 40px; height: 40px; }
+  .tracking-brand { display: none; }
+  .tracking-grid { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+  .tracking-primary, .tracking-secondary { display: contents; }
+  .tracking-summary { order: 1; }
+  .tracking-timeline { order: 2; }
+  .tracking-secondary > * { order: 4; }
+  .tracking-secondary > .tracking-section-title { order: 3; }
+  .tracking-secondary > .tracking-support { order: 5; }
+  .tracking-secondary > .tracking-home { order: 6; }
+  .tracking-more { order: 7; }
+  .tracking-card, .tracking-more { padding: 1rem; }
+  .tracking-summary-top, .tracking-match-banner { gap: .75rem; }
+  .tracking-group { width: 48px; height: 48px; }
+  .tracking-summary-text h2 { font-size: 1rem; }
+  .tracking-match-banner { padding: .75rem; }
+  .tracking-step { gap: .75rem; }
+}
+@font-face {
+  font-family: 'Tracking Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-display: swap;
+}
