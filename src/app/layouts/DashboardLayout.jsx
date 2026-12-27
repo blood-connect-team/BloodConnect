@@ -1,18 +1,20 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from '../../components/navigation/Navbar';
 import { MockModeBanner } from '../../components/common/MockModeBanner';
 
 export function DashboardLayout() {
+  const { pathname } = useLocation();
+  const activity = pathname.replace(/\/$/, '') === '/dashboard/requests';
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <MockModeBanner />
-      <Navbar />
+      {!activity && <Navbar />}
       <main className="flex-1 relative overflow-y-auto focus:outline-none">
-        <div className="py-6">
+        {activity ? <Outlet /> : <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
             <Outlet />
           </div>
-        </div>
+        </div>}
       </main>
     </div>
   );
