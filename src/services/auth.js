@@ -8,7 +8,7 @@ import { normalizeEmail } from '../utils/email';
  * Sends a sign-in email with a 6-digit code (and a link). Creates the account on first use.
  * The response is the same whether or not the email is registered (no user enumeration).
  */
-export async function sendLoginCode(email, next = '/dashboard') {
+export async function sendLoginCode(email, next = '/home') {
   if (isMockDataMode) return mockStore.signIn(email);
   return unwrap(
     await supabase.auth.signInWithOtp({

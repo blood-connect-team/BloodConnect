@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { setVerifiedPassword } from '../../services/auth';
 import { useAuth } from '../../app/providers/auth-context';
 
-export function SetPassword({ next = '/dashboard' }) {
+export function SetPassword({ next = '/home' }) {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');

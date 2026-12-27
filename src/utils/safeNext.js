@@ -1,4 +1,4 @@
-const fallback = '/dashboard';
+const fallback = '/home';
 const base = 'https://bloodconnect.invalid';
 
 /** Accept only an internal app destination, including its query and fragment. */
