@@ -8,8 +8,8 @@ import { getMatchingRequests } from '../../src/services/requests';
 vi.mock('../../src/services/requests', () => ({ getMatchingRequests: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-function renderHome({ user = null, donor = null } = {}) {
-  return render(<AuthContext.Provider value={{ user, donor }}><MemoryRouter><Landing /></MemoryRouter></AuthContext.Provider>);
+function renderHome({ user = null, donor = null, path = '/' } = {}) {
+  return render(<AuthContext.Provider value={{ user, donor }}><MemoryRouter initialEntries={[path]}><Landing /></MemoryRouter></AuthContext.Provider>);
 }
 
 it('keeps both primary actions visible and explains guest request access', () => {
@@ -26,6 +26,11 @@ it('switches Home copy and direction for Urdu', () => {
   expect(container.firstChild.getAttribute('dir')).toBe('rtl');
   expect(screen.getByRole('heading', { name: 'قریبی خون کی درخواستیں' })).toBeTruthy();
   expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
+});
+
+it('keeps mobile Home navigation on the Home route after launch is added', () => {
+  renderHome({ path: '/home' });
+  expect(screen.getByRole('navigation', { name: 'Mobile quick navigation' }).querySelector('a').getAttribute('href')).toBe('/home');
 });
 
 it('shows only approved request fields from the donor matching service', async () => {

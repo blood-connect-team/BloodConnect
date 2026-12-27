@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Droplet, HeartHandshake, Home, UserRound } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
@@ -26,6 +26,7 @@ const copy = {
 
 export default function Landing() {
   const { user, donor } = useAuth();
+  const location = useLocation();
   const [language, setLanguage] = useState('en');
   const t = copy[language];
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
@@ -68,7 +69,7 @@ export default function Landing() {
     </div>
     <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p className="text-sm">Connecting people who need blood with voluntary donors.</p></div></footer>
     <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
-      <Link to="/" className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
+      <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
       <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
       <Link to="/register" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
     </nav>

@@ -19,6 +19,7 @@ export function Navbar() {
 
 function NavbarContent() {
   const { user, donor, isAdmin } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -66,7 +67,7 @@ function NavbarContent() {
     <nav aria-label="Main navigation" onKeyDown={handleKeyDown} className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white/80 backdrop-blur-md">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
+          <Link to={location.pathname === '/home' ? '/home' : '/'} className="flex items-center gap-2 transition-opacity hover:opacity-80">
             <Logo variant="compact" />
           </Link>
 
