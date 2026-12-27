@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import Launch from '../../src/pages/Launch';
@@ -14,14 +14,12 @@ function renderLaunch(session) {
   </AuthContext.Provider>);
 }
 
-it('offers login and signup in English and Urdu when signed out', () => {
-  const { container } = renderLaunch(null);
+it('offers login and signup and retains the Urdu slogan without a language switch', () => {
+  renderLaunch(null);
   expect(screen.getByRole('img', { name: 'BloodConnect logo' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Log In' }).getAttribute('href')).toBe('/login');
   expect(screen.getByRole('link', { name: 'Sign Up' }).getAttribute('href')).toBe('/login?mode=signup');
-  fireEvent.click(screen.getByRole('button', { name: 'اردو' }));
-  expect(container.querySelector('.launch').getAttribute('dir')).toBe('rtl');
-  expect(screen.getByRole('link', { name: 'لاگ اِن' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'اردو' })).toBeNull();
   expect(screen.getByRole('heading', { name: 'ایک قطرہ، ایک نئی زندگی' })).toBeTruthy();
 });
 
