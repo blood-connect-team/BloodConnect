@@ -110,14 +110,16 @@ test('requester without a donor profile reaches the request form with no urgency
   try {
     const html = await renderRouterReady(router, { user: { id: 'test-requester', email: 'requester@example.test' }, profile: { full_name: 'Test Requester', phone: '+923000000000' }, donor: null, loading: false });
     const radios = html.match(/<input[^>]+type="radio"[^>]*>/g) || [];
-    assert.equal(radios.length, 3);
+    assert.equal(radios.length, 11);
+    assert.equal(radios.filter((radio) => radio.includes('name="urgency"')).length, 3);
+    assert.equal(radios.filter((radio) => radio.includes('name="bloodGroup"')).length, 8);
     assert.ok(radios.every((radio) => !radio.includes('checked')));
     assert.match(html, /value="normal"/);
     assert.doesNotMatch(html, /value="medium"/);
-    assert.match(html, /No patient medical details or contact numbers/);
+    assert.match(html, /Do not enter patient names or medical details/);
     assert.match(html, /req-neededBy/);
     assert.match(html, /Automatic email and device alerts need a confirmed hospital pin/);
-    assert.match(html, /automatic alerts will not start/);
+    assert.match(html, /Alerts depend on donor settings/);
   } finally { router.dispose(); }
 });
 
