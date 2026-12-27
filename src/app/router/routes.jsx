@@ -55,7 +55,7 @@ export const routes = [
           { path: 'requests/:requestId/details', element: <Page><RequestDetailsScreen /></Page> },
           { path: 'incoming/:requestId', element: <Page><IncomingRequest /></Page> },
           { path: 'inbox', element: <Page><Inbox /></Page> },
-          { path: 'history', element: <Page><DonorHistory /></Page> },
+          { path: 'history', handle: { dashboardScreen: 'history' }, element: <Page><DonorHistory /></Page> },
 
           { path: '*', element: <NotFound /> },
         ],

@@ -1,0 +1,136 @@
+@font-face {
+  font-family: 'History Nastaliq';
+  src: url('../../assets/fonts/NotoNastaliqUrdu-Medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+.history-screen {
+  min-height: 100dvh;
+  background: #f1edea;
+  color: #1c1b1b;
+}
+.history-header { border-bottom: 1px solid #ded9d5; }
+.history-header-inner {
+  max-width: 1024px;
+  margin: auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.history-back {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ded9d5;
+  border-radius: 50%;
+  background: #faf9f8;
+  color: #292524;
+}
+.history-heading h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
+.history-urdu {
+  display: block;
+  width: fit-content;
+  font-family: 'History Nastaliq', serif;
+  font-size: .78rem;
+  font-weight: 500;
+  line-height: 2.2;
+  color: #a51c1c;
+}
+.history-brand { margin-left: auto; }
+.history-brand img { height: 40px; }
+.history-content { max-width: 944px; margin: 0 auto; padding: 24px 16px 48px; }
+.history-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  background: #f9e7e4;
+  border: 1px solid #ffa9a0;
+  border-radius: 24px;
+  color: #451414;
+  font-size: .875rem;
+}
+.history-notice > svg { color: #b91c1c; flex-shrink: 0; }
+.history-notice .history-urdu { margin-left: auto; }
+.history-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.history-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: #faf9f8;
+  border: 1px solid #ded9d5;
+  border-radius: 24px;
+  box-shadow: 0 5px 12px #3322170a;
+}
+.history-card-active { border-color: #ffa9a0; }
+.history-card-removed { background: #eeeae7; color: #595554; }
+.history-card-main { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; }
+.history-card-main > div { min-width: 0; }
+.history-group {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  background: #efebe8;
+  border: 1px solid #ded9d5;
+  border-radius: 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.history-card-active .history-group { color: #b91c1c; background: #f9e7e4; border-color: #ffa9a0; }
+.history-card-removed .history-group { background: #faf9f8; }
+.history-card h2 { font-size: 1.125rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.history-card-main p { margin-top: 3px; color: #625e5b; font-size: .875rem; }
+.history-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #ded9d5;
+}
+.history-pill {
+  background: #efebe8;
+  color: #45403e;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.history-pill-active { background: #f9e7e4; color: #a51c1c; border: 1px solid #ffa9a0; }
+.history-pill-removed { background: #f9edc3; color: #713f12; }
+.history-removed-note { margin: 0 0 12px; color: #625e5b; font-size: .75rem; font-weight: 600; }
+.history-state {
+  padding: 20px;
+  border: 1px solid #ded9d5;
+  border-radius: 20px;
+  background: #faf9f8;
+  color: #514b48;
+}
+.history-state h2 { font-weight: 700; color: #292524; }
+.history-state button { margin-top: 8px; color: #a51c1c; font-weight: 700; text-decoration: underline; min-height: 40px; }
+.history-back:focus-visible, .history-state button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .history-header-inner { padding: 12px 16px; gap: 12px; }
+  .history-back { width: 40px; height: 40px; flex-basis: 40px; }
+  .history-heading h1 { font-size: 1.25rem; }
+  .history-brand { display: none; }
+  .history-content { padding: 16px 16px 32px; }
+  .history-notice { display: grid; grid-template-columns: 17px 1fr; align-items: start; padding: 14px; gap: 6px 8px; margin-bottom: 12px; }
+  .history-notice .history-urdu { grid-column: 2; justify-self: end; }
+  .history-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .history-card { padding: 16px; }
+  .history-group { width: 48px; height: 48px; flex-basis: 48px; }
+  .history-card h2 { font-size: 1rem; }
+  .history-card-main { padding-bottom: 12px; }
+  .history-card-status { padding-top: 8px; }
+}
