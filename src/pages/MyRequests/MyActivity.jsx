@@ -59,7 +59,7 @@ function RequestCard({ request, status }) {
     </div>
     <div className="activity-card-footer">
       <span className="activity-pill"><Clock size={13} aria-hidden="true" />{active ? 'Active request' : titleCase(status)}</span>
-      <Link className="activity-detail" to={`/dashboard/requests/${request.id}`}>View Details</Link>
+      <Link className="activity-detail" to={`/dashboard/requests/${request.id}/details`}>View Details</Link>
     </div>
   </article>;
 }
