@@ -47,7 +47,7 @@ export default function Landing() {
           </Link>
           <DonateAction {...(donor ? { href: '#nearby-title', onClick: () => nearbyHeading.current?.focus() } : { to: '/register' })} className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{donor ? 'Find Nearby Requests' : t.donate}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{donor ? 'See requests matching your donor profile.' : t.donateHint}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{donor ? 'Find Nearby Requests' : t.donate}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">{donor ? 'قریبی درخواستیں تلاش کریں' : 'میں خون دینا چاہتا ہوں'}</span><span className="block text-sm text-[#450A0A]/80">{donor ? 'See requests matching your donor profile.' : t.donateHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
           </DonateAction>
         </div>
