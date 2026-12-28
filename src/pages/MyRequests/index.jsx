@@ -9,7 +9,7 @@ import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { MyActivity } from './MyActivity';
 
 export default function MyRequests({ embedded = false }) {
-  const { user } = useAuth();
+  const { user, donor } = useAuth();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10000);
@@ -19,7 +19,7 @@ export default function MyRequests({ embedded = false }) {
   const { data: rows, error, refresh } = useAsyncResource(user.id, fetchRequests);
   const Heading = embedded ? 'h2' : 'h1';
 
-  if (!embedded) return <MyActivity rows={rows} error={error} refresh={refresh} now={now} userId={user.id} />;
+  if (!embedded) return <MyActivity rows={rows} error={error} refresh={refresh} now={now} userId={user.id} hasDonor={Boolean(donor)} />;
 
   return (
     <Card as="section" className="rounded-3xl border-gray-100 p-5 sm:p-6">

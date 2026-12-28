@@ -44,6 +44,12 @@ it('opens the existing profile from mobile navigation', () => {
   expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('/register');
 });
 
+it('takes existing donors to nearby requests', () => {
+  getMatchingRequests.mockResolvedValue([]);
+  renderHome({ user: { id: 'synthetic-donor' }, donor: { id: 'synthetic-donor' }, path: '/home' });
+  expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('#nearby-title');
+});
+
 it('shows only approved request fields from the donor matching service', async () => {
   getMatchingRequests.mockResolvedValue([{ id: 'synthetic-request', blood_group: 'O+', units_needed: 2, hospital_name: 'Synthetic Hospital',
     city: 'Karachi', urgency: 'critical', contact_phone: '+923000000000', patient_reference: 'Private Patient' }]);

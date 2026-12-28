@@ -2,9 +2,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MyActivity } from '../../src/pages/MyRequests/MyActivity';
-import { getMyDonorHistory } from '../../src/services/requests';
+import { getMatchingRequests, getMyDonorHistory } from '../../src/services/requests';
 
-vi.mock('../../src/services/requests', () => ({ getMyDonorHistory: vi.fn() }));
+vi.mock('../../src/services/requests', () => ({ getMyDonorHistory: vi.fn(), getMatchingRequests: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const now = Date.now();
@@ -19,12 +19,11 @@ function mount(rows, overrides = {}) {
     refresh={vi.fn()} error={null} {...overrides} /></MemoryRouter>);
 }
 
-it('opens Profile settings from both Screen 08 navigation controls', () => {
+it('opens Profile settings and Inbox from Screen 08 navigation', () => {
   vi.mocked(getMyDonorHistory).mockResolvedValue([]);
   mount([]);
-  const profiles = screen.getAllByRole('link', { name: 'Profile' });
-  expect(profiles).toHaveLength(2);
-  expect(profiles.every((link) => link.getAttribute('href') === '/profile')).toBe(true);
+  expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('/profile');
+  expect(screen.getByRole('link', { name: 'Inbox' }).getAttribute('href')).toBe('/dashboard/inbox');
   expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');
 });
 
@@ -56,4 +55,16 @@ it('shows real donor response history without contact details', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Donor Responses/ }));
   expect(await screen.findByText('Synthetic Hospital')).toBeTruthy();
   expect(screen.getByText('Accepted')).toBeTruthy();
+});
+
+it('opens active accepted responses for management from the responses tab', async () => {
+  vi.mocked(getMyDonorHistory).mockResolvedValue([]);
+  vi.mocked(getMatchingRequests).mockResolvedValue([
+    { id: 'accepted', hospital_name: 'Synthetic Hospital', blood_group: 'O+', city: 'Karachi', my_response: 'accepted' },
+    { id: 'other', hospital_name: 'Other Hospital', my_response: null },
+  ]);
+  mount([], { hasDonor: true });
+  fireEvent.click(screen.getByRole('button', { name: /Donor Responses/ }));
+  expect((await screen.findByRole('link', { name: 'Manage response' })).getAttribute('href')).toBe('/dashboard/incoming/accepted');
+  expect(screen.queryByText('Other Hospital')).toBeNull();
 });

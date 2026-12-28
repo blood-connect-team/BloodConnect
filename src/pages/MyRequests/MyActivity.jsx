@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Clock, History, Home, UserRound } from 'lucide-react';
+import { useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Clock, History, Home, Inbox, UserRound } from 'lucide-react';
 import { Logo } from '../../components/common/Logo';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
-import { getMyDonorHistory } from '../../services/requests';
+import { getMatchingRequests, getMyDonorHistory } from '../../services/requests';
 import './activity.css';
 
 function Urdu({ children }) {
@@ -24,7 +24,7 @@ function ActivityNav() {
           <Icon size={17} aria-hidden="true" /><span>{label}</span>
         </Link>)}
       </nav>
-      <Link to="/profile" className="activity-profile" aria-label="Profile"><UserRound size={19} /></Link>
+      <Link to="/dashboard/inbox" className="activity-profile" aria-label="Inbox"><Inbox size={19} /></Link>
     </div>
   </header>;
 }
@@ -71,8 +71,30 @@ function ResourceState({ error, loading, empty, retry, children }) {
   return children;
 }
 
-export function MyActivity({ rows, error, refresh, now, userId }) {
-  const [tab, setTab] = useState('requests');
+function ActiveResponses({ userId }) {
+  const load = useCallback(async () => (await getMatchingRequests()).filter((row) => row.my_response === 'accepted'), []);
+  const { data, error, refresh } = useAsyncResource(userId + '/active-responses', load, 10000);
+  return <section>
+    <div className="activity-section-title"><h2>Active Responses <Urdu>جاری جوابات</Urdu></h2></div>
+    <ResourceState error={error} loading={data === null} empty={data?.length === 0 && 'No active responses.'} retry={refresh}>
+      <div className="activity-active-list">{data?.map((row) => <article className="activity-card activity-card-active" key={row.id}>
+        <div className="activity-card-main"><span className="activity-group">{row.blood_group}</span>
+          <div className="activity-card-copy"><h3>{row.hospital_name}</h3><p>{row.city} · Accepted</p></div></div>
+        <div className="activity-card-footer"><Link className="activity-detail" to={`/dashboard/incoming/${encodeURIComponent(row.id)}`} state={{ fromActivity: true }}>Manage response</Link></div>
+      </article>)}</div>
+    </ResourceState>
+  </section>;
+}
+
+export function MyActivity({ rows, error, refresh, now, userId, hasDonor = false }) {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'responses' ? 'responses' : 'requests';
+  const setTab = (value) => {
+    const next = new URLSearchParams(params);
+    if (value === 'responses') next.set('tab', 'responses');
+    else next.delete('tab');
+    setParams(next);
+  };
   const loadHistory = useCallback(() => getMyDonorHistory(), []);
   const history = useAsyncResource(userId, loadHistory);
   const active = (rows || []).filter((row) => effectiveStatus(row, now) === 'active');
@@ -105,7 +127,9 @@ export function MyActivity({ rows, error, refresh, now, userId }) {
           </section>
         </ResourceState>
         <div className="activity-actions"><Link to="/request">New request</Link><button type="button" onClick={refresh}>Refresh requests</button></div>
-      </div> : <section className="activity-content">
+      </div> : <div className="activity-content">
+        {hasDonor && <ActiveResponses userId={userId} />}
+        <section>
         <div className="activity-section-title"><h2>Donor Responses <Urdu>عطیہ دہندہ کے جوابات</Urdu></h2></div>
         <ResourceState error={history.error} loading={history.data === null} empty={history.data?.length === 0 && 'You have no response history yet.'} retry={history.refresh}>
           <div className="activity-past-grid">{history.data?.map((row) => <article className="activity-card" key={row.response_id}>
@@ -117,9 +141,10 @@ export function MyActivity({ rows, error, refresh, now, userId }) {
               <span className="activity-pill">Request {titleCase(row.request_status)}</span></div>
           </article>)}</div>
         </ResourceState>
-        <div className="activity-actions"><Link to="/dashboard">Open dashboard</Link><button type="button" onClick={history.refresh}>Refresh responses</button></div>
-        <p className="activity-note">A response does not confirm a donation. Manage active responses on your dashboard.</p>
-      </section>}
+        <div className="activity-actions"><button type="button" onClick={history.refresh}>Refresh responses</button></div>
+        <p className="activity-note">A response does not confirm a donation. Manage active responses above.</p>
+        </section>
+      </div>}
     </div>
   </div>;
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, HandHeart, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Logo } from '../../components/common/Logo';
@@ -26,6 +26,9 @@ function remaining(value, now) {
 export default function IncomingRequest() {
   const { user } = useAuth();
   const { requestId } = useParams();
+  const { state } = useLocation();
+  const backTo = state?.fromActivity ? '/dashboard/requests?tab=responses' : '/home';
+  const backLabel = state?.fromActivity ? 'Back to Donor Responses' : 'Back to Home';
   const load = useCallback(async () => (await getMatchingRequests()).find((row) => row.id === requestId) || null, [requestId]);
   const { data: request, status, error, refresh } = useAsyncResource(user.id + '/' + requestId, load, 10000);
   const [busy, setBusy] = useState(false);
@@ -53,7 +56,7 @@ export default function IncomingRequest() {
 
   return <div className="incoming-screen">
     <header className="incoming-header"><div className="incoming-header-inner">
-      <Link to="/home" className="incoming-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
+      <Link to={backTo} className="incoming-back" aria-label={backLabel}><ArrowLeft size={20} /></Link>
       <div><h1>Incoming Blood Request</h1><Urdu>خون کی درخواست</Urdu></div>
       <div className="incoming-logo"><Logo variant="compact" /></div>
     </div></header>
@@ -62,7 +65,7 @@ export default function IncomingRequest() {
         : status === 'loading' ? <p role="status">Loading request…</p>
           : !request || expired ? <section className="incoming-card"><h2>Request unavailable</h2>
             <p>This request has closed or is no longer available to your donor account.</p>
-            <Link className="incoming-back-link" to="/home">Back to Home</Link></section>
+            <Link className="incoming-back-link" to={backTo}>{backLabel}</Link></section>
             : <div className="incoming-grid">
               <div className="incoming-primary">
                 <section className="incoming-card">
