@@ -6,6 +6,7 @@
 .community-nav a[aria-current="page"] { background: #b91c1c; color: white; }
 .community-inbox { display: grid; place-items: center; position: relative; width: 40px; height: 40px; border: 1px solid #ded9d5; border-radius: 50%; background: #faf9f8; color: #514b48; }
 .community-inbox-count { position: absolute; top: -4px; right: -4px; border-radius: 50%; background: #b91c1c; color: white; font-size: .65rem; min-width: 17px; height: 17px; display: grid; place-items: center; }
+.community-login { border: 1px solid #b91c1c; color: #b91c1c; border-radius: 999px; padding: 8px 16px; font-size: .875rem; font-weight: 700; }
 .community-header a:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
 @media (max-width: 760px) {
   .community-header-inner { padding: 10px 16px; }

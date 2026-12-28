@@ -23,7 +23,7 @@ export function CommunityHeader() {
           <Icon size={17} aria-hidden="true" />{label}
         </Link>)}
       </nav>
-      {user && <InboxLink userId={user.id} iconOnly />}
+      {user ? <InboxLink key={user.id} userId={user.id} iconOnly /> : <Link to="/login" className="community-login">Log in</Link>}
     </div>
   </header>;
 }

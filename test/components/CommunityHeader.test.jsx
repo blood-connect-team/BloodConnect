@@ -28,3 +28,12 @@ it('renders the shared header on authenticated Home without a second navbar', ()
   expect(nav.querySelector('[aria-current="page"]').textContent).toBe('Home');
   expect(screen.getByRole('link', { name: 'Inbox' })).toBeTruthy();
 });
+
+it('uses the same Home navigation for guests with a login action', () => {
+  render(<MemoryRouter initialEntries={['/home']}><AuthContext.Provider value={{ user: null }}>
+    <Routes><Route element={<MainLayout />}><Route path="/home" element={<p>Home content</p>} /></Route></Routes>
+  </AuthContext.Provider></MemoryRouter>);
+  const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+  expect(nav.querySelector('[aria-current="page"]').textContent).toBe('Home');
+  expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login');
+});
