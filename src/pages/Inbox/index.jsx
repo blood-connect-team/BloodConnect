@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bell, CheckCircle2, HandHeart, LockKeyhole, Shield } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
@@ -8,6 +8,7 @@ import { useVisiblePoll } from '../../app/hooks/useVisiblePoll';
 import { getInbox, getUnreadCount, INBOX_PAGE_SIZE, INBOX_TITLES, markInboxRead } from '../../services/inbox';
 import { formatBloodComponent } from '../../services/request-options';
 import { Logo } from '../../components/common/Logo';
+import { safeNext } from '../../utils/safeNext';
 import './inbox.css';
 
 const kinds = {
@@ -57,6 +58,9 @@ function InboxItem({ item, now, busy, onMark }) {
 
 export default function Inbox() {
   const { user } = useAuth();
+  const { state } = useLocation();
+  const returnTo = safeNext(state?.inboxReturnTo);
+  const backTo = returnTo.split(/[?#]/)[0].replace(/\/$/, '').toLowerCase() === '/dashboard/inbox' ? '/home' : returnTo;
   const load = useCallback(() => getInbox(user.id), [user.id]);
   const loadCount = useCallback(() => getUnreadCount(user.id), [user.id]);
   const { data, error, backgroundError, refresh, revalidate } = useAsyncResource(user.id, load);
@@ -106,7 +110,7 @@ export default function Inbox() {
 
   return <div className="inbox-screen">
     <header className="inbox-header"><div className="inbox-header-inner">
-      <Link to="/home" className="inbox-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
+      <Link to={backTo} replace className="inbox-back" aria-label="Back to previous page"><ArrowLeft size={20} /></Link>
       <div className="inbox-heading"><div><h1>Inbox</h1>{unreadCount > 0 && <span className="inbox-tag">{unreadCount} Unread</span>}</div>
         <span className="inbox-urdu" lang="ur" dir="rtl">اطلاعات</span></div>
       <div className="inbox-logo"><Logo variant="compact" /></div>
