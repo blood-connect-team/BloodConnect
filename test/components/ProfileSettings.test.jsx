@@ -11,6 +11,7 @@ vi.mock('../../src/services/profile', () => ({
 }));
 vi.mock('../../src/pages/Dashboard/PushSettings', () => ({ PushSettings: () => <p>Device notifications</p> }));
 vi.mock('../../src/pages/Dashboard/DonationStatus', () => ({ DonationStatus: () => <p>Confirmed donation status</p> }));
+vi.mock('../../src/components/navigation/InboxLink', () => ({ InboxLink: () => <a href="/dashboard/inbox">Inbox</a> }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 const donor = { blood_group: 'O+', city_id: 1, cities: { name: 'Karachi' }, area: 'Gulshan',
@@ -24,6 +25,11 @@ function mount(value = donor, tab = 'settings') {
   </AuthContext.Provider></MemoryRouter>);
   return refreshProfile;
 }
+
+it('places log out in My Profile', () => {
+  mount(donor, 'profile');
+  expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy();
+});
 
 it('saves donor settings with existing donor fields intact', async () => {
   const refresh = mount();

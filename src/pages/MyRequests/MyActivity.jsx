@@ -1,32 +1,13 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Clock, History, Home, Inbox, UserRound } from 'lucide-react';
-import { Logo } from '../../components/common/Logo';
+import { Clock } from 'lucide-react';
+import { CommunityHeader } from '../../components/navigation/CommunityHeader';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMatchingRequests, getMyDonorHistory } from '../../services/requests';
 import './activity.css';
 
 function Urdu({ children }) {
   return <span className="activity-urdu" lang="ur" dir="rtl" aria-hidden="true">{children}</span>;
-}
-
-function ActivityNav() {
-  const links = [
-    { to: '/home', label: 'Home', icon: Home },
-    { to: '/dashboard/requests', label: 'My Activity', icon: History, current: true },
-    { to: '/profile', label: 'Profile', icon: UserRound },
-  ];
-  return <header className="activity-header">
-    <div className="activity-header-inner">
-      <Link to="/home" className="activity-logo"><Logo variant="compact" /></Link>
-      <nav className="activity-nav" aria-label="Main navigation">
-        {links.map(({ to, label, icon: Icon, current }) => <Link key={to} to={to} aria-current={current ? 'page' : undefined}>
-          <Icon size={17} aria-hidden="true" /><span>{label}</span>
-        </Link>)}
-      </nav>
-      <Link to="/dashboard/inbox" className="activity-profile" aria-label="Inbox"><Inbox size={19} /></Link>
-    </div>
-  </header>;
 }
 
 function effectiveStatus(request, now) {
@@ -100,7 +81,7 @@ export function MyActivity({ rows, error, refresh, now, userId, hasDonor = false
   const active = (rows || []).filter((row) => effectiveStatus(row, now) === 'active');
   const past = (rows || []).filter((row) => effectiveStatus(row, now) !== 'active');
   return <div className="activity-screen">
-    <ActivityNav />
+    <CommunityHeader />
     <div className="activity-container">
       <div className="activity-title"><h1>My Activity</h1><Urdu>میری سرگرمیاں اور درخواستیں</Urdu></div>
       <div className="activity-tabs" aria-label="Activity views">
