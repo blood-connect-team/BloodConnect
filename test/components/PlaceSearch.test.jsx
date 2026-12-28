@@ -39,25 +39,15 @@ it('only requests location on demand and returns rounded coordinates for consent
   render(<AreaMapPicker onSelect={select} />);
   expect(locate).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Use my current location' }));
-  expect(locate).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Agree and continue' }));
-  expect(select).toHaveBeenCalledWith({ latitude: '24.86', longitude: '67.00', source: 'current' });
+  expect(locate).toHaveBeenCalled();
+  expect(select).toHaveBeenCalledWith(expect.objectContaining({ latitude: '24.86', longitude: '67.00', source: 'current' }));
 });
 
 it('explains denied permission and keeps area search available', () => {
   vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_, fail) => fail({ code: 1 }) } });
   render(<AreaMapPicker onSelect={vi.fn()} />);
   fireEvent.click(screen.getByRole('button', { name: 'Use my current location' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Agree and continue' }));
+
   expect(screen.getByRole('status').textContent).toContain('browser settings');
   expect(screen.getByRole('combobox')).toBeTruthy();
-});
-
-it('can cancel the location prompt without accessing location', () => {
-  const locate = vi.fn();
-  vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: locate } });
-  render(<AreaMapPicker onSelect={vi.fn()} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Use my current location' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-  expect(locate).not.toHaveBeenCalled();
 });

@@ -14,7 +14,6 @@ import { isFutureDay } from '../../utils/donorAvailability';
 import { saveDonor, saveMyDonorAreaPin, saveProfile } from '../../services/profile';
 import { AreaMapPicker } from '../../components/maps/AreaMapPicker';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
-import { DonorAreaPin } from './DonorAreaPin';
 import { DeleteAccount } from './DeleteAccount';
 import { safeNext } from '../../utils/safeNext';
 
@@ -166,14 +165,11 @@ export default function Register() {
                   <Field id="reg-cityId" label="City" icon={MapPin} error={errors.cityId}>
                     <CitySelect id="reg-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} aria-invalid={Boolean(errors.cityId)} aria-describedby={errors.cityId ? 'reg-cityId-error' : undefined} />
                   </Field>
-                  <Field id="reg-area" label="Neighborhood / area (optional)" icon={MapPin} error={errors.area} hint="Matching uses your city, not this text.">
-                    <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
-                  </Field>
-                  {f.cityId && <AreaMapPicker latitude={areaPin?.latitude} longitude={areaPin?.longitude} onSelect={(pin) => {
-                    setAreaPin(pin); setPinConfirmed(false); setErrors((previous) => ({ ...previous, areaPin: '' }));
+{f.cityId && <AreaMapPicker value={f.area} onNameChange={(name) => set('area', name)} latitude={areaPin?.latitude} longitude={areaPin?.longitude} onSelect={(pin) => {
+                    setAreaPin(pin); setPinConfirmed(pin?.source === 'current'); setErrors((previous) => ({ ...previous, areaPin: '' }));
                   }} />}
                   {areaPin && <div className="space-y-2">
-                    <label className="flex items-start gap-2 text-sm"><input id="reg-areaPin" type="checkbox" checked={pinConfirmed} onChange={(e) => setPinConfirmed(e.target.checked)} /> {areaPin.source === 'current' ? 'I consent to saving my rounded current location privately for matching.' : 'I confirm this is a public landmark in my selected city, away from my home.'}</label>
+                    {areaPin.source !== 'current' && <label className="flex items-start gap-2 text-sm"><input id="reg-areaPin" type="checkbox" checked={pinConfirmed} onChange={(e) => setPinConfirmed(e.target.checked)} /> {areaPin.source === 'current' ? 'I consent to saving my rounded current location privately for matching.' : 'I confirm this is a public landmark in my selected city, away from my home.'}</label>}
                     <button type="button" onClick={() => { setAreaPin(null); setPinConfirmed(false); }} className="text-sm font-bold text-red-700 underline">Clear pin</button>
                     {errors.areaPin && <p role="alert" className="donor-error">{errors.areaPin}</p>}
                   </div>}
@@ -231,7 +227,6 @@ export default function Register() {
           </aside>
         </form>
         <div className="donor-extra">
-          {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
           <DeleteAccount />
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { PlaceSearch } from '../places/PlaceSearch';
 import areas from '../../data/karachiAreas.json';
+import { nearestArea } from '../../utils/nearestArea';
 
 const AreaMap = lazy(() => import('./AreaMap'));
 
@@ -11,7 +12,7 @@ function locationErrorMessage(error) {
   return 'Location is unavailable right now. Try again or search for your area.';
 }
 
-export function AreaMapPicker({ latitude, longitude, onSelect }) {
+export function AreaMapPicker({ latitude, longitude, onSelect, value, onNameChange }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedName, setSelectedName] = useState('');
@@ -19,7 +20,6 @@ export function AreaMapPicker({ latitude, longitude, onSelect }) {
   const [locationStatus, setLocationStatus] = useState('');
   const [locating, setLocating] = useState(false);
   const locationAttempt = useRef(0);
-  const consentDialog = useRef(null);
   const selectArea = (area) => {
     locationAttempt.current += 1;
     setLocating(false);
@@ -50,39 +50,33 @@ export function AreaMapPicker({ latitude, longitude, onSelect }) {
         return;
       }
       setPosition({ lat: coords.latitude, lng: coords.longitude });
-      setQuery('');
+      const area = nearestArea(coords.latitude, coords.longitude, areas);
+      setQuery(area?.name ?? '');
+      onNameChange?.(area?.name ?? '');
       setSelectedName('current');
-      onSelect({ latitude: coords.latitude.toFixed(2), longitude: coords.longitude.toFixed(2), source: 'current' });
+      onSelect({ latitude: coords.latitude.toFixed(2), longitude: coords.longitude.toFixed(2), source: 'current', name: area?.name });
       setLocationStatus('Approximate current location selected. Confirm before saving.');
     }, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }); }
     catch (error) { fail(error); }
   };
   return <div className="area-map-picker min-w-0 space-y-2">
-    <label htmlFor="area-place-search" className="block text-sm font-bold">Search Karachi areas</label>
-    <PlaceSearch id="area-place-search" value={query} onChange={(value) => {
-      setQuery(value);
+    <label htmlFor="area-place-search" className="block text-sm font-bold">Neighborhood / area</label>
+    <PlaceSearch id="area-place-search" value={value ?? query} onChange={(text) => {
+      setQuery(text);
+      onNameChange?.(text);
       locationAttempt.current += 1;
       setLocating(false);
       setLocationStatus('');
       if (selectedName) { setSelectedName(''); onSelect(null); }
-    }} onSelect={selectArea} places={areas}
+    }} onSelect={(area) => { onNameChange?.(area.name); selectArea(area); }} places={areas}
       placeholder="Search area or neighbourhood" className="w-full rounded-lg border border-gray-300 p-2 text-sm" />
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={locating} onClick={() => consentDialog.current?.showModal()} className="max-w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800 disabled:opacity-60">{locating ? 'Locating…' : 'Use my current location'}</button>
+      <button type="button" disabled={locating} onClick={locate} className="max-w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800 disabled:opacity-60">{locating ? 'Locating…' : 'Use my current location'}</button>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
         className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800">
         {open ? 'Close map' : 'Choose area on map'}
       </button>
     </div>
-    <dialog ref={consentDialog} aria-labelledby="location-consent-title"
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/40">
-      <h2 id="location-consent-title" className="text-lg font-bold">Allow location access?</h2>
-      <p className="mt-2 text-sm text-gray-600">We will use your device location to select an approximate area. Only the rounded location is saved privately after you confirm.</p>
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={() => consentDialog.current?.close()} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold">Cancel</button>
-        <button type="button" onClick={() => { consentDialog.current?.close(); locate(); }} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Agree and continue</button>
-      </div>
-    </dialog>
     {locationStatus && <p role="status" className="text-sm text-gray-600">{locationStatus}</p>}
     {open && <>
       <p className="text-sm text-gray-600">Choose an approximate area. Opening the map shares the area shown with the map provider.</p>
