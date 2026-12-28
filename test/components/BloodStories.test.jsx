@@ -5,28 +5,23 @@ import { bloodStories } from '../../src/pages/Landing/storyContent';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
-it('cycles through sourced stories and supports pause and manual navigation', () => {
+it('automatically cycles through sourced stories without visible controls', () => {
   vi.useFakeTimers();
   render(<BloodStories />);
   expect(screen.getByRole('heading', { name: bloodStories[0].title })).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Read at Royal Free London/ }).getAttribute('href')).toBe(bloodStories[0].url);
+  expect(screen.getByRole('link', { name: /Read at The Friday Times/ }).getAttribute('href')).toBe(bloodStories[0].url);
   act(() => vi.advanceTimersByTime(8000));
   expect(screen.getByRole('heading', { name: bloodStories[1].title })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Pause slideshow' }));
-  act(() => vi.advanceTimersByTime(16000));
-  expect(screen.getByRole('heading', { name: bloodStories[1].title })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Previous story' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Previous story' }));
-  expect(screen.getByRole('heading', { name: bloodStories.at(-1).title })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Play slideshow' }));
-  act(() => vi.advanceTimersByTime(8000));
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByText('BloodConnect awareness')).toBeNull();
+  act(() => vi.advanceTimersByTime(8000 * (bloodStories.length - 1)));
   expect(screen.getByRole('heading', { name: bloodStories[0].title })).toBeTruthy();
 });
 
-it('starts paused for reduced-motion preferences', () => {
+it('shows all stories without rotation for reduced-motion preferences', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   render(<BloodStories />);
-  expect(screen.getByRole('button', { name: 'Play slideshow' })).toBeTruthy();
+  for (const story of bloodStories) expect(screen.getByRole('heading', { name: story.title })).toBeTruthy();
   vi.unstubAllGlobals();
 });
 
@@ -35,4 +30,12 @@ it('links every story to an identified publisher', () => {
     expect(story.publisher).toBeTruthy();
     expect(new URL(story.url).protocol).toBe('https:');
   }
+});
+
+it('falls back gracefully when a publisher image cannot load', () => {
+  render(<BloodStories />);
+  const image = screen.getByRole('img', { name: bloodStories[0].imageAlt });
+  fireEvent.error(image);
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(screen.getByRole('heading', { name: bloodStories[0].title })).toBeTruthy();
 });
