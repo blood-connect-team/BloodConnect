@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { useVisiblePoll } from '../../app/hooks/useVisiblePoll';
-import { getInbox, getUnreadCount, INBOX_TITLES, markInboxRead } from '../../services/inbox';
+import { getInbox, getUnreadCount, INBOX_PAGE_SIZE, INBOX_TITLES, markInboxRead } from '../../services/inbox';
 import { formatBloodComponent } from '../../services/request-options';
 import { Logo } from '../../components/common/Logo';
 import './inbox.css';
@@ -62,6 +62,10 @@ export default function Inbox() {
   const { data, error, refresh } = useAsyncResource(user.id, load);
   const { data: unreadCount, refresh: refreshCount } = useAsyncResource(user.id, loadCount);
   const [busy, setBusy] = useState(false);
+  const [pagination, setPagination] = useState({ userId: user.id, pages: [], error: '', loading: false });
+  const pages = pagination.userId === user.id ? pagination.pages : [];
+  const pageError = pagination.userId === user.id ? pagination.error : '';
+  const loadingMore = pagination.userId === user.id && pagination.loading;
   const [now, setNow] = useState(() => Date.now());
   const refreshAll = useCallback(() => { refresh(); refreshCount(); }, [refresh, refreshCount]);
   useVisiblePoll(refreshAll);
@@ -73,11 +77,31 @@ export default function Inbox() {
   const mark = async (id) => {
     if (busy) return;
     setBusy(true);
-    try { await markInboxRead(user.id, id); refreshAll(); }
+    try {
+      await markInboxRead(user.id, id);
+      setPagination({ userId: user.id, pages: [], error: '', loading: false });
+      refreshAll();
+    }
     catch (failure) { toast.error(failure.message); }
     finally { setBusy(false); }
   };
-  const hasUnread = unreadCount > 0 || Boolean(data?.some((item) => item.status !== 'read'));
+  const lastPage = pages.at(-1) ?? data;
+  const hasMore = lastPage?.length === INBOX_PAGE_SIZE;
+  const byId = new Map();
+  for (const item of [...(data ?? []), ...pages.flat()]) if (!byId.has(item.id)) byId.set(item.id, item);
+  const items = [...byId.values()];
+  const loadMore = async () => {
+    if (!lastPage?.length || loadingMore || busy) return;
+    const cursor = lastPage.at(-1);
+    setPagination({ userId: user.id, pages, error: '', loading: true });
+    try {
+      const next = await getInbox(user.id, { id: cursor.id, created_at: cursor.created_at });
+      setPagination({ userId: user.id, pages: [...pages, next], error: '', loading: false });
+    } catch (failure) {
+      setPagination({ userId: user.id, pages, error: failure.message || 'Could not load older notifications.', loading: false });
+    }
+  };
+  const hasUnread = unreadCount > 0 || items.some((item) => item.status !== 'read');
 
   return <div className="inbox-screen">
     <header className="inbox-header"><div className="inbox-header-inner">
@@ -85,17 +109,22 @@ export default function Inbox() {
       <div className="inbox-heading"><div><h1>Inbox</h1>{unreadCount > 0 && <span className="inbox-tag">{unreadCount} Unread</span>}</div>
         <span className="inbox-urdu" lang="ur" dir="rtl" aria-hidden="true">اطلاعات</span></div>
       <div className="inbox-logo"><Logo variant="compact" /></div>
-      <button type="button" className="inbox-mark-all" disabled={busy || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
+      <button type="button" className="inbox-mark-all" disabled={busy || loadingMore || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
     </div></header>
     <div className="inbox-container">
       <div className="inbox-toolbar">
         <p className="inbox-privacy"><LockKeyhole size={15} aria-hidden="true" /> Private updates only. Donor phone numbers and patient details stay hidden.</p>
-        <button type="button" className="inbox-mark-all" disabled={busy || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
+        <button type="button" className="inbox-mark-all" disabled={busy || loadingMore || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
       </div>
+      <p className="inbox-pagination-note">Mark All Read applies to every notification, including older ones.</p>
       {error ? <div className="inbox-state" role="alert">{error} <button type="button" onClick={refreshAll}>Retry</button></div>
         : data === null ? <p className="inbox-state" role="status">Loading inbox…</p>
-          : data.length === 0 ? <p className="inbox-state">Your inbox is empty.</p>
-            : <ul className="inbox-list">{data.map((item) => <InboxItem key={item.id} item={item} now={now} busy={busy} onMark={mark} />)}</ul>}
+          : items.length === 0 ? <p className="inbox-state">Your inbox is empty.</p>
+            : <ul className="inbox-list">{items.map((item) => <InboxItem key={item.id} item={item} now={now} busy={busy || loadingMore} onMark={mark} />)}</ul>}
+      {!error && pageError && <p role="alert" className="inbox-state">{pageError}</p>}
+      {!error && hasMore && <button type="button" className="inbox-load-more" disabled={busy || loadingMore} onClick={loadMore}>
+        {loadingMore ? 'Loading older notifications…' : pageError ? 'Retry older notifications' : 'Load older notifications'}
+      </button>}
     </div>
   </div>;
 }
