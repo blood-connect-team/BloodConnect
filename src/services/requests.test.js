@@ -146,6 +146,14 @@ test('My Requests query is owner-scoped and excludes private detail fields', asy
   assert.match(columns, /needed_by/);
 });
 
+test('request history uses a stable cursor when timestamps tie', async () => {
+  const cursor = { id: requestId, created_at: '2026-12-01T12:00:00Z' };
+  const { calls } = await queryCalls(() => services.getMyRequests(owner, cursor));
+  assert.ok(calls.some((call) => call[0] === 'order' && call[1] === 'id' && call[2].ascending === false));
+  assert.ok(calls.some((call) => call[0] === 'or' && call[1].includes(`id.lt.${requestId}`)));
+  await assert.rejects(() => services.getMyRequests(owner, { ...cursor, id: 'invalid' }), /Invalid request history cursor/);
+});
+
 test('detail query requires both request ID and current owner', async () => {
   const { calls } = await queryCalls(() => services.getMyRequest(owner, requestId), null);
   assert.ok(calls.some((call) => call[0] === 'eq' && call[1] === 'requester_id' && call[2] === owner));

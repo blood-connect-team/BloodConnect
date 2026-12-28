@@ -70,16 +70,23 @@ export async function getMyDonorHistory() {
   }
 }
 
-export async function getMyRequests(userId) {
-  if (isMockDataMode) return mockStore.getMyRequests(userId);
-  return unwrap(
-    await supabase
+export const MY_REQUESTS_PAGE_SIZE = 100;
+
+export async function getMyRequests(userId, cursor = null) {
+  if (cursor && (!isRequestId(cursor.id) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(cursor.created_at))) {
+    throw new Error('Invalid request history cursor.');
+  }
+  if (isMockDataMode) return mockStore.getMyRequests(userId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))
+    .filter((row) => !cursor || row.created_at < cursor.created_at || (row.created_at === cursor.created_at && row.id < cursor.id))
+    .slice(0, MY_REQUESTS_PAGE_SIZE);
+  let query = supabase
       .from('blood_requests')
       .select('id, blood_group, blood_component, units_needed, hospital_name, urgency, status, needed_by, expires_at, created_at, cities(name)')
       .eq('requester_id', userId)
-      .order('created_at', { ascending: false }),
-    'Could not load your requests.',
-  );
+        .order('created_at', { ascending: false }).order('id', { ascending: false });
+  if (cursor) query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`);
+  return unwrap(await query.limit(MY_REQUESTS_PAGE_SIZE), 'Could not load your requests.') ?? [];
 }
 
 export async function getMyRequest(userId, requestId) {

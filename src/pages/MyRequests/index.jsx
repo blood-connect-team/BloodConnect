@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
-import { getMyRequests } from '../../services/requests';
+import { getMyRequests, MY_REQUESTS_PAGE_SIZE } from '../../services/requests';
 import { Card } from '../../components/common/Card';
 import { formatBloodComponent } from '../../services/request-options';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
@@ -17,9 +17,31 @@ export default function MyRequests({ embedded = false }) {
   }, []);
   const fetchRequests = useCallback(() => getMyRequests(user.id), [user.id]);
   const { data: rows, error, refresh } = useAsyncResource(user.id, fetchRequests);
+  const [pages, setPages] = useState({ base: null, rows: [], error: '', loading: false });
+  const inFlight = useRef(false);
+  const current = pages.base === rows ? pages : { rows: [], error: '', loading: false };
+  const lastPage = current.rows.at(-1) ?? rows;
+  const hasMore = lastPage?.length === MY_REQUESTS_PAGE_SIZE;
+  const allRows = rows && [...new Map([...rows, ...current.rows.flat()].map((row) => [row.id, row])).values()];
+  const loadMore = async () => {
+    if (!lastPage?.length || inFlight.current) return;
+    inFlight.current = true;
+    const cursor = lastPage.at(-1);
+    setPages({ base: rows, rows: current.rows, error: '', loading: true });
+    try {
+      const next = await getMyRequests(user.id, cursor);
+      setPages({ base: rows, rows: [...current.rows, next], error: '', loading: false });
+    } catch (failure) {
+      setPages({ base: rows, rows: current.rows, error: failure.message || 'Could not load older requests.', loading: false });
+    } finally { inFlight.current = false; }
+  };
+  const pagination = hasMore && <div className="activity-actions">
+    {current.error && <p role="alert">{current.error}</p>}
+    <button type="button" disabled={current.loading} onClick={loadMore}>{current.loading ? 'Loading older requests…' : current.error ? 'Retry older requests' : 'Load older requests'}</button>
+  </div>;
   const Heading = embedded ? 'h2' : 'h1';
 
-  if (!embedded) return <MyActivity rows={rows} error={error} refresh={refresh} now={now} userId={user.id} hasDonor={Boolean(donor)} />;
+  if (!embedded) return <MyActivity rows={allRows} error={error} refresh={refresh} now={now} userId={user.id} hasDonor={Boolean(donor)} pagination={pagination} />;
 
   return (
     <Card as="section" className="rounded-3xl border-gray-100 p-5 sm:p-6">
@@ -54,6 +76,7 @@ export default function MyRequests({ embedded = false }) {
           ))}
         </ul>
       )}
+      {pagination}
     </Card>
   );
 }
