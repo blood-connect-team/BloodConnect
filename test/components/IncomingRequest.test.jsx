@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import IncomingRequest from '../../src/pages/IncomingRequest';
-import { getMatchingRequests, setMyResponse } from '../../src/services/requests';
+import { getIncomingRequest, setMyResponse } from '../../src/services/requests';
 
-vi.mock('../../src/services/requests', () => ({ getMatchingRequests: vi.fn(), setMyResponse: vi.fn() }));
+vi.mock('../../src/services/requests', () => ({ getIncomingRequest: vi.fn(), setMyResponse: vi.fn() }));
 vi.mock('../../src/pages/Dashboard/RequestContacts', () => ({ RequestContacts: () => <div>Shared requester contact</div> }));
 vi.mock('../../src/pages/Dashboard/HospitalDirections', () => ({ HospitalDirections: () => <div>Directions</div> }));
 vi.mock('../../src/pages/Dashboard/ReportRequest', () => ({ ReportRequest: () => <button>Report Request</button> }));
@@ -23,7 +23,7 @@ function mount() {
 }
 
 it('only reveals contact after consent and a saved acceptance', async () => {
-  vi.mocked(getMatchingRequests).mockResolvedValueOnce([request]).mockResolvedValue([{ ...request, my_response: 'accepted' }]);
+  vi.mocked(getIncomingRequest).mockResolvedValueOnce(request).mockResolvedValue({ ...request, my_response: 'accepted' });
   vi.mocked(setMyResponse).mockResolvedValue({});
   vi.spyOn(window, 'confirm').mockReturnValue(true);
   mount();
@@ -36,7 +36,7 @@ it('only reveals contact after consent and a saved acceptance', async () => {
 });
 
 it('shows unavailable when the authorized matching service returns no request', async () => {
-  vi.mocked(getMatchingRequests).mockResolvedValue([]);
+  vi.mocked(getIncomingRequest).mockResolvedValue(null);
   mount();
   expect(await screen.findByText('Request unavailable')).toBeTruthy();
   expect(screen.getAllByRole('link', { name: 'Back to Home' }).every((link) => link.getAttribute('href') === '/home')).toBe(true);
@@ -44,7 +44,7 @@ it('shows unavailable when the authorized matching service returns no request', 
 });
 
 it('shows retry on service failure', async () => {
-  vi.mocked(getMatchingRequests).mockRejectedValue(new Error('Synthetic failure'));
+  vi.mocked(getIncomingRequest).mockRejectedValue(new Error('Synthetic failure'));
   mount();
   expect((await screen.findByRole('alert')).textContent).toContain('Synthetic failure');
   expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();

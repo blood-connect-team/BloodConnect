@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { Logo } from '../../components/common/Logo';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
-import { getMatchingRequests, setMyResponse } from '../../services/requests';
+import { getIncomingRequest, setMyResponse } from '../../services/requests';
 import { formatBloodComponent } from '../../services/request-options';
 import { RequestContacts } from '../Dashboard/RequestContacts';
 import { HospitalDirections } from '../Dashboard/HospitalDirections';
@@ -29,7 +29,7 @@ export default function IncomingRequest() {
   const { state } = useLocation();
   const backTo = state?.fromActivity ? '/dashboard/requests?tab=responses' : '/home';
   const backLabel = state?.fromActivity ? 'Back to Donor Responses' : 'Back to Home';
-  const load = useCallback(async () => (await getMatchingRequests()).find((row) => row.id === requestId) || null, [requestId]);
+  const load = useCallback(() => getIncomingRequest(requestId), [requestId]);
   const { data: request, status, error, refresh } = useAsyncResource(user.id + '/' + requestId, load, 10000);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());

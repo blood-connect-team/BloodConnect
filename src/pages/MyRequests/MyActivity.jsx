@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { CommunityHeader } from '../../components/navigation/CommunityHeader';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
-import { getMatchingRequests, getMyDonorHistory } from '../../services/requests';
+import { getActiveResponses, getMyDonorHistory } from '../../services/requests';
 import './activity.css';
 
 function Urdu({ children }) {
@@ -53,7 +53,7 @@ function ResourceState({ error, loading, empty, retry, children }) {
 }
 
 function ActiveResponses({ userId }) {
-  const load = useCallback(async () => (await getMatchingRequests()).filter((row) => row.my_response === 'accepted'), []);
+  const load = useCallback(() => getActiveResponses(), []);
   const { data, error, refresh } = useAsyncResource(userId + '/active-responses', load, 10000);
   return <section>
     <div className="activity-section-title"><h2>Active Responses <Urdu>جاری جوابات</Urdu></h2></div>

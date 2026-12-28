@@ -23,10 +23,13 @@ export function useAsyncResource(key, load, intervalMs = 0) {
       }),
     );
     loader.run();
-    const timer = intervalMs ? setInterval(() => loader.run(), intervalMs) : null;
+    const poll = () => { if (document.visibilityState !== 'hidden') loader.run(); };
+    const timer = intervalMs ? setInterval(poll, intervalMs) : null;
+    if (intervalMs) document.addEventListener('visibilitychange', poll);
     return () => {
       loader.dispose();
       if (timer) clearInterval(timer);
+      if (intervalMs) document.removeEventListener('visibilitychange', poll);
     };
   }, [key, load, intervalMs, revision]);
 

@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import { MyActivity } from '../../src/pages/MyRequests/MyActivity';
-import { getMatchingRequests, getMyDonorHistory } from '../../src/services/requests';
+import { getActiveResponses, getMyDonorHistory } from '../../src/services/requests';
 
-vi.mock('../../src/services/requests', () => ({ getMyDonorHistory: vi.fn(), getMatchingRequests: vi.fn() }));
+vi.mock('../../src/services/requests', () => ({ getMyDonorHistory: vi.fn(), getActiveResponses: vi.fn() }));
 vi.mock('../../src/components/navigation/InboxLink', () => ({ InboxLink: () => <a href="/dashboard/inbox">Inbox</a> }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
@@ -62,9 +62,8 @@ it('shows real donor response history without contact details', async () => {
 
 it('opens active accepted responses for management from the responses tab', async () => {
   vi.mocked(getMyDonorHistory).mockResolvedValue([]);
-  vi.mocked(getMatchingRequests).mockResolvedValue([
+  vi.mocked(getActiveResponses).mockResolvedValue([
     { id: 'accepted', hospital_name: 'Synthetic Hospital', blood_group: 'O+', city: 'Karachi', my_response: 'accepted' },
-    { id: 'other', hospital_name: 'Other Hospital', my_response: null },
   ]);
   mount([], { hasDonor: true });
   fireEvent.click(screen.getByRole('button', { name: /Donor Responses/ }));
