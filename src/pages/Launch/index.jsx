@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/auth-context';
 import { isMockDataMode } from '../../lib/dataSource';
+import { Loader } from '../../components/common/Loader';
 import LogoImage from '../../assets/BloodConnectLogo.png';
 import './launch.css';
 
@@ -22,7 +23,7 @@ export default function Launch() {
     return () => window.clearTimeout(timer);
   }, [authenticated]);
 
-  if (loading) return <div className="launch launch-loading" role="status">Loading BloodConnect…</div>;
+  if (loading) return <div className="launch launch-loading"><Loader variant="form" label="Loading BloodConnect" /></div>;
   if (authenticated && ready) return <Navigate to="/home" replace />;
 
   return (
