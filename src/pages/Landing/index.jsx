@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Droplet, HeartHandshake } from 'lucide-react';
+import { ArrowRight, Droplet } from 'lucide-react';
 import { useAuth } from '../../app/providers/auth-context';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMatchingRequests } from '../../services/requests';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
+import { DonationPanel } from './DonationPanel';
 import { Logo } from '../../components/common/Logo';
 import './home.css';
 
@@ -27,9 +28,9 @@ const copy = {
 
 export default function Landing() {
   const { user, donor } = useAuth();
-  const nearbyHeading = useRef(null);
+
   const t = copy.en;
-  const DonateAction = donor ? 'a' : Link;
+
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
   const { data, status, error, backgroundError, refresh, revalidate } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load, donor ? 60000 : 0);
 
@@ -45,16 +46,12 @@ export default function Landing() {
             <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} aria-hidden="true" /></span>
           </Link>
-          <DonateAction {...(donor ? { href: '#nearby-title', onClick: () => nearbyHeading.current?.focus() } : { to: '/register' })} className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{donor ? 'Find Nearby Requests' : t.donate}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">{donor ? 'قریبی درخواستیں تلاش کریں' : 'میں خون دینا چاہتا ہوں'}</span><span className="block text-sm text-[#450A0A]/80">{donor ? 'See requests matching your donor profile.' : t.donateHint}</span></span>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
-          </DonateAction>
+          <DonationPanel donor={donor} user={user} data={data} status={status} error={error} refresh={refresh} onOpen={revalidate} />
         </div>
       </section>
       <section aria-labelledby="nearby-title">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="nearby-title" ref={nearbyHeading} tabIndex={-1} className="text-2xl font-extrabold text-[#450A0A]">{t.nearby}</h2>
+          <h2 id="nearby-title" className="text-2xl font-extrabold text-[#450A0A]">{t.nearby}</h2>
           {donor?.cities?.name && <span className="rounded-full border border-[#E5E2DF] bg-white px-4 py-2 text-sm font-semibold text-[#450A0A]">{donor.cities.name}</span>}
         </div>
         {donor && <div className="mb-3 flex flex-wrap items-center gap-3">
