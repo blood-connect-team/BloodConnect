@@ -6,7 +6,7 @@ import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMatchingRequests } from '../../services/requests';
 import { UrgencyBadge } from '../../components/common/UrgencyBadge';
 import { DonationPanel } from './DonationPanel';
-import { Logo } from '../../components/common/Logo';
+import { BloodStories } from './BloodStories';
 import './home.css';
 
 const copy = {
@@ -65,6 +65,6 @@ export default function Landing() {
         <p className="mt-5 text-sm text-gray-600">{t.disclaimer}</p>
       </section>
     </div>
-    <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p lang="ur" dir="rtl" className="text-lg">ایک قطرہ، ایک نئی زندگی</p></div></footer>
+    <BloodStories />
   </div>;
 }

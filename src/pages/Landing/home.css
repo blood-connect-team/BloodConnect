@@ -24,3 +24,18 @@
   line-height: 2.2;
   overflow-wrap: anywhere;
 }
+
+.story-control {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e5d7d2;
+  border-radius: 50%;
+  background: white;
+  color: #991b1b;
+}
+
+.story-control:hover {
+  background: #fee2e2;
+}

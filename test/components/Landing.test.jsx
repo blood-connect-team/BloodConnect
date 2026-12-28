@@ -37,7 +37,7 @@ it('shows Urdu action labels without a language switch', () => {
     expect(subtitle.getAttribute('dir')).toBe('rtl');
     expect(subtitle.previousElementSibling?.tagName).toBe('STRONG');
   }
-  expect(screen.getByText('ایک قطرہ، ایک نئی زندگی')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Blood Stories & Awareness' })).toBeTruthy();
 });
 
 it('keeps donor registration available from Home', () => {
