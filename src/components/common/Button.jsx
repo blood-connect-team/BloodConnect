@@ -19,12 +19,13 @@ export function Button({ className, variant = 'primary', size = 'md', children, 
 
   return (
     <button
-      className={cn(baseStyles, variants[variant], sizes[size], className)}
+      className={cn(baseStyles, variants[variant], sizes[size], isLoading && 'relative overflow-hidden', className)}
       disabled={isLoading || props.disabled}
+      aria-busy={isLoading || undefined}
       {...props}
     >
       {isLoading ? (
-        <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-1 animate-pulse rounded-full bg-current opacity-40 motion-reduce:animate-none" />
       ) : null}
       {children}
     </button>

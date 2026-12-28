@@ -16,6 +16,6 @@ export const Admin = lazy(() => importRoute(() => import('../../pages/Admin'), '
 export const Unsubscribe = lazy(() => importRoute(() => import('../../pages/Unsubscribe'), 'Unsubscribe'));
 
 export function Page({ children }) {
-  return <Suspense fallback={<div role="status" aria-label="Loading page"><Loader /></div>}>{children}</Suspense>;
+  return <Suspense fallback={<Loader />}>{children}</Suspense>;
 }
 export const ProfileSettings = lazy(() => importRoute(() => import('../../pages/ProfileSettings'), 'ProfileSettings'));
