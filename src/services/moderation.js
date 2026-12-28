@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { unwrap } from './errors';
+import { isRequestId } from '../utils/requestForm';
 
 export const MODERATION_ACTIONS = [
   { id: 'mark_reviewed', label: 'Mark reviewed' },
@@ -8,11 +9,18 @@ export const MODERATION_ACTIONS = [
   { id: 'close_request', label: 'Close request' },
 ];
 
-export async function listModerationReports(status = null) {
-  return unwrap(
-    await supabase.rpc('list_moderation_reports', { p_status: status || null }),
-    'Could not load moderation reports.',
-  ) ?? [];
+export const MODERATION_PAGE_SIZE = 50;
+
+export async function listModerationReports(status = null, cursor = null) {
+  if (status && !['open', 'reviewed', 'actioned', 'dismissed'].includes(status)) throw new Error('Invalid report status.');
+  if (cursor && (!isRequestId(cursor.report_id) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(cursor.report_created_at))) {
+    throw new Error('Invalid moderation cursor.');
+  }
+  let query = supabase.rpc('list_moderation_reports', { p_status: status || null }, cursor ? {} : { count: 'exact' })
+    .order('report_created_at', { ascending: false }).order('report_id', { ascending: false });
+  if (cursor) query = query.or(`report_created_at.lt.${cursor.report_created_at},and(report_created_at.eq.${cursor.report_created_at},report_id.lt.${cursor.report_id})`);
+  const result = await query.limit(MODERATION_PAGE_SIZE);
+  return { rows: unwrap(result, 'Could not load moderation reports.') ?? [], total: result.count ?? null };
 }
 
 export async function moderateReportedRequest(reportId, action, note = '') {
