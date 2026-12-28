@@ -23,6 +23,10 @@ it('renders private updates and marks a single notification read', async () => {
   vi.mocked(markInboxRead).mockResolvedValue([]);
   mount();
   expect(await screen.findByText('A donor accepted your request')).toBeTruthy();
+  const urdu = screen.getByText('اطلاعات');
+  expect(urdu.getAttribute('lang')).toBe('ur');
+  expect(urdu.getAttribute('dir')).toBe('rtl');
+  expect(urdu.closest('[aria-hidden="true"]')).toBeNull();
   expect(screen.queryByText('+923000000001')).toBeNull();
   expect(screen.queryByText('Private reference')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Mark as Read' }));

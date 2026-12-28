@@ -83,7 +83,7 @@ export default function Inbox() {
     <header className="inbox-header"><div className="inbox-header-inner">
       <Link to="/home" className="inbox-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
       <div className="inbox-heading"><div><h1>Inbox</h1>{unreadCount > 0 && <span className="inbox-tag">{unreadCount} Unread</span>}</div>
-        <span className="inbox-urdu" lang="ur" dir="rtl" aria-hidden="true">اطلاعات</span></div>
+        <span className="inbox-urdu" lang="ur" dir="rtl">اطلاعات</span></div>
       <div className="inbox-logo"><Logo variant="compact" /></div>
       <button type="button" className="inbox-mark-all" disabled={busy || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
     </div></header>

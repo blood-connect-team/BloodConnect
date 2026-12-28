@@ -13,7 +13,7 @@ import { ReportRequest } from '../Dashboard/ReportRequest';
 import './incoming.css';
 
 function Urdu({ children }) {
-  return <span className="incoming-urdu" lang="ur" dir="rtl" aria-hidden="true">{children}</span>;
+  return <span className="incoming-urdu" lang="ur" dir="rtl">{children}</span>;
 }
 
 function remaining(value, now) {
