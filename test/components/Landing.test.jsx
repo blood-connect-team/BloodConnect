@@ -25,7 +25,7 @@ it('shows Urdu action labels without a language switch', () => {
   expect(screen.queryByRole('button', { name: 'اردو' })).toBeNull();
   expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: /میں خون دینا چاہتا ہوں/ })).toBeTruthy();
-  expect(screen.getByText('ایک قطرہ، ایک نئی زندگی')).toBeTruthy();
+  expect(screen.queryByText('ایک قطرہ، ایک نئی زندگی')).toBeNull();
 });
 
 it('keeps mobile Home navigation on the Home route after launch is added', () => {
