@@ -24,9 +24,12 @@ test('moderation service validates action and note length before calling RPC', a
 test('moderation service calls admin RPCs with bounded parameters', async () => {
   const originalRpc = supabase.rpc;
   const calls = [];
-  supabase.rpc = async (name, args) => {
+  supabase.rpc = (name, args, options) => {
     calls.push([name, args]);
-    return { data: name === 'list_moderation_reports' ? [] : { action: 'hide_request' }, error: null };
+    if (name !== 'list_moderation_reports') return Promise.resolve({ data: { action: 'hide_request' }, error: null });
+    assert.equal(options.count, 'exact');
+    const query = { order() { return query; }, async limit() { return { data: [], count: 0, error: null }; } };
+    return query;
   };
   try {
     await moderation.listModerationReports('open');
