@@ -39,10 +39,11 @@ it('keeps donor registration available from Home', () => {
   expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('/register');
 });
 
-it('takes existing donors to nearby requests', () => {
+it('takes existing donors to nearby requests and offers settings when empty', async () => {
   getMatchingRequests.mockResolvedValue([]);
   renderHome({ user: { id: 'synthetic-donor' }, donor: { id: 'synthetic-donor' }, path: '/home' });
-  expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('#nearby-title');
+  expect(screen.getByRole('link', { name: /Find Nearby Requests/ }).getAttribute('href')).toBe('#nearby-title');
+  expect((await screen.findByRole('link', { name: 'Review donor settings' })).getAttribute('href')).toBe('/profile?tab=settings');
 });
 
 it('shows only approved request fields from the donor matching service', async () => {
