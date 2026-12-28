@@ -53,7 +53,7 @@ grant execute on function public.get_featured_blood_stories() to anon, authentic
 create function public.list_blood_story_queue(p_status text, p_offset integer default 0)
 returns table (id uuid, source_url text, publisher text, source_title text, title text, summary text,
   category text, image_url text, image_alt text, image_rights_confirmed boolean, status text,
-  position smallint, published_at timestamptz, collected_at timestamptz)
+  "position" smallint, published_at timestamptz, collected_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not (select public.is_admin()) then raise exception 'Admin access required.' using errcode = '42501'; end if;
