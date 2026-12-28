@@ -25,6 +25,12 @@ it('shows Urdu action labels without a language switch', () => {
   expect(screen.queryByRole('button', { name: 'اردو' })).toBeNull();
   expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: /میں خون دینا چاہتا ہوں/ })).toBeTruthy();
+  for (const label of ['مجھے خون چاہیے', 'میں خون دینا چاہتا ہوں']) {
+    const subtitle = screen.getByText(label);
+    expect(subtitle.classList.contains('home-action-urdu')).toBe(true);
+    expect(subtitle.getAttribute('dir')).toBe('rtl');
+    expect(subtitle.previousElementSibling?.tagName).toBe('STRONG');
+  }
   expect(screen.getByText('ایک قطرہ، ایک نئی زندگی')).toBeTruthy();
 });
 

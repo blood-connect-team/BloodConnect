@@ -41,12 +41,12 @@ export default function Landing() {
         <div className="grid gap-3">
           <Link to="/request" className="flex min-h-24 items-center gap-3 rounded-3xl bg-[#B91C1C] p-4 text-white shadow-[0_12px_28px_-6px_#B91C1C55] transition-colors hover:bg-[#991B1B] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15"><Droplet aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="block text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} aria-hidden="true" /></span>
           </Link>
           <DonateAction {...(donor ? { href: '#nearby-title' } : { to: '/register' })} className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong><span lang="ur" dir="rtl" className="block text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong><span lang="ur" dir="rtl" className="home-action-urdu text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
           </DonateAction>
         </div>
