@@ -10,6 +10,7 @@ import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requ
 import { formatBloodComponent } from '../../services/request-options';
 import { hospitalMapLink } from '../../utils/requestForm';
 import { EditRequest } from '../RequestDetail/EditRequest';
+import { DonationConfirmations } from '../RequestDetail/DonationConfirmations';
 import { ExtendRequest } from '../RequestDetail/ExtendRequest';
 import NotFound from '../NotFound';
 import { DetailsContacts, DetailsProgress } from './DetailsProgress';
@@ -32,6 +33,7 @@ export default function RequestDetails() {
   const load = useCallback(() => getMyRequest(user.id, requestId), [user.id, requestId]);
   const { data: request, status, error, refresh } = useAsyncResource(user.id + '/' + requestId, load);
   const [busy, setBusy] = useState(false);
+  const [confirmationVersion, setConfirmationVersion] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10000);
@@ -91,7 +93,7 @@ export default function RequestDetails() {
                   <a href={map} target="_blank" rel="noopener noreferrer"><Navigation size={15} /> Directions</a>
                 </div>}
               </section>
-              {active && <DetailsProgress requestId={request.id} unitsNeeded={request.units_needed} />}
+              {active && <DetailsProgress key={confirmationVersion} requestId={request.id} unitsNeeded={request.units_needed} />}
               <details className="details-card details-private"><summary>Private Reference &amp; Notes <Urdu>نجی حوالہ اور نوٹس</Urdu></summary>
                 <p>Visible to you only where indicated.</p>
                 <dl><dt>Private patient reference</dt><dd>{request.patient_reference || 'Not specified'}</dd>
@@ -108,6 +110,7 @@ export default function RequestDetails() {
             </div>
             <aside className="details-secondary">
               {active && <DetailsContacts requestId={request.id} />}
+              {active && <DonationConfirmations key={request.id} requestId={request.id} unitsNeeded={request.units_needed} onChanged={() => setConfirmationVersion((value) => value + 1)} />}
               {active && <section className="details-card details-complete"><h2>Complete Request</h2>
                 <p>Confirm once your required blood units have been received.</p>
                 <button type="button" disabled={busy} onClick={() => act('fulfill')}><CheckCircle2 size={19} /> Mark Fulfilled</button>

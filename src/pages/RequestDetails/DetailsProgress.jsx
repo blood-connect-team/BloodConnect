@@ -3,7 +3,7 @@ import { MessageCircle, Phone } from 'lucide-react';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getRequestContacts, getMyRequestDonationStatus } from '../../services/requests';
 import { whatsAppLink } from '../../utils/phone';
-import { DonationConfirmations } from '../RequestDetail/DonationConfirmations';
+
 
 export function DetailsContacts({ requestId }) {
   const load = useCallback(() => getRequestContacts(requestId), [requestId]);
@@ -50,8 +50,6 @@ export function DetailsProgress({ requestId, unitsNeeded }) {
           <p className="details-note">Confirm outcomes only after checking with the hospital.</p>
         </>}
     </section>
-    <details className="details-card details-outcomes"><summary>Record donation outcomes</summary>
-      <DonationConfirmations requestId={requestId} unitsNeeded={unitsNeeded} onChanged={refresh} />
-    </details>
+
   </>;
 }
