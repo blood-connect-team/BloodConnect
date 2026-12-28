@@ -3,24 +3,27 @@ import { createResourceLoader } from '../../utils/asyncResource';
 
 export function useAsyncResource(key, load, intervalMs = 0) {
   const [state, setState] = useState(null);
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState({ id: 0, background: false });
   const current = state?.key === key ? state : null;
 
   const refresh = useCallback(() => {
     setState({ key, status: 'loading', data: null, error: null });
-    setRevision((value) => value + 1);
+    setRevision((value) => ({ id: value.id + 1, background: false }));
   }, [key]);
+  const revalidate = useCallback(() => {
+    setRevision((value) => ({ id: value.id + 1, background: true }));
+  }, []);
 
   useEffect(() => {
     const loader = createResourceLoader(
       load,
       (data) => setState({ key, status: 'success', data, error: null }),
-      (error) => setState({
-        key,
-        status: 'error',
-        data: null,
-        error: error?.message || 'Could not load data. Please try again.',
-      }),
+      (error) => {
+        const message = error?.message || 'Could not load data. Please try again.';
+        setState((previous) => revision.background && previous?.key === key && previous.status === 'success'
+          ? { ...previous, backgroundError: message }
+          : { key, status: 'error', data: null, error: message });
+      },
     );
     loader.run();
     const poll = () => { if (document.visibilityState !== 'hidden') loader.run(); };
@@ -33,5 +36,6 @@ export function useAsyncResource(key, load, intervalMs = 0) {
     };
   }, [key, load, intervalMs, revision]);
 
-  return { status: current?.status ?? 'loading', data: current?.data ?? null, error: current?.error ?? null, refresh };
+  return { status: current?.status ?? 'loading', data: current?.data ?? null, error: current?.error ?? null,
+    backgroundError: current?.backgroundError ?? null, refresh, revalidate };
 }
