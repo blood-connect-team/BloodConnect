@@ -19,6 +19,15 @@ function mount(rows, overrides = {}) {
     refresh={vi.fn()} error={null} {...overrides} /></MemoryRouter>);
 }
 
+it('opens Profile settings from both Screen 08 navigation controls', () => {
+  vi.mocked(getMyDonorHistory).mockResolvedValue([]);
+  mount([]);
+  const profiles = screen.getAllByRole('link', { name: 'Profile' });
+  expect(profiles).toHaveLength(2);
+  expect(profiles.every((link) => link.getAttribute('href') === '/profile')).toBe(true);
+  expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');
+});
+
 it('separates active and effectively expired requests and links to owned details', async () => {
   vi.mocked(getMyDonorHistory).mockResolvedValue([]);
   mount([request('active', 'active', now + 100000), request('expired', 'active', now - 1000)]);

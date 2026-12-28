@@ -53,6 +53,7 @@ it('shows only approved request fields from the donor matching service', async (
   expect(container.textContent).toContain('O+');
   expect(container.textContent).not.toContain('Private Patient');
   expect(container.textContent).not.toContain('+923000000000');
+  expect(screen.getByRole('link', { name: 'View Request' }).getAttribute('href')).toBe('/dashboard/incoming/synthetic-request');
 });
 
 it('shows a readable error when matching requests fail', async () => {
