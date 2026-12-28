@@ -33,6 +33,11 @@ it('keeps mobile Home navigation on the Home route after launch is added', () =>
   expect(screen.getByRole('navigation', { name: 'Mobile quick navigation' }).querySelector('a').getAttribute('href')).toBe('/home');
 });
 
+it('opens the requests activity page from mobile navigation', () => {
+  renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
+  expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');
+});
+
 it('shows only approved request fields from the donor matching service', async () => {
   getMatchingRequests.mockResolvedValue([{ id: 'synthetic-request', blood_group: 'O+', units_needed: 2, hospital_name: 'Synthetic Hospital',
     city: 'Karachi', urgency: 'critical', contact_phone: '+923000000000', patient_reference: 'Private Patient' }]);

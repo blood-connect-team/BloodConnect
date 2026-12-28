@@ -66,7 +66,7 @@ export default function Landing() {
     <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p lang="ur" dir="rtl" className="text-lg">ایک قطرہ، ایک نئی زندگی</p></div></footer>
     <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
       <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
-      <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
+      <Link to="/dashboard/requests" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
       <Link to="/register" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
     </nav>
   </div>;
