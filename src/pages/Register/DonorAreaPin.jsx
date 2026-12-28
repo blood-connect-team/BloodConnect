@@ -78,7 +78,7 @@ export function DonorAreaPin({ userId }) {
   const { status, data, error, refresh } = useAsyncResource(userId, getMyDonorAreaPin);
   return (
     <section id="donor-area-pin" className="mt-5 space-y-3 rounded-2xl border border-gray-100 bg-white p-6">
-      <h2 className="text-xl font-bold">Choose Area</h2>
+      <h2 className="text-xl font-bold">Approximate donor area</h2>
       <p className="text-sm text-gray-600">Optional approximate donor area. Choose a public landmark near your area. Do not enter your home or live location. The app stores rounded coordinates privately.</p>
       {status === 'loading' && <p role="status">Loading area pin…</p>}
       {status === 'error' && <p role="alert">{error} <button type="button" onClick={refresh} className="font-bold underline">Retry</button></p>}

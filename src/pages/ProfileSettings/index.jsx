@@ -87,8 +87,10 @@ function DonorSettings({ donor, userId, refreshProfile }) {
       <SettingsPanel title="Privacy & Contact Consent" subtitle="رازداری اور رضامندی">
         <p>Your name and phone are shared only with the requester when you accept their request.</p>
         <Link to="/register?next=/profile">Review profile and consent</Link>
-        <DonorAreaPin userId={userId} />
         <Link to="/privacy">Privacy policy</Link>
+      </SettingsPanel>
+      <SettingsPanel title="Choose Area" subtitle="علاقہ منتخب کریں">
+        <DonorAreaPin userId={userId} />
       </SettingsPanel>
       <div className="profile-card profile-save">
         <button type="submit" form="profile-donor-form" disabled={busy}>{busy ? 'Saving…' : 'Save Changes'}</button>
