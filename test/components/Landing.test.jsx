@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import Landing from '../../src/pages/Landing';
@@ -42,8 +42,12 @@ it('keeps donor registration available from Home', () => {
 it('takes existing donors to nearby requests and offers settings when empty', async () => {
   getMatchingRequests.mockResolvedValue([]);
   renderHome({ user: { id: 'synthetic-donor' }, donor: { id: 'synthetic-donor' }, path: '/home' });
-  expect(screen.getByRole('link', { name: /Find Nearby Requests/ }).getAttribute('href')).toBe('#nearby-title');
+  const action = screen.getByRole('link', { name: /Donate Blood/ });
+  expect(action.getAttribute('href')).toBe('#nearby-title');
   expect((await screen.findByRole('link', { name: 'Review donor settings' })).getAttribute('href')).toBe('/profile?tab=settings');
+  fireEvent.click(action);
+  expect(screen.getByText(/Showing nearby requests matching your donor profile/)).toBeTruthy();
+  await waitFor(() => expect(getMatchingRequests).toHaveBeenCalledTimes(2));
 });
 
 it('shows only approved request fields from the donor matching service', async () => {
