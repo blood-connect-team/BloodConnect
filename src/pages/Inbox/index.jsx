@@ -59,8 +59,8 @@ export default function Inbox() {
   const { user } = useAuth();
   const load = useCallback(() => getInbox(user.id), [user.id]);
   const loadCount = useCallback(() => getUnreadCount(user.id), [user.id]);
-  const { data, error, refresh } = useAsyncResource(user.id, load);
-  const { data: unreadCount, refresh: refreshCount } = useAsyncResource(user.id, loadCount);
+  const { data, error, backgroundError, refresh, revalidate } = useAsyncResource(user.id, load);
+  const { data: unreadCount, refresh: refreshCount, revalidate: revalidateCount } = useAsyncResource(user.id, loadCount);
   const [busy, setBusy] = useState(false);
   const [pagination, setPagination] = useState({ userId: user.id, pages: [], error: '', loading: false });
   const pages = pagination.userId === user.id ? pagination.pages : [];
@@ -68,7 +68,8 @@ export default function Inbox() {
   const loadingMore = pagination.userId === user.id && pagination.loading;
   const [now, setNow] = useState(() => Date.now());
   const refreshAll = useCallback(() => { refresh(); refreshCount(); }, [refresh, refreshCount]);
-  useVisiblePoll(refreshAll);
+  const poll = useCallback(() => { revalidate(); revalidateCount(); }, [revalidate, revalidateCount]);
+  useVisiblePoll(poll, 60000, false);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
@@ -117,6 +118,7 @@ export default function Inbox() {
         <button type="button" className="inbox-mark-all" disabled={busy || loadingMore || !hasUnread} onClick={() => mark(null)}>Mark All Read</button>
       </div>
       <p className="inbox-pagination-note">Mark All Read applies to every notification, including older ones.</p>
+      {backgroundError && <p role="status" className="inbox-state">Inbox refresh failed. Your loaded notifications are still shown. <button type="button" onClick={poll}>Retry refresh</button></p>}
       {error ? <div className="inbox-state" role="alert">{error} <button type="button" onClick={refreshAll}>Retry</button></div>
         : data === null ? <p className="inbox-state" role="status">Loading inbox…</p>
           : items.length === 0 ? <p className="inbox-state">Your inbox is empty.</p>
