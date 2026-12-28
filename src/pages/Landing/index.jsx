@@ -67,7 +67,7 @@ export default function Landing() {
     <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
       <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
       <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
-      <Link to="/register" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
+      <Link to="/profile" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
     </nav>
   </div>;
 }
