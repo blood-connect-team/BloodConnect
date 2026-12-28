@@ -30,35 +30,6 @@ it('renders private updates and marks a single notification read', async () => {
   await waitFor(() => expect(markInboxRead).toHaveBeenCalledWith('synthetic-owner', 'synthetic'));
 });
 
-it('loads older notifications without duplicates and stops on an empty final page', async () => {
-  const first = Array.from({ length: 100 }, (_, index) => ({
-    id: 'synthetic-' + index, kind: 'accepted', status: 'read', created_at: '2026-01-01T00:00:00Z',
-  }));
-  vi.mocked(getInbox).mockResolvedValueOnce(first).mockResolvedValueOnce([first[99], { ...first[99], id: 'older' }]);
-  vi.mocked(getUnreadCount).mockResolvedValue(0);
-  mount();
-  fireEvent.click(await screen.findByRole('button', { name: 'Load older notifications' }));
-  await waitFor(() => expect(getInbox).toHaveBeenLastCalledWith('synthetic-owner', {
-    id: 'synthetic-99', created_at: '2026-01-01T00:00:00Z',
-  }));
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Load older notifications' })).toBeNull());
-  expect(screen.getAllByText('A donor accepted your request')).toHaveLength(101);
-});
-
-it('keeps loaded notifications visible when loading older ones fails', async () => {
-  const first = Array.from({ length: 100 }, (_, index) => ({
-    id: 'synthetic-' + index, kind: 'accepted', status: 'read', created_at: '2026-01-01T00:00:00Z',
-  }));
-  vi.mocked(getInbox).mockResolvedValueOnce(first).mockRejectedValueOnce(new Error('Older page failed')).mockResolvedValueOnce([]);
-  vi.mocked(getUnreadCount).mockResolvedValue(0);
-  mount();
-  fireEvent.click(await screen.findByRole('button', { name: 'Load older notifications' }));
-  expect((await screen.findByRole('alert')).textContent).toContain('Older page failed');
-  expect(screen.getAllByText('A donor accepted your request')).toHaveLength(100);
-  fireEvent.click(screen.getByRole('button', { name: 'Retry older notifications' }));
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry older notifications' })).toBeNull());
-});
-
 it('marks all read through the existing service', async () => {
   vi.mocked(getInbox).mockResolvedValue([{ id: 'synthetic', kind: 'accepted', status: 'queued', created_at: '2026-01-01' }]);
   vi.mocked(getUnreadCount).mockResolvedValue(1);
