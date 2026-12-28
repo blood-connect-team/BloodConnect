@@ -13,10 +13,11 @@ function point(latitude, longitude) {
   return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 
-export default function AreaMap({ latitude, longitude, onSelect }) {
+export default function AreaMap({ latitude, longitude, currentPosition, onSelect }) {
   const container = useRef(null);
   const map = useRef(null);
   const marker = useRef(null);
+  const currentMarker = useRef(null);
   const select = useRef(onSelect);
   const initial = useRef(point(latitude, longitude));
   const [tileError, setTileError] = useState(false);
@@ -53,14 +54,26 @@ export default function AreaMap({ latitude, longitude, onSelect }) {
       marker.current = null;
     } else if (marker.current) {
       marker.current.setLatLng(location);
+      if (!instance.getBounds().contains(location)) instance.panTo(location);
     } else {
       marker.current = L.marker(location, { icon: pinIcon, draggable: true, keyboard: false })
         .on('dragend', (event) => {
           const position = event.target.getLatLng();
           select.current({ latitude: position.lat.toFixed(5), longitude: position.lng.toFixed(5) });
         }).addTo(instance);
+      if (!instance.getBounds().contains(location)) instance.panTo(location);
     }
   }, [latitude, longitude]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance || !currentPosition) return;
+    const location = [currentPosition.lat, currentPosition.lng];
+    currentMarker.current?.remove();
+    currentMarker.current = L.circleMarker(location, { radius: 7, color: '#fff', fillColor: '#2563eb', fillOpacity: 1 }).addTo(instance);
+    instance.setView(location, 14);
+    return () => { currentMarker.current?.remove(); currentMarker.current = null; };
+  }, [currentPosition]);
 
   const selectCenter = () => {
     const center = map.current?.getCenter();

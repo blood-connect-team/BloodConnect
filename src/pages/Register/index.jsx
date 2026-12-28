@@ -173,7 +173,7 @@ export default function Register() {
                     setAreaPin(pin); setPinConfirmed(false); setErrors((previous) => ({ ...previous, areaPin: '' }));
                   }} />}
                   {areaPin && <div className="space-y-2">
-                    <label className="flex items-start gap-2 text-sm"><input id="reg-areaPin" type="checkbox" checked={pinConfirmed} onChange={(e) => setPinConfirmed(e.target.checked)} /> I confirm this is a public landmark in my selected city, away from my home.</label>
+                    <label className="flex items-start gap-2 text-sm"><input id="reg-areaPin" type="checkbox" checked={pinConfirmed} onChange={(e) => setPinConfirmed(e.target.checked)} /> {areaPin.source === 'current' ? 'I consent to saving my rounded current location privately for matching.' : 'I confirm this is a public landmark in my selected city, away from my home.'}</label>
                     <button type="button" onClick={() => { setAreaPin(null); setPinConfirmed(false); }} className="text-sm font-bold text-red-700 underline">Clear pin</button>
                     {errors.areaPin && <p role="alert" className="donor-error">{errors.areaPin}</p>}
                   </div>}
