@@ -152,11 +152,14 @@ grant execute on function public.verify_blood_story_worker(text, text) to servic
 
 create function blood_stories_private.wake_collector()
 returns boolean language plpgsql security definer set search_path = '' as $$
-declare project_ref text; gateway text; token text; signed_at text; signature text;
+declare project_ref text; gateway text; token text; signed_at text; signature text; payload text; claims jsonb;
 begin
-  select decrypted_secret into project_ref from vault.decrypted_secrets where name = 'blood_stories_project_ref';
   select decrypted_secret into gateway from vault.decrypted_secrets where name = 'blood_email_gateway_jwt';
-  if project_ref is null or project_ref !~ '^[a-z0-9]{20}$' or nullif(gateway, '') is null then return false; end if;
+  if gateway is null or gateway !~ '^eyJ[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$' then return false; end if;
+  payload := translate(split_part(gateway, '.', 2), '-_', '+/');
+  claims := convert_from(decode(rpad(payload, ((length(payload) + 3) / 4) * 4, '='), 'base64'), 'UTF8')::jsonb;
+  project_ref := claims->>'ref';
+  if claims->>'role' is distinct from 'anon' or project_ref is null or project_ref !~ '^[a-z0-9]{20}$' then return false; end if;
   select k.token into token from blood_stories_private.worker_key k where singleton;
   signed_at := floor(extract(epoch from now()))::bigint::text;
   signature := encode(extensions.hmac(convert_to('blood-stories-v1:' || signed_at, 'UTF8'), decode(token, 'hex'), 'sha256'), 'hex');
@@ -165,10 +168,12 @@ begin
       'x-story-time', signed_at, 'x-story-signature', signature),
     body := '{}'::jsonb, timeout_milliseconds := 60000);
   return true;
+exception when others then
+  return false;
 end;
 $$;
 revoke all on function blood_stories_private.wake_collector() from public, anon, authenticated, service_role;
--- 09:00 Pakistan time. The job remains inactive until Vault is configured.
+-- 09:00 Pakistan time. Reuses the configured public gateway JWT in Vault.
 select cron.schedule('blood-stories-daily', '0 4 * * *', 'select blood_stories_private.wake_collector()');
 
 -- Preserve the six existing featured stories on rollout. Image rights remain unverified.

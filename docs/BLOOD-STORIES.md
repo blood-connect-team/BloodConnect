@@ -6,6 +6,6 @@ Collection runs daily at 04:00 UTC (09:00 Pakistan time), with up to 20 new rele
 
 ## Deployment
 
-Apply the reviewed migration through the repository's normal database workflow. Deploy the `collect-blood-stories` Edge Function using the normal Supabase release process. The scheduled job does nothing until the Vault secret `blood_stories_project_ref` contains the target project reference and the existing `blood_email_gateway_jwt` contains that project's gateway JWT. Configure these privately per environment after the function is deployed. Never commit secret values. The worker authenticates scheduled requests with a short-lived HMAC using a database-generated private key.
+Apply the reviewed migration through the repository's normal database workflow. Deploy the `collect-blood-stories` Edge Function using the normal Supabase release process. The scheduler reuses the existing `blood_email_gateway_jwt` Vault secret and reads the project reference from its public anon JWT claims. If that gateway has not been configured, follow `docs/email-sender.md` privately for the target environment. The job remains inactive if the gateway is missing or malformed. Never commit secret values. The worker authenticates scheduled requests with a short-lived HMAC using a database-generated private key.
 
 Check the cron job and Edge Function logs after the first scheduled run. A successful run can insert zero stories when no new matching headlines are available. Disable the schedule with the normal reviewed database process if collection must be stopped.
