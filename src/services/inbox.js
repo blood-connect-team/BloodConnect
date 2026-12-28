@@ -22,8 +22,14 @@ export async function getInbox(userId, cursor = null) {
   if (!requestIds.length) return items ?? [];
 
   // The matching RPC only returns requests the current donor may still access.
-  const requests = unwrap(await supabase.rpc('get_active_requests_for_me')
-    .select('id, blood_component').in('id', requestIds), 'Could not load matching request details.');
+  let requests;
+  try {
+    requests = unwrap(await supabase.rpc('get_active_requests_for_me')
+      .select('id, blood_component').in('id', requestIds), 'Could not load matching request details.');
+  } catch {
+    // Request labels are optional. Keep the authorized notification list usable.
+    return items;
+  }
   const components = new Map((requests ?? []).map((request) => [request.id, request.blood_component]));
   return items.map((item) => item.kind === 'new_request' && components.has(item.request_id)
     ? { ...item, blood_component: components.get(item.request_id) }

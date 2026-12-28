@@ -34,6 +34,14 @@ it('renders private updates and marks a single notification read', async () => {
   await waitFor(() => expect(markInboxRead).toHaveBeenCalledWith('synthetic-owner', 'synthetic'));
 });
 
+it('renders a matching notification without an optional component label', async () => {
+  vi.mocked(getInbox).mockResolvedValue([{ id: 'synthetic', kind: 'new_request', status: 'queued', created_at: '2026-01-01' }]);
+  vi.mocked(getUnreadCount).mockResolvedValue(1);
+  mount();
+  expect(await screen.findByText('A matching blood request is available')).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 it('marks all read through the existing service', async () => {
   vi.mocked(getInbox).mockResolvedValue([{ id: 'synthetic', kind: 'accepted', status: 'queued', created_at: '2026-01-01' }]);
   vi.mocked(getUnreadCount).mockResolvedValue(1);
