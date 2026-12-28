@@ -39,6 +39,7 @@ it('shows unavailable when the authorized matching service returns no request', 
   vi.mocked(getMatchingRequests).mockResolvedValue([]);
   mount();
   expect(await screen.findByText('Request unavailable')).toBeTruthy();
+  expect(screen.getAllByRole('link', { name: 'Back to Home' }).every((link) => link.getAttribute('href') === '/home')).toBe(true);
   expect(screen.queryByRole('button', { name: 'I Can Donate' })).toBeNull();
 });
 
