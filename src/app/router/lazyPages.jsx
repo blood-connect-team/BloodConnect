@@ -19,3 +19,4 @@ export const Unsubscribe = lazy(() => import('../../pages/Unsubscribe'));
 export function Page({ children }) {
   return <Suspense fallback={<div role="status" aria-label="Loading page"><Loader /></div>}>{children}</Suspense>;
 }
+export const ProfileSettings = lazy(() => import('../../pages/ProfileSettings'));

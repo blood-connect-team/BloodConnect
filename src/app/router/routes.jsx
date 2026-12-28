@@ -3,7 +3,7 @@
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, RequestDetailsScreen, IncomingRequest, DonorHistory, Inbox, Admin, Policy, Unsubscribe } from './lazyPages';
+import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, RequestDetailsScreen, IncomingRequest, DonorHistory, ProfileSettings, Inbox, Admin, Policy, Unsubscribe } from './lazyPages';
 import { AdminRoute } from './AdminRoute';
 
 
@@ -36,7 +36,7 @@ export const routes = [
       {
         // Creating a request needs an account and a profile (#25).
         element: <ProtectedRoute />,
-        children: [{ path: 'request', element: <Page><EmergencyRequest /></Page> }],
+        children: [{ path: 'request', element: <Page><EmergencyRequest /></Page> }, { path: 'profile', element: <Page><ProfileSettings /></Page> }],
       },
       { path: '*', element: <NotFound /> },
     ],

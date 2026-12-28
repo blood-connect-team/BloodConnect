@@ -53,7 +53,7 @@ function NavbarContent() {
           <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Requests</Link>
           {isAdmin && <Link to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</Link>}
           <InboxLink key={user.id} userId={user.id} />
-          <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>My Profile</Link>
+          <Link to="/profile" className={linkClass} onClick={() => setOpen(false)}>My Profile</Link>
 
           <button type="button" onClick={logout} className={pillClass}>Log out</button>
         </>
