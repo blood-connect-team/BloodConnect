@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen, Droplet } from 'lucide-react';
-import { bloodStories } from './storyContent';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
+import { getFeaturedBloodStories } from '../../services/bloodStories';
 
 const intervalMs = 8000;
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -17,8 +18,8 @@ function StoryVisual({ story }) {
   </div>;
 }
 
-function StoryCard({ story, index }) {
-  return <article aria-roledescription="slide" aria-label={`${index + 1} of ${bloodStories.length}`}
+function StoryCard({ story, index, count }) {
+  return <article aria-roledescription="slide" aria-label={`${index + 1} of ${count}`}
     className="grid min-w-0 grid-cols-1 overflow-hidden rounded-3xl border border-[#E5D7D2] bg-white shadow-sm md:grid-cols-[1fr_3fr]">
     <StoryVisual story={story} />
     <div className="min-w-0 p-5 sm:p-6">
@@ -34,11 +35,23 @@ function StoryCard({ story, index }) {
 }
 
 export function BloodStories() {
+  const load = useCallback(() => getFeaturedBloodStories(), []);
+  const { data, status, error, refresh } = useAsyncResource('featured-blood-stories', load);
+  return <section aria-labelledby="blood-stories-title" className="border-t border-[#E5E2DF] bg-[#F7F3F0] px-4 py-8 sm:px-8 sm:py-10">
+    <div className="mx-auto max-w-6xl">
+      <h2 id="blood-stories-title" className="mb-4 text-2xl font-extrabold text-[#450A0A]">Blood Stories &amp; Awareness</h2>
+      {status === 'loading' ? <p>Loading stories…</p> : error ? <p role="alert">{error} <button type="button" onClick={refresh}>Retry</button></p>
+        : !data?.length ? <p>No featured stories right now.</p> : <StoryCarousel stories={data} />}
+    </div>
+  </section>;
+}
+
+export function StoryCarousel({ stories }) {
   const [index, setIndex] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(() => Boolean(window.matchMedia?.(motionQuery).matches));
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const story = bloodStories[index];
+  const story = stories[index % stories.length];
 
   useEffect(() => {
     if (!window.matchMedia) return;
@@ -50,12 +63,11 @@ export function BloodStories() {
 
   useEffect(() => {
     if (reducedMotion || hovered || focused) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % bloodStories.length), intervalMs);
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % stories.length), intervalMs);
     return () => window.clearInterval(timer);
-  }, [reducedMotion, hovered, focused]);
+  }, [reducedMotion, hovered, focused, stories.length]);
 
-  return <section aria-labelledby="blood-stories-title" aria-roledescription="carousel"
-    className="border-t border-[#E5E2DF] bg-[#F7F3F0] px-4 py-8 sm:px-8 sm:py-10"
+  return <div aria-roledescription="carousel"
     onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
     onPointerLeave={() => setHovered(false)}
     onFocus={(event) => {
@@ -63,12 +75,9 @@ export function BloodStories() {
     }} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     }}>
-    <div className="mx-auto max-w-6xl">
-      <h2 id="blood-stories-title" className="mb-4 text-2xl font-extrabold text-[#450A0A]">Blood Stories &amp; Awareness</h2>
       {reducedMotion
-        ? <div className="grid gap-4">{bloodStories.map((entry, position) => <StoryCard key={entry.url} story={entry} index={position} />)}</div>
-        : <><div aria-live="off"><StoryCard key={story.url} story={story} index={index} /></div>
-          <p className="mt-3 text-sm text-gray-600">Story {index + 1} of {bloodStories.length}</p></>}
-    </div>
-  </section>;
+        ? <div className="grid gap-4">{stories.map((entry, position) => <StoryCard key={entry.url} story={entry} index={position} count={stories.length} />)}</div>
+        : <><div aria-live="off"><StoryCard key={story.url} story={story} index={index % stories.length} count={stories.length} /></div>
+          <p className="mt-3 text-sm text-gray-600">Story {index % stories.length + 1} of {stories.length}</p></>}
+  </div>;
 }

@@ -6,6 +6,7 @@ import Landing from '../../src/pages/Landing';
 import { getMatchingRequests } from '../../src/services/requests';
 
 vi.mock('../../src/services/requests', () => ({ getMatchingRequests: vi.fn() }));
+vi.mock('../../src/services/bloodStories', () => ({ getFeaturedBloodStories: vi.fn().mockResolvedValue([]) }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 
 it('revalidates on focus, keeps results on failure and removes closed matches', async () => {

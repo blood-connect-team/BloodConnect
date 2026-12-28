@@ -5,6 +5,7 @@ import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { useAuth } from '../../app/providers/auth-context';
 import { listModerationAuditLogs, listModerationReports, MODERATION_PAGE_SIZE, moderateReportedRequest } from '../../services/moderation';
 import { AuditLog, ReportCard } from './ModerationViews';
+import { BloodStoryEditor } from './BloodStoryEditor';
 import './admin.css';
 
 const REPORT_FILTERS = [
@@ -14,6 +15,7 @@ const REPORT_FILTERS = [
 
 export default function Admin() {
   const { user } = useAuth();
+  const [section, setSection] = useState('moderation');
   const [filter, setFilter] = useState('open');
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState(false);
@@ -60,6 +62,11 @@ export default function Admin() {
       <span className="admin-restricted"><LockKeyhole size={14} /> Restricted Admin Access</span>
     </div></header>
     <div className="admin-content">
+      <nav className="admin-filters" aria-label="Admin sections">
+        <button type="button" aria-pressed={section === 'moderation'} onClick={() => setSection('moderation')}>Moderation</button>
+        <button type="button" aria-pressed={section === 'stories'} onClick={() => setSection('stories')}>Blood Stories</button>
+      </nav>
+      {section === 'stories' ? <BloodStoryEditor /> : <>
       <div className="admin-title"><h1>Admin Moderation</h1><span lang="ur" dir="rtl" className="admin-urdu" aria-hidden="true">ایڈمن نگرانی اور رپورٹ شدہ درخواستیں</span></div>
       <aside className="admin-notice"><ShieldCheck size={17} aria-hidden="true" />
         <p>Restricted admin environment. Every moderation action is logged.</p></aside>
@@ -84,7 +91,7 @@ export default function Admin() {
             </section>
             {logs.error ? <p role="alert">{logs.error} <button type="button" onClick={logs.refresh}>Retry audit log</button></p>
               : logs.data && <AuditLog logs={logs.data} />}
-          </div>}
+          </div>}</>}
     </div>
   </div>;
 }
