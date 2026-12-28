@@ -29,7 +29,7 @@ function EmailPreferences() {
     <p>Sign in to manage your donor email alerts.</p>
     <Link className="trust-action" to="/login?next=%2Fprivacy%3Fsection%3Demail">Sign In</Link></section>;
   if (!donor) return <section className="trust-card"><h2>Email preferences</h2>
-    <p>Donor email alerts are available after donor registration.</p><Link className="trust-action" to="/register">Manage profile</Link></section>;
+    <p>Donor email alerts are available after donor registration.</p><Link className="trust-action" to="/profile">Manage profile</Link></section>;
   return <section className="trust-card"><h2>Email and quiet hours</h2>
     <p>These preferences are separate from donor availability and device notifications.</p>
     <EmailSettings userId={user.id} enabled={donor.notify_email} quietHoursEnabled={donor.quiet_hours_enabled}

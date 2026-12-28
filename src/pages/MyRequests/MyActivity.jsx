@@ -14,7 +14,7 @@ function ActivityNav() {
   const links = [
     { to: '/home', label: 'Home', icon: Home },
     { to: '/dashboard/requests', label: 'My Activity', icon: History, current: true },
-    { to: '/register', label: 'Profile', icon: UserRound },
+    { to: '/profile', label: 'Profile', icon: UserRound },
   ];
   return <header className="activity-header">
     <div className="activity-header-inner">
@@ -24,7 +24,7 @@ function ActivityNav() {
           <Icon size={17} aria-hidden="true" /><span>{label}</span>
         </Link>)}
       </nav>
-      <Link to="/register" className="activity-profile" aria-label="Profile"><UserRound size={19} /></Link>
+      <Link to="/profile" className="activity-profile" aria-label="Profile"><UserRound size={19} /></Link>
     </div>
   </header>;
 }
