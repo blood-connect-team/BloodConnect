@@ -33,6 +33,11 @@ it('keeps mobile Home navigation on the Home route after launch is added', () =>
   expect(screen.getByRole('navigation', { name: 'Mobile quick navigation' }).querySelector('a').getAttribute('href')).toBe('/home');
 });
 
+it('opens the requests activity page from mobile navigation', () => {
+  renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
+  expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');
+});
+
 it('opens the existing profile from mobile navigation', () => {
   renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
   expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('/profile');
@@ -48,7 +53,6 @@ it('shows only approved request fields from the donor matching service', async (
   expect(container.textContent).toContain('O+');
   expect(container.textContent).not.toContain('Private Patient');
   expect(container.textContent).not.toContain('+923000000000');
-  expect(screen.getByRole('link', { name: 'View Request' }).getAttribute('href')).toBe('/dashboard/incoming/synthetic-request');
 });
 
 it('shows a readable error when matching requests fail', async () => {

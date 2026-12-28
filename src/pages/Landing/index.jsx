@@ -58,7 +58,7 @@ export default function Landing() {
         </div>
         {!user ? <p className="rounded-2xl bg-white p-5">{t.guest}</p> : !donor ? <p className="rounded-2xl bg-white p-5">{t.noDonor}</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">{t.error} {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>{t.retry}</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">{t.loading}</p> : data.length === 0 ? <p className="rounded-2xl bg-white p-5">{t.empty}</p> : <ul className="grid gap-3">{data.slice(0, 6).map((request) => <li key={request.id} className="rounded-2xl border border-[#E5E2DF] bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3"><strong className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#FFB4AB] bg-[#FFEDEA] text-[#450A0A]">{request.blood_group}</strong><div className="min-w-0 flex-1"><h3 className="font-bold" dir="auto">{request.hospital_name}</h3><p className="mt-1 text-sm text-gray-600" dir="auto">{request.city} · {request.units_needed} {request.units_needed === 1 ? 'unit' : 'units'}</p></div><UrgencyBadge urgency={request.urgency} /></div>
-          <div className="mt-3 flex justify-end border-t border-[#E5E2DF] pt-3"><Link to={`/dashboard/incoming/${encodeURIComponent(request.id)}`} className="inline-flex min-h-11 items-center rounded-xl bg-[#FFEDEA] px-4 text-sm font-bold text-[#450A0A] hover:bg-[#FCE8E5]">{t.view}</Link></div>
+          <div className="mt-3 flex justify-end border-t border-[#E5E2DF] pt-3"><Link to="/dashboard" className="inline-flex min-h-11 items-center rounded-xl bg-[#FFEDEA] px-4 text-sm font-bold text-[#450A0A] hover:bg-[#FCE8E5]">{t.view}</Link></div>
         </li>)}</ul>}
         <p className="mt-5 text-sm text-gray-600">{t.disclaimer}</p>
       </section>
@@ -66,7 +66,7 @@ export default function Landing() {
     <footer className="hidden border-t border-[#E5E2DF] px-5 py-8 text-gray-600 md:block"><div className="mx-auto flex max-w-6xl items-center justify-between gap-6"><Logo variant="compact" /><p lang="ur" dir="rtl" className="text-lg">ایک قطرہ، ایک نئی زندگی</p></div></footer>
     <nav aria-label="Mobile quick navigation" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-2xl bg-white p-1 shadow-xl md:hidden">
       <Link to={location.pathname} className="flex min-h-14 min-w-24 flex-col items-center justify-center rounded-xl bg-[#B91C1C] px-3 text-xs font-bold text-white"><Home size={20} aria-hidden="true" />{t.home}</Link>
-      <Link to="/dashboard" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
+      <Link to="/dashboard/requests" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><HeartHandshake size={20} aria-hidden="true" />{t.activity}</Link>
       <Link to="/profile" className="flex min-h-14 min-w-24 flex-col items-center justify-center px-3 text-xs text-gray-600"><UserRound size={20} aria-hidden="true" />{t.profile}</Link>
     </nav>
   </div>;
