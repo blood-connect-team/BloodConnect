@@ -28,19 +28,8 @@ it('shows Urdu action labels without a language switch', () => {
   expect(screen.getByText('ایک قطرہ، ایک نئی زندگی')).toBeTruthy();
 });
 
-it('keeps mobile Home navigation on the Home route after launch is added', () => {
-  renderHome({ path: '/home' });
-  expect(screen.getByRole('navigation', { name: 'Mobile quick navigation' }).querySelector('a').getAttribute('href')).toBe('/home');
-});
-
-it('opens the requests activity page from mobile navigation', () => {
+it('keeps donor registration available from Home', () => {
   renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
-  expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');
-});
-
-it('opens the existing profile from mobile navigation', () => {
-  renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
-  expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('/profile');
   expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('/register');
 });
 

@@ -1,10 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { AuthContext } from '../../src/app/providers/auth-context';
 import { MyActivity } from '../../src/pages/MyRequests/MyActivity';
 import { getMatchingRequests, getMyDonorHistory } from '../../src/services/requests';
 
 vi.mock('../../src/services/requests', () => ({ getMyDonorHistory: vi.fn(), getMatchingRequests: vi.fn() }));
+vi.mock('../../src/components/navigation/InboxLink', () => ({ InboxLink: () => <a href="/dashboard/inbox">Inbox</a> }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const now = Date.now();
@@ -15,8 +17,9 @@ const request = (id, status, expires) => ({
 });
 
 function mount(rows, overrides = {}) {
-  return render(<MemoryRouter><MyActivity rows={rows} now={now} userId="synthetic"
-    refresh={vi.fn()} error={null} {...overrides} /></MemoryRouter>);
+  return render(<MemoryRouter initialEntries={['/dashboard/requests']}><AuthContext.Provider value={{ user: { id: 'synthetic' } }}>
+    <MyActivity rows={rows} now={now} userId="synthetic"
+      refresh={vi.fn()} error={null} {...overrides} /></AuthContext.Provider></MemoryRouter>);
 }
 
 it('opens Profile settings and Inbox from Screen 08 navigation', () => {

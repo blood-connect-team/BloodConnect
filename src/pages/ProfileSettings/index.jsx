@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown, History, Home, Inbox, Pencil, Settings, UserRound } from 'lucide-react';
+import { ChevronDown, Pencil, Settings, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
-import { Logo } from '../../components/common/Logo';
+import { CommunityHeader } from '../../components/navigation/CommunityHeader';
+import { LogoutButton } from '../../components/navigation/LogoutButton';
 import { saveDonor } from '../../services/profile';
 import { isFutureDay } from '../../utils/donorAvailability';
 import { EmailSettings } from '../Dashboard/EmailSettings';
@@ -15,19 +16,6 @@ import './profile.css';
 
 function Urdu({ children }) {
   return <span className="profile-urdu" lang="ur" dir="rtl" aria-hidden="true">{children}</span>;
-}
-
-function ProfileNav() {
-  const links = [
-    { to: '/home', label: 'Home', icon: Home },
-    { to: '/dashboard/requests', label: 'My Activity', icon: History },
-    { to: '/profile', label: 'Profile', icon: UserRound },
-  ];
-  return <nav className="profile-nav" aria-label="Main navigation">
-    {links.map(({ to, label, icon: Icon }) => <Link key={to} to={to} aria-current={label === 'Profile' ? 'page' : undefined}>
-      <Icon size={17} aria-hidden="true" />{label}
-    </Link>)}
-  </nav>;
 }
 
 function SettingsPanel({ title, subtitle, children }) {
@@ -111,7 +99,7 @@ function DonorSettings({ donor, userId, refreshProfile }) {
 }
 
 export default function ProfileSettings() {
-  const { user, profile, donor, refreshProfile } = useAuth();
+  const { user, profile, donor, refreshProfile, isAdmin } = useAuth();
   const [params, setParams] = useSearchParams();
   const settings = params.get('tab') === 'settings';
   const selectTab = (tab) => {
@@ -122,12 +110,7 @@ export default function ProfileSettings() {
   };
   const initials = (profile?.full_name || '').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   return <div className="profile-screen">
-    <header className="profile-header"><div className="profile-header-inner">
-      <Link to="/home" className="profile-logo"><Logo variant="compact" /></Link>
-      <ProfileNav />
-      <div className="profile-header-actions"><span className="profile-mode">Donor Mode: {donor ? 'ON' : 'OFF'}</span>
-        <Link to="/dashboard/inbox" className="profile-inbox" aria-label="Inbox"><Inbox size={19} /></Link></div>
-    </div></header>
+    <CommunityHeader />
     <div className="profile-content">
       <div className="profile-title"><h1>My Profile</h1><Urdu>میرا پروفائل اور ترتیبات</Urdu></div>
       <div className="profile-tabs" aria-label="Profile views">
@@ -153,6 +136,7 @@ export default function ProfileSettings() {
             <DonationStatus userId={user.id} />
           </> : <section className="profile-card"><h2>Become a blood donor</h2>
             <p>Register to receive matching requests in your city.</p><Link to="/register?next=/profile">Register as donor</Link></section>}
+          <section className="profile-card"><h2>Account</h2><LogoutButton /></section>
         </div>
       </div>
       <div hidden={!settings} className="profile-settings-panel">
@@ -162,6 +146,7 @@ export default function ProfileSettings() {
             {!donor && <section className="profile-card"><h2>Privacy &amp; Account</h2>
               <Link to="/privacy">Privacy policy</Link><DeleteAccount /></section>}
           </div>
+          {isAdmin && <section className="profile-card"><h2>Administration</h2><Link to="/admin">Admin</Link></section>}
         </div>
       </div>
     </div>
