@@ -61,6 +61,36 @@ test('matching requests load every page with a stable order', async () => {
   } finally { supabase.rpc = original; }
 });
 
+test('incoming request and active responses query only authorized filtered rows', async () => {
+  const original = supabase.rpc;
+  const calls = [];
+  const matches = Array.from({ length: 805 }, (_, index) => ({
+    id: index === 400 ? requestId : String(index), my_response: index === 400 ? 'accepted' : null,
+  }));
+  supabase.rpc = (name) => {
+    calls.push(['rpc', name]);
+    let filter;
+    const query = {
+      eq(column, value) { filter = [column, value]; calls.push(['eq', column, value]); return query; },
+      order() { return query; },
+      async maybeSingle() { calls.push(['single']); return { data: matches.find((row) => row[filter[0]] === filter[1]) ?? null, error: null }; },
+      async range(start, end) {
+        calls.push(['range', start, end]);
+        return { data: matches.filter((row) => row[filter[0]] === filter[1]).slice(start, end + 1), error: null };
+      },
+    };
+    return query;
+  };
+  try {
+    assert.equal((await services.getIncomingRequest(requestId)).id, requestId);
+    assert.deepEqual(calls.splice(0), [['rpc', 'get_active_requests_for_me'], ['eq', 'id', requestId], ['single']]);
+    assert.equal(await services.getIncomingRequest('invalid'), null);
+    assert.deepEqual(calls, []);
+    assert.deepEqual(await services.getActiveResponses(), [matches[400]]);
+    assert.deepEqual(calls, [['rpc', 'get_active_requests_for_me'], ['eq', 'my_response', 'accepted'], ['range', 0, 199]]);
+  } finally { supabase.rpc = original; }
+});
+
 test('donor history uses the private RPC and loads all pages', async () => {
   const original = supabase.rpc;
   const ranges = [];

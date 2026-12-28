@@ -35,6 +35,28 @@ export async function getMatchingRequests() {
   }
 }
 
+/** Fetch one request through the same donor-authorized matching RPC. */
+export async function getIncomingRequest(requestId) {
+  if (!isRequestId(requestId)) return null;
+  if (isMockDataMode) return mockStore.getMatchingRequests().find((row) => row.id === requestId) ?? null;
+  return unwrap(await supabase.rpc('get_active_requests_for_me').eq('id', requestId).maybeSingle(),
+    'Could not load this request.');
+}
+
+/** Fetch accepted responses only, in bounded pages. */
+export async function getActiveResponses() {
+  if (isMockDataMode) return mockStore.getMatchingRequests().filter((row) => row.my_response === 'accepted');
+  const rows = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap(await supabase.rpc('get_active_requests_for_me').eq('my_response', 'accepted')
+      .order('created_at', { ascending: false }).order('id').range(offset, offset + pageSize - 1),
+    'Could not load active responses.') ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+}
+
 export async function getMyDonorHistory() {
   if (isMockDataMode) return [];
   const rows = [];
