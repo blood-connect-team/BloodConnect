@@ -13,6 +13,10 @@ verify_jwt = true
 entrypoint = "./functions/create-blood-request/index.js"
 verify_jwt = true
 
+[functions.collect-blood-stories]
+entrypoint = "./functions/collect-blood-stories/index.js"
+verify_jwt = true
+
 [api]
 enabled = true
 # Port to use for the API URL.

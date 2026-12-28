@@ -6,6 +6,7 @@ import Landing from '../../src/pages/Landing';
 import { getMatchingRequests } from '../../src/services/requests';
 
 vi.mock('../../src/services/requests', () => ({ getMatchingRequests: vi.fn() }));
+vi.mock('../../src/services/bloodStories', () => ({ getFeaturedBloodStories: vi.fn().mockResolvedValue([]) }));
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   HTMLDialogElement.prototype.close = function () { this.open = false; };
