@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
+import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { cancelRequest, fulfillRequest, getMyRequest } from '../../services/requests';
 import { formatBloodComponent } from '../../services/request-options';
 import { hospitalMapLink } from '../../utils/requestForm';
@@ -19,26 +20,16 @@ export default function RequestDetail() {
   const { user } = useAuth();
   const { requestId } = useParams();
   const key = `${user.id}/${requestId}`;
-  const [state, setState] = useState({ key: null, request: null, error: null });
-  const [retry, setRetry] = useState(0);
+  const load = useCallback(() => getMyRequest(user.id, requestId), [user.id, requestId]);
+  const { data: request, status, error, backgroundError, refresh } = useAsyncResource(key, load, 30000);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const current = state.key === key;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    getMyRequest(user.id, requestId)
-      .then((request) => active && setState({ key, request, error: null }))
-      .catch((e) => active && setState({ key, request: null, error: e.message }));
-    return () => { active = false; };
-  }, [key, user.id, requestId, retry]);
-
-  const refresh = () => { setState({ key: null, request: null, error: null }); setRetry((n) => n + 1); };
   const cancel = async () => {
     if (!window.confirm('Cancel this request? Donors will stop seeing it.')) return;
     setBusy(true);
@@ -60,10 +51,9 @@ export default function RequestDetail() {
     finally { setBusy(false); }
   };
 
-  if (!current) return <p role="status" className="p-6 text-gray-600">Loading your request…</p>;
-  if (state.error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{state.error} <Button type="button" variant="ghost" size="sm" onClick={refresh}>Retry</Button></div>;
-  if (!state.request) return <NotFound />;
-  const request = state.request;
+  if (status === 'loading') return <p role="status" className="p-6 text-gray-600">Loading your request…</p>;
+  if (error) return <div role="alert" className="rounded-xl bg-red-50 p-5 text-red-700">{error} <Button type="button" variant="ghost" size="sm" onClick={refresh}>Retry</Button></div>;
+  if (!request) return <NotFound />;
   const active = request.status === 'active' && new Date(request.expires_at).getTime() > now
     && (!request.needed_by || new Date(request.needed_by).getTime() > now);
   const mapLink = request.hospital_pin_confirmed ? hospitalMapLink(request.hospital_latitude, request.hospital_longitude) : null;
@@ -79,6 +69,7 @@ export default function RequestDetail() {
 
   return (
     <RequestTracking key={request.id} request={request} active={active}>
+      {backgroundError && <p role="status">Request refresh failed. Status may be out of date. <button type="button" onClick={refresh}>Retry</button></p>}
       <details className="tracking-more">
       <summary>Request details and actions</summary>
       <p className="mt-2 text-sm text-gray-600">This is your request. Your private reference is visible only to you.</p>

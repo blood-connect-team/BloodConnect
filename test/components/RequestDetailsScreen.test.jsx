@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import RequestDetails from '../../src/pages/RequestDetails';
@@ -14,7 +14,7 @@ vi.mock('../../src/pages/RequestDetails/DetailsProgress', () => ({
 }));
 vi.mock('../../src/pages/RequestDetail/EditRequest', () => ({ EditRequest: () => null }));
 vi.mock('../../src/pages/RequestDetail/ExtendRequest', () => ({ ExtendRequest: () => null }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 function mount() {
   return render(<AuthContext.Provider value={{ user: { id: 'synthetic-owner' } }}>
@@ -47,4 +47,20 @@ it('shows a retry on failed owner lookup', async () => {
   mount();
   expect((await screen.findByRole('alert')).textContent).toContain('Synthetic failure');
   expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+});
+
+it('removes active actions and contacts when a request closes elsewhere', async () => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  const active = { id: 'test', hospital_name: 'Synthetic Hospital', blood_group: 'O+', units_needed: 2,
+    status: 'active', urgency: 'high', expires_at: '2099-01-01T00:00:00Z', cities: { name: 'Karachi' } };
+  vi.mocked(getMyRequest).mockResolvedValueOnce(active).mockRejectedValueOnce(new Error('Offline'))
+    .mockResolvedValueOnce({ ...active, status: 'cancelled' });
+  mount();
+  expect(await screen.findByText('Shared contacts')).toBeTruthy();
+  fireEvent.focus(window);
+  expect((await screen.findByRole('status')).textContent).toMatch(/out of date/);
+  expect(screen.getByText('Synthetic Hospital')).toBeTruthy();
+  fireEvent.focus(window);
+  await waitFor(() => expect(screen.queryByText('Shared contacts')).toBeNull());
+  expect(screen.queryByRole('button', { name: 'Mark Fulfilled' })).toBeNull();
 });
