@@ -215,7 +215,7 @@ export default function EmergencyRequest() {
                 onSelect={(hospital) => setF((previous) => ({ ...previous, hospital: hospital.name,
                   latitude: String(hospital.lat), longitude: String(hospital.lng), pinConfirmed: false }))}
                 placeholder="e.g. Jinnah Hospital" className={box(errors.hospital)} {...aria('hospital')} />
-              <p className="text-xs text-gray-600">Search the Karachi-area <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap contributors</a> directory or enter a hospital manually. Suggestions may be incomplete. Confirm a suggested pin in Additional information.</p>
+                <p className="text-xs text-gray-600">Search for a Karachi-area hospital or enter its name manually. Confirm a suggested pin in Additional information. <a href="https://www.openstreetmap.org/copyright" title="© OpenStreetMap contributors" target="_blank" rel="noopener noreferrer" className="underline">Map data credits</a></p>
             </Field>
             <Field id="req-cityId" label={label('City', 'شہر')} error={errors.cityId}>
               <CitySelect id="req-cityId" value={f.cityId} onChange={(e) => set('cityId', e.target.value)} cities={cities} loading={citiesLoading} loadError={citiesError} onRetry={retryCities} className={box(errors.cityId)} {...aria('cityId')} />
@@ -264,7 +264,7 @@ export default function EmergencyRequest() {
                 {['latitude', 'longitude'].map((key) => <Field key={key} id={`req-${key}`} label={key === 'latitude' ? 'Latitude' : 'Longitude'} error={errors[key]}>
                   <input id={`req-${key}`} inputMode="decimal" value={f[key]} onChange={(e) => setF((p) => ({ ...p, [key]: e.target.value, pinConfirmed: false }))} className={box(errors[key])} {...aria(key)} />
                 </Field>)}
-                {hospitalMapLink(f.latitude, f.longitude) && <a href={'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(f.latitude) + '&mlon=' + encodeURIComponent(f.longitude) + '#map=16/' + encodeURIComponent(f.latitude) + '/' + encodeURIComponent(f.longitude)} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-red-700 underline">Check hospital pin on OpenStreetMap</a>}
+                  {hospitalMapLink(f.latitude, f.longitude) && <a href={'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(f.latitude) + '&mlon=' + encodeURIComponent(f.longitude) + '#map=16/' + encodeURIComponent(f.latitude) + '/' + encodeURIComponent(f.longitude)} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-red-700 underline">Check hospital location on map</a>}
                 <label className="flex items-start gap-2 text-sm"><input id="req-pinConfirmed" type="checkbox" checked={f.pinConfirmed} onChange={(e) => set('pinConfirmed', e.target.checked)} {...aria('pinConfirmed')} />I checked that these coordinates point to the correct hospital / meeting point.</label>
                 {errors.pinConfirmed && <p id="req-pinConfirmed-error" role="alert" className="request-error">{errors.pinConfirmed}</p>}
               </fieldset>
