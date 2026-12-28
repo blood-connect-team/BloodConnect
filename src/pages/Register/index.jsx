@@ -14,7 +14,6 @@ import { isFutureDay } from '../../utils/donorAvailability';
 import { saveDonor, saveMyDonorAreaPin, saveProfile } from '../../services/profile';
 import { AreaMapPicker } from '../../components/maps/AreaMapPicker';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
-import { DonorAreaPin } from './DonorAreaPin';
 import { DeleteAccount } from './DeleteAccount';
 import { safeNext } from '../../utils/safeNext';
 
@@ -228,7 +227,6 @@ export default function Register() {
           </aside>
         </form>
         <div className="donor-extra">
-          {donor && <DonorAreaPin key={donor.profile_id} userId={donor.profile_id} />}
           <DeleteAccount />
         </div>
       </div>
