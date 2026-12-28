@@ -37,6 +37,8 @@ it('never submits until the valid request is confirmed', async () => {
   await fillRequest();
   expect(screen.getByRole('heading', { name: 'Review Your Request' })).toBeTruthy();
   expect(screen.getByText('Example Hospital')).toBeTruthy();
+  expect(screen.getByText('After confirmation, your request will be submitted.')).toBeTruthy();
+  expect(screen.queryByText('Your request is submitted.')).toBeNull();
   expect(createRequest).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: /Confirm & Find Donors/ }));
   await screen.findByRole('heading', { name: 'Blood Request Submitted' });

@@ -74,7 +74,7 @@ export function RequestReview({ form, cities, onEdit, onConfirm, similar, submit
           <section className="review-card review-next" aria-labelledby="review-next-title">
             <h2 id="review-next-title">What Happens Next <Subtitle>آگے کیا ہوگا</Subtitle></h2>
             <ul>
-              <li><span className="review-icon"><CheckCircle2 size={18} aria-hidden="true" /></span>Your request is submitted.</li>
+              <li><span className="review-icon"><CheckCircle2 size={18} aria-hidden="true" /></span>After confirmation, your request will be submitted.</li>
               <li><span className="review-icon"><BellRing size={18} aria-hidden="true" /></span>Matching donors can be notified.</li>
               <li><span className="review-icon"><HandHeart size={18} aria-hidden="true" /></span>Available donors can respond.</li>
             </ul>
