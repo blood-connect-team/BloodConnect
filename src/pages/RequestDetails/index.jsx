@@ -31,7 +31,7 @@ export default function RequestDetails() {
   const { user } = useAuth();
   const { requestId } = useParams();
   const load = useCallback(() => getMyRequest(user.id, requestId), [user.id, requestId]);
-  const { data: request, status, error, refresh } = useAsyncResource(user.id + '/' + requestId, load);
+  const { data: request, status, error, backgroundError, refresh, revalidate } = useAsyncResource(user.id + '/' + requestId, load, 30000);
   const [busy, setBusy] = useState(false);
   const [confirmationVersion, setConfirmationVersion] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -65,6 +65,7 @@ export default function RequestDetails() {
       <div className="details-logo"><Logo variant="compact" /></div>
     </div></header>
     <div className="details-container">
+      {backgroundError && <p role="status">Request refresh failed. Status may be out of date. <button type="button" onClick={revalidate}>Retry</button></p>}
       {error ? <div className="details-card" role="alert">{error} <button type="button" onClick={refresh}>Retry</button></div>
         : status === 'loading' ? <p role="status">Loading your request…</p>
           : !request ? <NotFound /> : <div className="details-grid">
