@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronDown, History, Home, Pencil, UserRound } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown, History, Home, Inbox, Pencil, Settings, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../app/providers/auth-context';
 import { Logo } from '../../components/common/Logo';
 import { saveDonor } from '../../services/profile';
 import { isFutureDay } from '../../utils/donorAvailability';
 import { EmailSettings } from '../Dashboard/EmailSettings';
+import { PushSettings } from '../Dashboard/PushSettings';
+import { DonationStatus } from '../Dashboard/DonationStatus';
 import { DeleteAccount } from '../Register/DeleteAccount';
 import { DonorAreaPin } from '../Register/DonorAreaPin';
 import './profile.css';
@@ -69,7 +71,7 @@ function DonorSettings({ donor, userId, refreshProfile }) {
   const history = donor.never_donated ? 'Never donated' : lastDate ? 'Last: ' + lastDate : 'Not provided';
   return <>
     <form id="profile-donor-form" className="profile-card profile-donor" onSubmit={save} noValidate>
-      <div className="profile-donor-title"><div><h2>Donor Profile</h2><Urdu>عطیہ دہندہ کی معلومات</Urdu></div>
+      <div className="profile-donor-title"><div><h2>Donor Settings</h2><Urdu>عطیہ دہندہ کی ترتیبات</Urdu></div>
         <span className="profile-blood">{donor.blood_group}</span></div>
       <div className="profile-stats">
         <div><small>City &amp; Area</small><strong>{donor.cities?.name || 'City unavailable'}{area ? ' · ' + area : ''}</strong></div>
@@ -110,29 +112,58 @@ function DonorSettings({ donor, userId, refreshProfile }) {
 
 export default function ProfileSettings() {
   const { user, profile, donor, refreshProfile } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const settings = params.get('tab') === 'settings';
+  const selectTab = (tab) => {
+    const next = new URLSearchParams(params);
+    if (tab === 'settings') next.set('tab', 'settings');
+    else next.delete('tab');
+    setParams(next);
+  };
   const initials = (profile?.full_name || '').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   return <div className="profile-screen">
     <header className="profile-header"><div className="profile-header-inner">
       <Link to="/home" className="profile-logo"><Logo variant="compact" /></Link>
       <ProfileNav />
-      <span className="profile-mode">Donor Mode: {donor ? 'ON' : 'OFF'}</span>
+      <div className="profile-header-actions"><span className="profile-mode">Donor Mode: {donor ? 'ON' : 'OFF'}</span>
+        <Link to="/dashboard/inbox" className="profile-inbox" aria-label="Inbox"><Inbox size={19} /></Link></div>
     </div></header>
     <div className="profile-content">
-      <div className="profile-title"><h1>My Profile &amp; Settings</h1><Urdu>میرا پروفائل اور ترتیبات</Urdu></div>
-      <div className="profile-grid">
+      <div className="profile-title"><h1>My Profile</h1><Urdu>میرا پروفائل اور ترتیبات</Urdu></div>
+      <div className="profile-tabs" aria-label="Profile views">
+        <button type="button" aria-pressed={!settings} onClick={() => selectTab('profile')}><UserRound size={17} /> My Profile</button>
+        <button type="button" aria-pressed={settings} onClick={() => selectTab('settings')}><Settings size={17} /> Settings</button>
+      </div>
+      <div hidden={settings} className="profile-overview">
         <div className="profile-main">
           <section className="profile-card profile-identity">
             <span className="profile-avatar">{initials || '—'}</span>
             <div><h2>{profile?.full_name || 'Your profile'}</h2><p>{user.email}</p><small>{profile?.phone}</small></div>
             <Link to="/register?next=/profile" className="profile-edit"><Pencil size={15} aria-hidden="true" /> Edit Profile</Link>
           </section>
-          {donor ? null : <section className="profile-card"><h2>Become a blood donor</h2>
+          {donor ? <>
+            <section className="profile-card">
+              <div className="profile-donor-title"><h2>Donor Profile</h2><span className="profile-blood">{donor.blood_group}</span></div>
+              <div className="profile-stats">
+                <div><small>City &amp; Area</small><strong>{donor.cities?.name || 'City unavailable'}{donor.area ? ' · ' + donor.area : ''}</strong></div>
+                <div><small>Availability</small><strong>{donor.available ? 'On' : 'Off'}</strong></div>
+              </div>
+              <button type="button" className="profile-edit" onClick={() => selectTab('settings')}>Manage settings</button>
+            </section>
+            <DonationStatus userId={user.id} />
+          </> : <section className="profile-card"><h2>Become a blood donor</h2>
             <p>Register to receive matching requests in your city.</p><Link to="/register?next=/profile">Register as donor</Link></section>}
-
         </div>
-        {donor ? <DonorSettings key={user.id} donor={donor} userId={user.id} refreshProfile={refreshProfile} /> : <div className="profile-side"><DeleteAccount /></div>}
       </div>
-
+      <div hidden={!settings} className="profile-settings-panel">
+        <div className="profile-grid">
+          {donor && <DonorSettings key={user.id} userId={user.id} donor={donor} refreshProfile={refreshProfile} />}
+          <div className={donor ? 'profile-device' : 'profile-main'}><PushSettings />
+            {!donor && <section className="profile-card"><h2>Privacy &amp; Account</h2>
+              <Link to="/privacy">Privacy policy</Link><DeleteAccount /></section>}
+          </div>
+        </div>
+      </div>
     </div>
   </div>;
 }

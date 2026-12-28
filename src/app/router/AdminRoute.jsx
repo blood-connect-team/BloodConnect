@@ -5,5 +5,5 @@ import { Loader } from '../../components/common/Loader';
 export function AdminRoute() {
   const { loading, isAdmin } = useAuth();
   if (loading) return <Loader />;
-  return isAdmin ? <Outlet /> : <Navigate to="/dashboard" replace />;
+  return isAdmin ? <Outlet /> : <Navigate to="/home" replace />;
 }

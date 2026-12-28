@@ -11,10 +11,10 @@ import { Logo } from '../../components/common/Logo';
 import './inbox.css';
 
 const kinds = {
-  new_request: { icon: Bell, description: 'A matching blood request is available. Open the dashboard to review it.' },
-  accepted: { icon: HandHeart, description: 'A donor offered to help with your request. Review the details on your dashboard.' },
+  new_request: { icon: Bell, description: 'A matching blood request is available. Review nearby requests on Home.' },
+  accepted: { icon: HandHeart, description: 'A donor offered to help with your request. Review it in My Activity.' },
   withdrawn: { icon: HandHeart, description: 'A donor withdrew their response to your request.' },
-  updated: { icon: Bell, description: 'An accepted request was updated. Review the latest details on your dashboard.' },
+  updated: { icon: Bell, description: 'An accepted request was updated. Review Donor Responses in My Activity.' },
   cancelled: { icon: CheckCircle2, description: 'A request was cancelled.' },
   fulfilled: { icon: CheckCircle2, description: 'A request was marked fulfilled.' },
   expired: { icon: CheckCircle2, description: 'A request has expired.' },
@@ -48,7 +48,9 @@ function InboxItem({ item, now, busy, onMark }) {
     </div>
     <div className="inbox-item-actions">
       {unread && <button type="button" disabled={busy} onClick={() => onMark(item.id)}>Mark as Read</button>}
-      <Link to="/dashboard">Open Dashboard <ArrowRight size={15} aria-hidden="true" /></Link>
+      <Link to={item.kind === 'new_request' ? '/home' : item.kind === 'updated' ? '/dashboard/requests?tab=responses' : '/dashboard/requests'}>
+        {item.kind === 'new_request' ? 'Open Home' : item.kind === 'updated' ? 'Open Donor Responses' : 'Open My Activity'} <ArrowRight size={15} aria-hidden="true" />
+      </Link>
     </div>
   </li>;
 }
@@ -79,7 +81,7 @@ export default function Inbox() {
 
   return <div className="inbox-screen">
     <header className="inbox-header"><div className="inbox-header-inner">
-      <Link to="/dashboard" className="inbox-back" aria-label="Back to dashboard"><ArrowLeft size={20} /></Link>
+      <Link to="/home" className="inbox-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
       <div className="inbox-heading"><div><h1>Inbox</h1>{unreadCount > 0 && <span className="inbox-tag">{unreadCount} Unread</span>}</div>
         <span className="inbox-urdu" lang="ur" dir="rtl" aria-hidden="true">اطلاعات</span></div>
       <div className="inbox-logo"><Logo variant="compact" /></div>

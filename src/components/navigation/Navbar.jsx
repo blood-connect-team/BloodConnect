@@ -45,11 +45,10 @@ function NavbarContent() {
 
   const links = (
     <>
-      <Link to="/request" className={linkClass} onClick={() => setOpen(false)}>Emergency Request</Link>
+      <Link to="/request" className={linkClass} onClick={() => setOpen(false)}>Need Blood</Link>
       {user ? (
         <>
           {!donor && <Link to="/register" className={linkClass} onClick={() => setOpen(false)}>Become a Donor</Link>}
-          <Link to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</Link>
           <Link to="/dashboard/requests" className={linkClass} onClick={() => setOpen(false)}>My Activity</Link>
           {isAdmin && <Link to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</Link>}
           <InboxLink key={user.id} userId={user.id} />

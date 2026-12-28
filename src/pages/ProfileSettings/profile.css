@@ -13,9 +13,18 @@
 .profile-nav a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; color: #514b48; font-size: .875rem; font-weight: 650; }
 .profile-nav a[aria-current] { background: #b91c1c; color: white; }
 .profile-mode, .profile-edit { background: #faf9f8; border: 1px solid #ded9d5; border-radius: 999px; padding: 10px 15px; font-size: .75rem; font-weight: 700; }
+.profile-header-actions { display: flex; align-items: center; gap: 8px; }
+.profile-inbox { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #ded9d5; border-radius: 50%; background: #faf9f8; color: #514b48; }
 .profile-content { max-width: 1024px; margin: auto; padding: 24px 16px; }
 .profile-title { margin-bottom: 18px; }
 .profile-title h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 750; line-height: 1.2; }
+.profile-tabs { display: flex; width: fit-content; gap: 4px; padding: 4px; margin-bottom: 20px; background: #fffdfb; border: 1px solid #ded9d5; border-radius: 999px; }
+.profile-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 18px; border-radius: 999px; color: #514b48; font-size: .875rem; font-weight: 700; }
+.profile-tabs button[aria-pressed="true"] { background: #b91c1c; color: white; }
+.profile-overview .profile-main { max-width: 720px; }
+.profile-device { grid-column: 1; grid-row: 2; }
+.profile-device > section { border-color: #ded9d5; background: #faf9f8; border-radius: 24px; padding: 20px; }
+.profile-overview .profile-edit { margin-top: 12px; }
 .profile-urdu { display: block; width: fit-content; font-family: 'Profile Nastaliq', serif; font-size: .8rem; font-weight: 500; line-height: 2.2; color: #625e5b; }
 .profile-grid { display: grid; grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); gap: 20px 24px; align-items: start; }
 .profile-main { grid-column: 1; grid-row: 1; display: grid; gap: 20px; }
@@ -26,7 +35,7 @@
 .profile-identity p, .profile-identity small { color: #625e5b; font-size: .8rem; }
 .profile-avatar, .profile-blood { display: grid; place-items: center; flex: 0 0 56px; height: 56px; border-radius: 50%; color: #b91c1c; background: #f9e7e4; border: 1px solid #ffa9a0; font-size: 1.25rem; font-weight: 750; }
 .profile-edit { margin-left: auto; display: flex; align-items: center; gap: 6px; white-space: nowrap; background: #efebe8; min-height: 40px; }
-.profile-donor { grid-column: 1; grid-row: 2; }
+.profile-donor { grid-column: 1; grid-row: 1; }
 .profile-donor-title, .profile-availability, .profile-panel summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .profile-blood { flex-basis: 48px; height: 48px; border-radius: 16px; color: white; background: #b91c1c; border: 0; }
 .profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0; margin-top: 12px; border-top: 1px solid #ded9d5; border-bottom: 1px solid #ded9d5; }
@@ -55,6 +64,7 @@
 @media (max-width: 760px) {
   .profile-screen { padding-bottom: 90px; }
   .profile-header-inner { padding: 14px 16px; }
+  .profile-mode { display: none; }
   .profile-nav { position: fixed; z-index: 20; bottom: 12px; left: 16px; right: 16px; justify-content: space-around; border-radius: 24px; box-shadow: 0 6px 20px #450a0a18; }
   .profile-nav a { flex: 1; flex-direction: column; gap: 2px; min-height: 48px; padding: 4px; border-radius: 18px; font-size: .75rem; }
   .profile-content { padding-top: 8px; }
@@ -65,6 +75,8 @@
   .profile-avatar { flex-basis: 48px; height: 48px; }
   .profile-edit { padding: 8px 10px; }
   .profile-stats { gap: 8px; }
+  .profile-tabs { width: 100%; }
+  .profile-tabs button { flex: 1; }
 }
 
 .profile-delete { margin-top: 12px; }

@@ -46,6 +46,15 @@ test('profile, request and dashboard routes retain their existing guards', () =>
   assert.equal(matchRoutes(routes, '/dashboard/requests/00000000-0000-4000-b025-000000000001')[0].route.element.type.name, 'ProtectedRoute');
 });
 
+test('legacy dashboard and history routes redirect to consolidated screens', () => {
+  const dashboard = matchRoutes(routes, '/dashboard').at(-1).route.element;
+  const history = matchRoutes(routes, '/dashboard/history').at(-1).route.element;
+  assert.equal(dashboard.props.to, '/home');
+  assert.equal(history.props.to, '/dashboard/requests?tab=responses');
+  assert.equal(dashboard.props.replace, true);
+  assert.equal(history.props.replace, true);
+});
+
 test('admin route requires both authentication and the app role guard', () => {
   const matched = matchRoutes(routes, '/admin');
   assert.ok(matched.some(({ route }) => route.element?.type.name === 'ProtectedRoute'));
@@ -159,7 +168,7 @@ test('unknown dashboard paths stay behind the profile guard', () => {
     assert.doesNotMatch(renderRouter(router), /We could not find this page/);
     const html = renderRouter(router, { user: { id: 'synthetic-user' }, profile: { full_name: 'Test User' }, donor: null, loading: false });
     assert.match(html, /We could not find this page/);
-    assert.match(html, /Dashboard/);
+    assert.match(html, /My Activity/);
     assert.equal((html.match(/<main\b/g) || []).length, 1);
   } finally {
     router.dispose();

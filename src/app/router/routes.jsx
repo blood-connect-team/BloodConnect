@@ -1,9 +1,10 @@
 
+import { Navigate } from 'react-router-dom';
 // Layouts
 import { MainLayout } from '../layouts/MainLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
-import { Page, Register, Login, Dashboard, EmergencyRequest, MyRequests, RequestDetail, RequestDetailsScreen, IncomingRequest, DonorHistory, ProfileSettings, Inbox, Admin, Policy, Unsubscribe } from './lazyPages';
+import { Page, Register, Login, EmergencyRequest, MyRequests, RequestDetail, RequestDetailsScreen, IncomingRequest, ProfileSettings, Inbox, Admin, Policy, Unsubscribe } from './lazyPages';
 import { AdminRoute } from './AdminRoute';
 
 
@@ -49,13 +50,13 @@ export const routes = [
       {
         element: <DashboardLayout />,
         children: [
-          { index: true, element: <Page><Dashboard /></Page> },
+          { index: true, element: <Navigate to="/home" replace /> },
           { path: 'requests', element: <Page><MyRequests /></Page> },
           { path: 'requests/:requestId', handle: { dashboardScreen: 'tracking' }, element: <Page><RequestDetail /></Page> },
           { path: 'requests/:requestId/details', element: <Page><RequestDetailsScreen /></Page> },
           { path: 'incoming/:requestId', element: <Page><IncomingRequest /></Page> },
           { path: 'inbox', handle: { dashboardScreen: 'inbox' }, element: <Page><Inbox /></Page> },
-          { path: 'history', handle: { dashboardScreen: 'history' }, element: <Page><DonorHistory /></Page> },
+          { path: 'history', element: <Navigate to="/dashboard/requests?tab=responses" replace /> },
 
           { path: '*', element: <NotFound /> },
         ],

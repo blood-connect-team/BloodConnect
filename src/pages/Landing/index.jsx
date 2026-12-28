@@ -29,6 +29,7 @@ export default function Landing() {
   const { user, donor } = useAuth();
   const location = useLocation();
   const t = copy.en;
+  const DonateAction = donor ? 'a' : Link;
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
   const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
 
@@ -44,11 +45,11 @@ export default function Landing() {
             <span className="min-w-0 flex-1"><strong className="block text-lg">{t.need}</strong><span lang="ur" dir="rtl" className="block text-sm">مجھے خون چاہیے</span><span className="block text-sm text-red-50">{t.needHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15"><ArrowRight size={20} aria-hidden="true" /></span>
           </Link>
-          <Link to="/register" className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
+          <DonateAction {...(donor ? { href: '#nearby-title' } : { to: '/register' })} className="flex min-h-24 items-center gap-3 rounded-3xl border border-[#FFB4AB] bg-[#FFEDEA] p-4 text-[#450A0A] shadow-sm transition-colors hover:bg-[#FCE8E5] sm:p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#B91C1C]/10"><HeartHandshake aria-hidden="true" /></span>
             <span className="min-w-0 flex-1"><strong className="block text-lg">{t.donate}</strong><span lang="ur" dir="rtl" className="block text-sm">میں خون دینا چاہتا ہوں</span><span className="block text-sm text-[#450A0A]/80">{t.donateHint}</span></span>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#B91C1C]/10"><ArrowRight size={20} aria-hidden="true" /></span>
-          </Link>
+          </DonateAction>
         </div>
       </section>
       <section aria-labelledby="nearby-title">
@@ -56,7 +57,7 @@ export default function Landing() {
           <h2 id="nearby-title" className="text-2xl font-extrabold text-[#450A0A]">{t.nearby}</h2>
           {donor?.cities?.name && <span className="rounded-full border border-[#E5E2DF] bg-white px-4 py-2 text-sm font-semibold text-[#450A0A]">{donor.cities.name}</span>}
         </div>
-        {!user ? <p className="rounded-2xl bg-white p-5">{t.guest}</p> : !donor ? <p className="rounded-2xl bg-white p-5">{t.noDonor}</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">{t.error} {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>{t.retry}</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">{t.loading}</p> : data.length === 0 ? <p className="rounded-2xl bg-white p-5">{t.empty}</p> : <ul className="grid gap-3">{data.slice(0, 6).map((request) => <li key={request.id} className="rounded-2xl border border-[#E5E2DF] bg-white p-4 shadow-sm">
+        {!user ? <p className="rounded-2xl bg-white p-5">{t.guest}</p> : !donor ? <p className="rounded-2xl bg-white p-5">{t.noDonor}</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">{t.error} {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>{t.retry}</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">{t.loading}</p> : data.length === 0 ? <p className="rounded-2xl bg-white p-5">{t.empty}</p> : <ul className="grid gap-3">{data.map((request) => <li key={request.id} className="rounded-2xl border border-[#E5E2DF] bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3"><strong className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#FFB4AB] bg-[#FFEDEA] text-[#450A0A]">{request.blood_group}</strong><div className="min-w-0 flex-1"><h3 className="font-bold" dir="auto">{request.hospital_name}</h3><p className="mt-1 text-sm text-gray-600" dir="auto">{request.city} · {request.units_needed} {request.units_needed === 1 ? 'unit' : 'units'}</p></div><UrgencyBadge urgency={request.urgency} /></div>
           <div className="mt-3 flex justify-end border-t border-[#E5E2DF] pt-3"><Link to={`/dashboard/incoming/${encodeURIComponent(request.id)}`} className="inline-flex min-h-11 items-center rounded-xl bg-[#FFEDEA] px-4 text-sm font-bold text-[#450A0A] hover:bg-[#FCE8E5]">{t.view}</Link></div>
         </li>)}</ul>}
