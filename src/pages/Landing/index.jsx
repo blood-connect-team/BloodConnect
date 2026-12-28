@@ -31,7 +31,7 @@ export default function Landing() {
   const t = copy.en;
   const DonateAction = donor ? 'a' : Link;
   const load = useCallback(() => donor ? getMatchingRequests() : Promise.resolve([]), [donor]);
-  const { data, status, error, refresh } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load);
+  const { data, status, error, backgroundError, refresh, revalidate } = useAsyncResource(`home-${user?.id ?? 'guest'}-${donor?.id ?? 'none'}`, load, donor ? 60000 : 0);
 
   return <div className="home-shell min-h-screen bg-[#F7F3F0] text-[#18181B]" lang="en" dir="ltr">
     <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-7 sm:px-8 md:gap-6 md:pb-12 lg:grid-cols-[5fr_7fr] lg:pt-10">
@@ -57,6 +57,10 @@ export default function Landing() {
           <h2 id="nearby-title" ref={nearbyHeading} tabIndex={-1} className="text-2xl font-extrabold text-[#450A0A]">{t.nearby}</h2>
           {donor?.cities?.name && <span className="rounded-full border border-[#E5E2DF] bg-white px-4 py-2 text-sm font-semibold text-[#450A0A]">{donor.cities.name}</span>}
         </div>
+        {donor && <div className="mb-3 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={revalidate} className="min-h-11 font-bold text-red-700 underline">Refresh nearby requests</button>
+          {backgroundError && <span role="status" className="text-sm text-red-700">Refresh failed. Showing the last available results.</span>}
+        </div>}
         {!user ? <p className="rounded-2xl bg-white p-5">{t.guest}</p> : !donor ? <p className="rounded-2xl bg-white p-5">{t.noDonor}</p> : error ? <div role="alert" className="rounded-2xl bg-white p-5">{t.error} {error} <button type="button" className="font-bold text-red-700 underline" onClick={refresh}>{t.retry}</button></div> : status === 'loading' ? <p role="status" className="rounded-2xl bg-white p-5">{t.loading}</p> : data.length === 0 ? <div className="space-y-3 rounded-2xl bg-white p-5"><p>{t.empty}</p><p className="text-sm text-gray-600">Matching requests will appear here when available. Check your donor availability to receive new matches.</p><Link to="/profile?tab=settings" className="inline-flex min-h-11 items-center font-bold text-red-700 underline">Review donor settings</Link></div> : <ul className="grid gap-3">{data.map((request) => <li key={request.id} className="rounded-2xl border border-[#E5E2DF] bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3"><strong className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#FFB4AB] bg-[#FFEDEA] text-[#450A0A]">{request.blood_group}</strong><div className="min-w-0 flex-1"><h3 className="font-bold" dir="auto">{request.hospital_name}</h3><p className="mt-1 text-sm text-gray-600" dir="auto">{request.city} · {request.units_needed} {request.units_needed === 1 ? 'unit' : 'units'}</p></div><UrgencyBadge urgency={request.urgency} /></div>
           <div className="mt-3 flex justify-end border-t border-[#E5E2DF] pt-3"><Link to={`/dashboard/incoming/${encodeURIComponent(request.id)}`} className="inline-flex min-h-11 items-center rounded-xl bg-[#FFEDEA] px-4 text-sm font-bold text-[#450A0A] hover:bg-[#FCE8E5]">{t.view}</Link></div>
