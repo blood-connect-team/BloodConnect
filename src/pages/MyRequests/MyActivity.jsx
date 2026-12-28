@@ -67,7 +67,7 @@ function ActiveResponses({ userId }) {
   </section>;
 }
 
-export function MyActivity({ rows, error, refresh, now, userId, hasDonor = false }) {
+export function MyActivity({ rows, error, refresh, now, userId, hasDonor = false, pagination }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'responses' ? 'responses' : 'requests';
   const setTab = (value) => {
@@ -101,6 +101,7 @@ export function MyActivity({ rows, error, refresh, now, userId, hasDonor = false
             {active.length ? <div className="activity-active-list">{active.map((request) => <RequestCard key={request.id} request={request} status="active" />)}</div>
               : <p className="activity-state">No active requests.</p>}
           </section>
+          {pagination}
           <section>
             <div className="activity-section-title"><h2>Past History <Urdu>سابقہ ریکارڈ</Urdu></h2></div>
             {past.length ? <div className="activity-past-grid">{past.map((request) => <RequestCard key={request.id} request={request} status={effectiveStatus(request, now)} />)}</div>
