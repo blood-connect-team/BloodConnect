@@ -50,7 +50,7 @@ function PinForm({ pin, onSaved }) {
     <form onSubmit={save} noValidate className="space-y-3">
       <AreaMapPicker latitude={latitude} longitude={longitude} onSelect={(position) => {
         setLatitude(position?.latitude ?? ''); setLongitude(position?.longitude ?? '');
-        setSource(position?.source ?? 'area'); setConfirmed(false); setError('');
+        setSource(position?.source ?? 'area'); setConfirmed(position?.source === 'current'); setError('');
       }} />
       {map && <p className="text-sm text-gray-600">Area pin selected. Confirm the public landmark before saving.</p>}
       <details><summary className="cursor-pointer text-sm font-bold">Enter coordinates manually</summary>
@@ -63,10 +63,10 @@ function PinForm({ pin, onSaved }) {
         </label>
       </div>
       </details>
-      <label className="flex items-start gap-2 text-sm" htmlFor="area-confirm">
+      {source !== 'current' && <label className="flex items-start gap-2 text-sm" htmlFor="area-confirm">
         <input ref={confirmationInput} id="area-confirm" type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         {source === 'current' ? 'I consent to saving my rounded current location privately for matching.' : 'I confirm this is a public landmark in my selected city, away from my home.'}
-      </label>
+      </label>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-3">
         <button disabled={busy} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">Save area pin</button>
