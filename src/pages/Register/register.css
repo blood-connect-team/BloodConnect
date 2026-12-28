@@ -37,6 +37,7 @@
 .donor-groups button { min-height: 48px; border-radius: 1rem; border: 1px solid #ded8d4; background: #efebe8; font-weight: 650; cursor: pointer; }
 .donor-groups button[aria-pressed="true"] { background: #b91c1c; color: white; border-color: #b91c1c; }
 .donor-city { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .7rem; }
+.donor-city > .area-map-picker { grid-column: 1 / -1; }
 .donor-enrollment { display: flex; align-items: start; gap: .7rem; font-size: .9rem; }
 .donor-enrollment input, .donor-consent input { accent-color: #b91c1c; flex-shrink: 0; }
 .donor-enrollment small, .donor-availability small { display: block; color: #655b57; font-size: .76rem; }
