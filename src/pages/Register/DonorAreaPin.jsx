@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useAsyncResource } from '../../app/hooks/useAsyncResource';
 import { getMyDonorAreaPin, saveMyDonorAreaPin } from '../../services/profile';
 import { hospitalMapLink } from '../../utils/requestForm';
+import { AreaMapPicker } from '../../components/maps/AreaMapPicker';
 
 function PinForm({ pin, onSaved }) {
   const [latitude, setLatitude] = useState(pin ? String(pin.latitude) : '');
@@ -46,6 +47,11 @@ function PinForm({ pin, onSaved }) {
   const change = (setter, value) => { setter(value); setConfirmed(false); setError(''); };
   return (
     <form onSubmit={save} noValidate className="space-y-3">
+      <AreaMapPicker latitude={latitude} longitude={longitude} onSelect={(position) => {
+        setLatitude(position.latitude); setLongitude(position.longitude); setConfirmed(false); setError('');
+      }} />
+      {map && <p className="text-sm text-gray-600">Area pin selected. Confirm the public landmark before saving.</p>}
+      <details><summary className="cursor-pointer text-sm font-bold">Enter coordinates manually</summary>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-bold" htmlFor="area-lat">Latitude
           <input ref={latitudeInput} id="area-lat" inputMode="decimal" value={latitude} onChange={(e) => change(setLatitude, e.target.value)} className="mt-1 block w-full rounded-lg border border-gray-300 p-2 font-normal" />
@@ -54,7 +60,7 @@ function PinForm({ pin, onSaved }) {
           <input ref={longitudeInput} id="area-lng" inputMode="decimal" value={longitude} onChange={(e) => change(setLongitude, e.target.value)} className="mt-1 block w-full rounded-lg border border-gray-300 p-2 font-normal" />
         </label>
       </div>
-      {map && <a href={map} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-red-700 underline">Check public landmark in Google Maps</a>}
+      </details>
       <label className="flex items-start gap-2 text-sm" htmlFor="area-confirm">
         <input ref={confirmationInput} id="area-confirm" type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         I confirm this is a public landmark in my selected city, away from my home.
@@ -72,8 +78,8 @@ export function DonorAreaPin({ userId }) {
   const { status, data, error, refresh } = useAsyncResource(userId, getMyDonorAreaPin);
   return (
     <section id="donor-area-pin" className="mt-5 space-y-3 rounded-2xl border border-gray-100 bg-white p-6">
-      <h2 className="text-xl font-bold">Approximate donor area</h2>
-      <p className="text-sm text-gray-600">Optional. Enter coordinates for a public landmark near your area. Do not enter your home or live location. The app stores rounded coordinates privately.</p>
+      <h2 className="text-xl font-bold">Choose Area</h2>
+      <p className="text-sm text-gray-600">Optional approximate donor area. Choose a public landmark near your area. Do not enter your home or live location. The app stores rounded coordinates privately.</p>
       {status === 'loading' && <p role="status">Loading area pin…</p>}
       {status === 'error' && <p role="alert">{error} <button type="button" onClick={refresh} className="font-bold underline">Retry</button></p>}
       {status === 'success' && <PinForm pin={data} onSaved={refresh} />}

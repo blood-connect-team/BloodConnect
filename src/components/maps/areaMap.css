@@ -1,0 +1,16 @@
+.area-map {
+  height: 280px;
+  width: 100%;
+  border: 1px solid #e5e2df;
+  border-radius: 1rem;
+  z-index: 0;
+}
+.area-map-pin span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #b91c1c;
+  box-shadow: 0 2px 6px #450a0a80;
+}
