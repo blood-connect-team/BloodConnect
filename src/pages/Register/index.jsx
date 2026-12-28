@@ -11,7 +11,8 @@ import { useAuth } from '../../app/providers/auth-context';
 import { normalizePhone } from '../../utils/phone';
 import { isSupportedCity } from '../../utils/cities';
 import { isFutureDay } from '../../utils/donorAvailability';
-import { saveDonor, saveProfile } from '../../services/profile';
+import { saveDonor, saveMyDonorAreaPin, saveProfile } from '../../services/profile';
+import { AreaMapPicker } from '../../components/maps/AreaMapPicker';
 import { BLOOD_GROUPS, listCities } from '../../services/requests';
 import { DonorAreaPin } from './DonorAreaPin';
 import { DeleteAccount } from './DeleteAccount';
@@ -64,6 +65,8 @@ export default function Register() {
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [areaPin, setAreaPin] = useState(null);
+  const [pinConfirmed, setPinConfirmed] = useState(false);
 
   useEffect(() => {
     listCities().then(setCities).catch((error) => setCitiesError(error.message)).finally(() => setCitiesLoading(false));
@@ -76,6 +79,7 @@ export default function Register() {
   };
 
   const set = (k, v) => {
+    if (k === 'cityId') { setAreaPin(null); setPinConfirmed(false); }
     const updated = { ...f, [k]: v };
     writeRegisterDraft?.(updated);
     setF(updated);
@@ -84,6 +88,7 @@ export default function Register() {
   const submit = async (e) => {
     e.preventDefault();
     const errs = validate(f, cities);
+    if (f.donate && areaPin && !pinConfirmed) errs.areaPin = 'Confirm the public landmark or clear the pin.';
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(`reg-${Object.keys(errs)[0]}`)?.focus();
@@ -98,6 +103,10 @@ export default function Register() {
           availableFrom: f.availableFrom,
           neverDonated: f.history === 'never' ? true : f.history === 'dated' ? false : null,
           lastDonation: f.history === 'dated' ? f.lastDonation : null });
+        if (areaPin && pinConfirmed) {
+          try { await saveMyDonorAreaPin(Number(areaPin.latitude), Number(areaPin.longitude), true); }
+          catch { toast.error('Your profile was saved, but the area pin could not be saved. Retry in Profile settings.'); }
+        }
       }
       await refreshProfile();
       clearRegisterDraft?.();
@@ -160,6 +169,14 @@ export default function Register() {
                   <Field id="reg-area" label="Neighborhood / area (optional)" icon={MapPin} error={errors.area} hint="Matching uses your city, not this text.">
                     <input id="reg-area" value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Gulshan-e-Iqbal" className={box(errors.area)} aria-invalid={Boolean(errors.area)} aria-describedby={errors.area ? 'reg-area-error' : undefined} />
                   </Field>
+                  {f.cityId && <AreaMapPicker latitude={areaPin?.latitude} longitude={areaPin?.longitude} onSelect={(pin) => {
+                    setAreaPin(pin); setPinConfirmed(false); setErrors((previous) => ({ ...previous, areaPin: '' }));
+                  }} />}
+                  {areaPin && <div className="space-y-2">
+                    <label className="flex items-start gap-2 text-sm"><input id="reg-areaPin" type="checkbox" checked={pinConfirmed} onChange={(e) => setPinConfirmed(e.target.checked)} /> I confirm this is a public landmark in my selected city, away from my home.</label>
+                    <button type="button" onClick={() => { setAreaPin(null); setPinConfirmed(false); }} className="text-sm font-bold text-red-700 underline">Clear pin</button>
+                    {errors.areaPin && <p role="alert" className="donor-error">{errors.areaPin}</p>}
+                  </div>}
                 </div>
               </section>
               <section className="donor-card">
