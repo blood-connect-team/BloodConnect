@@ -53,7 +53,7 @@ export default function IncomingRequest() {
 
   return <div className="incoming-screen">
     <header className="incoming-header"><div className="incoming-header-inner">
-      <Link to="/dashboard" className="incoming-back" aria-label="Back to dashboard"><ArrowLeft size={20} /></Link>
+      <Link to="/home" className="incoming-back" aria-label="Back to Home"><ArrowLeft size={20} /></Link>
       <div><h1>Incoming Blood Request</h1><Urdu>خون کی درخواست</Urdu></div>
       <div className="incoming-logo"><Logo variant="compact" /></div>
     </div></header>
@@ -62,7 +62,7 @@ export default function IncomingRequest() {
         : status === 'loading' ? <p role="status">Loading request…</p>
           : !request || expired ? <section className="incoming-card"><h2>Request unavailable</h2>
             <p>This request has closed or is no longer available to your donor account.</p>
-            <Link className="incoming-back-link" to="/dashboard">Back to dashboard</Link></section>
+            <Link className="incoming-back-link" to="/home">Back to Home</Link></section>
             : <div className="incoming-grid">
               <div className="incoming-primary">
                 <section className="incoming-card">
