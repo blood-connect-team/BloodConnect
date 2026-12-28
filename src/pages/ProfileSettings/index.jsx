@@ -15,7 +15,7 @@ import { DonorAreaPin } from '../Register/DonorAreaPin';
 import './profile.css';
 
 function Urdu({ children }) {
-  return <span className="profile-urdu" lang="ur" dir="rtl" aria-hidden="true">{children}</span>;
+  return <span className="profile-urdu" lang="ur" dir="rtl">{children}</span>;
 }
 
 function SettingsPanel({ title, subtitle, children }) {

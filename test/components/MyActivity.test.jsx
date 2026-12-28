@@ -25,6 +25,10 @@ function mount(rows, overrides = {}) {
 it('opens Profile settings and Inbox from Screen 08 navigation', () => {
   vi.mocked(getMyDonorHistory).mockResolvedValue([]);
   mount([]);
+  const urdu = screen.getByText('میری سرگرمیاں اور درخواستیں');
+  expect(urdu.getAttribute('lang')).toBe('ur');
+  expect(urdu.getAttribute('dir')).toBe('rtl');
+  expect(urdu.closest('[aria-hidden="true"]')).toBeNull();
   expect(screen.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('/profile');
   expect(screen.getByRole('link', { name: 'Inbox' }).getAttribute('href')).toBe('/dashboard/inbox');
   expect(screen.getByRole('link', { name: 'My Activity' }).getAttribute('href')).toBe('/dashboard/requests');

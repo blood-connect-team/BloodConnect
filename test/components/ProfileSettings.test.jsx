@@ -59,6 +59,9 @@ it('offers registration to non-donors without exposing donor controls', () => {
 
 it('switches between profile and settings in the same page', () => {
   mount(donor, 'profile');
+  const urdu = screen.getByText('میرا پروفائل اور ترتیبات');
+  expect(urdu.getAttribute('lang')).toBe('ur');
+  expect(urdu.closest('[aria-hidden="true"]')).toBeNull();
   expect(screen.getByRole('button', { name: 'My Profile' }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.queryByRole('switch', { name: /Available for Emergencies/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Settings' }));

@@ -28,6 +28,9 @@ it('only reveals contact after consent and a saved acceptance', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true);
   mount();
   expect(await screen.findByText('Synthetic Hospital')).toBeTruthy();
+  const urdu = screen.getByText('خون کی درخواست');
+  expect(urdu.getAttribute('dir')).toBe('rtl');
+  expect(urdu.closest('[aria-hidden="true"]')).toBeNull();
   expect(screen.queryByText('Shared requester contact')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'I Can Donate' }));
   await waitFor(() => expect(setMyResponse).toHaveBeenCalledWith('synthetic-donor', 'synthetic', 'accepted', false));

@@ -7,7 +7,7 @@ import { getActiveResponses, getMyDonorHistory } from '../../services/requests';
 import './activity.css';
 
 function Urdu({ children }) {
-  return <span className="activity-urdu" lang="ur" dir="rtl" aria-hidden="true">{children}</span>;
+  return <span className="activity-urdu" lang="ur" dir="rtl">{children}</span>;
 }
 
 function effectiveStatus(request, now) {
