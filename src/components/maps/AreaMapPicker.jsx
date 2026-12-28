@@ -18,6 +18,7 @@ export function AreaMapPicker({ latitude, longitude, onSelect }) {
   const [position, setPosition] = useState(null);
   const [locationStatus, setLocationStatus] = useState('');
   const [locating, setLocating] = useState(false);
+  const [consentOpen, setConsentOpen] = useState(false);
   const locationAttempt = useRef(0);
   const consentDialog = useRef(null);
   const selectArea = (area) => {
@@ -68,21 +69,21 @@ export function AreaMapPicker({ latitude, longitude, onSelect }) {
     }} onSelect={selectArea} places={areas}
       placeholder="Search area or neighbourhood" className="w-full rounded-lg border border-gray-300 p-2 text-sm" />
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={locating} onClick={() => consentDialog.current?.showModal()} className="max-w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800 disabled:opacity-60">{locating ? 'Locating…' : 'Use my current location'}</button>
+      <button type="button" disabled={locating} onClick={() => setConsentOpen(true)} className="max-w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800 disabled:opacity-60">{locating ? 'Locating…' : 'Use my current location'}</button>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
         className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-800">
         {open ? 'Close map' : 'Choose area on map'}
       </button>
     </div>
-    <dialog ref={consentDialog} aria-labelledby="location-consent-title"
+    {consentOpen && <dialog ref={(element) => { consentDialog.current = element; if (element && !element.open) element.showModal(); }} onCancel={() => setConsentOpen(false)} aria-labelledby="location-consent-title"
       className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/40">
       <h2 id="location-consent-title" className="text-lg font-bold">Allow location access?</h2>
       <p className="mt-2 text-sm text-gray-600">We will use your device location to select an approximate area. Only the rounded location is saved privately after you confirm.</p>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={() => consentDialog.current?.close()} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold">Cancel</button>
-        <button type="button" onClick={() => { consentDialog.current?.close(); locate(); }} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Agree and continue</button>
+        <button type="button" onClick={() => setConsentOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-bold">Cancel</button>
+        <button type="button" onClick={() => { setConsentOpen(false); locate(); }} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white">Agree and continue</button>
       </div>
-    </dialog>
+    </dialog>}
     {locationStatus && <p role="status" className="text-sm text-gray-600">{locationStatus}</p>}
     {open && <>
       <p className="text-sm text-gray-600">Choose an approximate area. Opening the map shares the area shown with the map provider.</p>
