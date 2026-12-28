@@ -1,12 +1,16 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthContext } from '../../src/app/providers/auth-context';
 import Landing from '../../src/pages/Landing';
 import { getMatchingRequests } from '../../src/services/requests';
 
 vi.mock('../../src/services/requests', () => ({ getMatchingRequests: vi.fn() }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
+afterEach(() => { cleanup(); vi.clearAllMocks(); delete HTMLDialogElement.prototype.showModal; delete HTMLDialogElement.prototype.close; });
 
 function renderHome({ user = null, donor = null, path = '/' } = {}) {
   return render(<AuthContext.Provider value={{ user, donor }}><MemoryRouter initialEntries={[path]}><Landing /></MemoryRouter></AuthContext.Provider>);
@@ -15,7 +19,9 @@ function renderHome({ user = null, donor = null, path = '/' } = {}) {
 it('keeps both primary actions visible and explains guest request access', () => {
   renderHome();
   expect(screen.getByRole('link', { name: /Need Blood/ }).getAttribute('href')).toBe('/request');
-  expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('/register');
+  fireEvent.click(screen.getByRole('button', { name: /Donate Blood/ }));
+  expect(screen.getByRole('dialog', { name: 'Donate Blood' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Log in to continue' }).getAttribute('href')).toBe('/login?next=%2Fregister');
   expect(screen.getByText(/Log in and create a donor profile/)).toBeTruthy();
   expect(getMatchingRequests).not.toHaveBeenCalled();
 });
@@ -24,7 +30,7 @@ it('shows Urdu action labels without a language switch', () => {
   renderHome();
   expect(screen.queryByRole('button', { name: 'اردو' })).toBeNull();
   expect(screen.getByRole('link', { name: /خون چاہیے/ })).toBeTruthy();
-  expect(screen.getByRole('link', { name: /میں خون دینا چاہتا ہوں/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /میں خون دینا چاہتا ہوں/ })).toBeTruthy();
   for (const label of ['مجھے خون چاہیے', 'میں خون دینا چاہتا ہوں']) {
     const subtitle = screen.getByText(label);
     expect(subtitle.classList.contains('home-action-urdu')).toBe(true);
@@ -36,13 +42,17 @@ it('shows Urdu action labels without a language switch', () => {
 
 it('keeps donor registration available from Home', () => {
   renderHome({ user: { id: 'synthetic-user' }, path: '/home' });
-  expect(screen.getByRole('link', { name: /Donate Blood/ }).getAttribute('href')).toBe('/register');
+  fireEvent.click(screen.getByRole('button', { name: /Donate Blood/ }));
+  expect(screen.getByRole('link', { name: 'Register as donor' }).getAttribute('href')).toBe('/register');
 });
 
 it('takes existing donors to nearby requests and offers settings when empty', async () => {
   getMatchingRequests.mockResolvedValue([]);
   renderHome({ user: { id: 'synthetic-donor' }, donor: { id: 'synthetic-donor' }, path: '/home' });
-  expect(screen.getByRole('link', { name: /Find Nearby Requests/ }).getAttribute('href')).toBe('#nearby-title');
+  fireEvent.click(screen.getByRole('button', { name: /Donate Blood/ }));
+  expect(screen.getByRole('dialog', { name: 'Donate Blood' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Close donation panel' }));
+  expect(screen.queryByRole('dialog', { name: 'Donate Blood' })).toBeNull();
   expect((await screen.findByRole('link', { name: 'Review donor settings' })).getAttribute('href')).toBe('/profile?tab=settings');
 });
 

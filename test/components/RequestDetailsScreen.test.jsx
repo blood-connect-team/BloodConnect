@@ -7,6 +7,7 @@ import { getMyRequest, fulfillRequest } from '../../src/services/requests';
 
 vi.mock('../../src/services/requests', () => ({
   getMyRequest: vi.fn(), fulfillRequest: vi.fn(), cancelRequest: vi.fn(),
+  getMyRequestDonationStatus: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../../src/pages/RequestDetails/DetailsProgress', () => ({
   DetailsContacts: () => <div>Shared contacts</div>,
@@ -58,7 +59,7 @@ it('removes active actions and contacts when a request closes elsewhere', async 
   mount();
   expect(await screen.findByText('Shared contacts')).toBeTruthy();
   fireEvent.focus(window);
-  expect((await screen.findByRole('status')).textContent).toMatch(/out of date/);
+  expect(await screen.findByText(/out of date/)).toBeTruthy();
   expect(screen.getByText('Synthetic Hospital')).toBeTruthy();
   fireEvent.focus(window);
   await waitFor(() => expect(screen.queryByText('Shared contacts')).toBeNull());
