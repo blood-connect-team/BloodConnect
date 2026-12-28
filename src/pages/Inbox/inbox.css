@@ -38,6 +38,9 @@
 .inbox-unread .inbox-item-actions a { background: #b91c1c; color: white; }
 .inbox-state { background: #fffdfb; border: 1px solid #ded8d4; border-radius: 1.5rem; padding: 1.25rem; color: #655b57; }
 .inbox-state button { color: #a51c1c; font-weight: 700; text-decoration: underline; }
+.inbox-pagination-note { color: #655b57; font-size: .8rem; margin-bottom: .75rem; }
+.inbox-load-more { display: block; margin: 1rem auto; padding: .7rem 1.2rem; border-radius: 1rem; background: #b91c1c; color: white; font-weight: 700; }
+.inbox-load-more:disabled { opacity: .65; }
 .inbox-screen a:focus-visible, .inbox-screen button:focus-visible { outline: 2px solid #b91c1c; outline-offset: 3px; }
 @media (max-width: 760px) {
   .inbox-header-inner, .inbox-container { padding: 1rem; }

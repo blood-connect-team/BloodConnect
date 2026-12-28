@@ -8,6 +8,7 @@ import { getInbox, getUnreadCount, markInboxRead } from '../../src/services/inbo
 vi.mock('../../src/app/hooks/useVisiblePoll', () => ({ useVisiblePoll: () => {} }));
 vi.mock('../../src/services/inbox', () => ({
   getInbox: vi.fn(), getUnreadCount: vi.fn(), markInboxRead: vi.fn(),
+  INBOX_PAGE_SIZE: 100,
   INBOX_TITLES: { accepted: 'A donor accepted your request', new_request: 'A matching blood request is available' },
 }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
